@@ -1,0 +1,221 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_2
+cis_id: 5.2.2
+title: Ensure sudo commands use pty
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.2'
+category: Privilege Escalation
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- section-5
+- subsection-5.2
+- sudo
+description: Verify that sudo is configured with Defaults use_pty and that !use_pty is not set in /etc/sudoers or /etc/sudoers.d/*.
+rationale: Allocating a dedicated pseudo-terminal isolates privileged commands from the invoking user's TTY and prevents TIOCSTI-style
+  injection.
+security_objective: Force all sudo commands to execute inside a dedicated PTY.
+impact: Automated scripts invoking sudo without a TTY may require configuration adjustments if they rely on stdin/stdout piping
+  quirks.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.2.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.2/cis_5.2.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.2.x.yml#L38
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.2/cis_5.2.2.yml; UBUNTU24-CIS: tasks/section_5/cis_5.2.x.yml#L38'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Running sudo without a pseudo-terminal
+  can allow backgrounded child processes to retain terminal access.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- sudo
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Package sudo is installed
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: sudo_absent
+  type: package
+  description: sudo is not installed.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: sudoers_use_pty
+  type: file_content
+  source: /etc/sudoers, /etc/sudoers.d/*
+  description: Presence of Defaults use_pty and absence of Defaults !use_pty.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    use_pty_enabled:
+      type: boolean
+    negated_use_pty:
+      type: boolean
+expected_state:
+  use_pty_enabled: true
+  negated_use_pty: false
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_522_on
+  field: use_pty_enabled
+  operator: is_true
+  value: true
+  description: Defaults use_pty is configured.
+- condition_id: c_522_no_neg
+  field: negated_use_pty
+  operator: is_false
+  value: true
+  description: Defaults !use_pty is not configured anywhere in /etc/sudoers*.
+configuration_precedence:
+- /etc/sudoers.d/* (lexicographically ordered drop-ins, excluding ~ and .)
+- /etc/sudoers (primary sudoers policy)
+- sudo compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Defaults use_pty is present in /etc/sudoers or /etc/sudoers.d/* and no Defaults !use_pty override exists.
+  fail_when: Defaults use_pty is missing or overridden by !use_pty.
+  not_applicable_when: sudo is not installed.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/sudoers or /etc/sudoers.d/*.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: sudo policy parsed at invocation
+    declared_config: /etc/sudoers and /etc/sudoers.d/*
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu /etc/sudoers default includes Defaults use_pty
+    override_files:
+    - /etc/sudoers.d/*
+    environment_conditions: []
+remediation_summary: Add 'Defaults use_pty' to /etc/sudoers using visudo and remove any '!use_pty' entries.
+recommended_state:
+  Defaults: use_pty
+remediation_type: configuration_change
+remediation_impact: Minimal impact on interactive and standard non-interactive sudo calls.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /etc/sudoers* via visudo from backup.
+post_remediation_validation: Verify visudo -c succeeds and grep -rPsi 'use_pty' /etc/sudoers /etc/sudoers.d/.
+test_cases:
+- case_id: tc_5_2_2_pass
+  name: 5.2.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_2_2_pass
+  evidence:
+    use_pty_enabled: true
+    negated_use_pty: false
+- case_id: tc_5_2_2_fail
+  name: 5.2.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_2_2_fail
+  evidence:
+    use_pty_enabled: false
+    negated_use_pty: true
+- case_id: tc_5_2_2_na
+  name: 5.2.2_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_2_2_na
+  evidence:
+    applicable: false
+- case_id: tc_5_2_2_error
+  name: 5.2.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_2_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_2_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_2_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_2_2_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_2_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.2.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

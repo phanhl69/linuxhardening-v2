@@ -1,0 +1,229 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_3
+cis_id: 6.3.3
+title: Ensure cryptographic mechanisms are used to protect the integrity of audit tools
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.3'
+category: Filesystem Integrity Checking
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- aide
+- automated
+- file_integrity
+- section-6
+- subsection-6.3
+description: Verify that /etc/aide/aide.conf monitors all six audit tool binaries (/sbin/auditctl, /sbin/auditd, /sbin/ausearch,
+  /sbin/aureport, /sbin/autrace, /sbin/augenrules, or /usr/sbin/*) with 'p+i+n+u+g+s+b+acl+xattrs+sha512'.
+rationale: Monitoring audit tools with SHA-512 and full inode/ACL/xattr attributes alerts administrators if audit binaries
+  are replaced or tampered with.
+security_objective: Protect the cryptographic integrity of audit tool binaries in AIDE.
+impact: Updating /etc/aide/aide.conf requires refreshing the AIDE baseline database.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.3.3
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.3.x/cis_6.3.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.3.x.yml#L123
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.3.x/cis_6.3.3.yml; UBUNTU24-CIS: tasks/section_6/cis_6.3.x.yml#L123'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High; not an official CIS rating): Protecting audit binaries with SHA-512 cryptographic
+  hashes prevents trojanized audit tools from masking tampering.'
+control_family: System and Information Integrity
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- aide
+- aide-common
+- auditd
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- AIDE and auditd are installed and enabled
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: aide_disabled
+  type: feature
+  description: AIDE is not enabled.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: aide_audit_tools
+  type: file_content
+  source: /etc/aide/aide.conf
+  description: AIDE rules for auditctl, auditd, ausearch, aureport, autrace, and augenrules.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    missing_tools:
+      type: array
+      items:
+        type: string
+    required_attributes:
+      type: string
+expected_state:
+  aide_conf: /etc/aide/aide.conf
+  attributes: p+i+n+u+g+s+b+acl+xattrs+sha512
+  tools: &id001
+  - /sbin/auditctl
+  - /sbin/aureport
+  - /sbin/ausearch
+  - /sbin/autrace
+  - /sbin/auditd
+  - /sbin/augenrules
+  missing_tools: []
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: c_633_tools
+  field: missing_tools
+  operator: equals
+  value: []
+  description: All six audit tool binaries are configured in /etc/aide/aide.conf with p+i+n+u+g+s+b+acl+xattrs+sha512.
+configuration_precedence:
+- /etc/aide/aide.conf
+- /etc/aide/aide.conf.d/*
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/aide/aide.conf configures p+i+n+u+g+s+b+acl+xattrs+sha512 for auditctl, auditd, ausearch, aureport, autrace,
+    and augenrules.
+  fail_when: One or more audit tools lack the required AIDE rule in /etc/aide/aide.conf.
+  not_applicable_when: AIDE is disabled or auditd is not installed.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/aide/aide.conf.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: AIDE baseline database and runtime check
+    declared_config: /etc/aide/aide.conf
+    persistent_reboot: Persists across reboots
+    os_default: Default /etc/aide/aide.conf does not explicitly specify all six audit tools with sha512
+    override_files:
+    - /etc/aide/aide.conf.d/*
+    environment_conditions: []
+remediation_summary: Add all six audit tool entries with 'p+i+n+u+g+s+b+acl+xattrs+sha512' to /etc/aide/aide.conf and update
+  the AIDE database.
+recommended_state:
+  file: /etc/aide/aide.conf
+  rule_attributes: p+i+n+u+g+s+b+acl+xattrs+sha512
+  tools: *id001
+remediation_type: configuration_change
+remediation_impact: Requires running aide --update and replacing /var/lib/aide/aide.db.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /etc/aide/aide.conf and prior /var/lib/aide/aide.db.
+post_remediation_validation: Verify grep -E 'audit(ctl|d)|ausearch|aureport|autrace|augenrules' /etc/aide/aide.conf.
+test_cases:
+- case_id: tc_6_3_3_pass
+  name: 6.3.3_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_3_3_pass
+  evidence:
+    missing_tools: []
+    required_attributes: p+i+n+u+g+s+b+acl+xattrs+sha512
+- case_id: tc_6_3_3_fail
+  name: 6.3.3_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_3_3_fail
+  evidence:
+    missing_tools:
+    - /sbin/augenrules
+    required_attributes: p+i+n+u+g+s+b+acl+xattrs+sha512
+- case_id: tc_6_3_3_na
+  name: 6.3.3_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_3_3_na
+  evidence:
+    applicable: false
+- case_id: tc_6_3_3_error
+  name: 6.3.3_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_3_3_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_3_3_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_3_3_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_3_3_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_3_3_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.3.3 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

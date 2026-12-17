@@ -1,0 +1,234 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_7
+cis_id: 1.5.7
+title: Ensure Automatic Error Reporting is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.5'
+category: Process Hardening
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- apport
+- section-1
+- subsection-1.5
+- automated
+description: 'Ensure Automatic Error Reporting (apport) is disabled or removed: apport service is not
+  running and /etc/default/apport sets enabled=0 if installed.'
+rationale: Apport intercepts crash dumps and can send sensitive memory/system diagnostic data outside
+  the host or leave crash artifacts accessible.
+security_objective: Disable automated crash collection and reporting via Apport.
+impact: Automatic Ubuntu crash reports will not be generated or uploaded.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.5/cis_1.5.7.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.5.7.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.5.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.5.7.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.5/cis_1.5.7.yml | UBUNTU24-CIS/tasks/section_1/cis_1.5.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low, not an official CIS rating): prevents crash-data leakage
+  and unneeded service exposure.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: composite_logic
+collector_type: composite
+required_evidence:
+- evidence_id: apport_service
+  type: service_state
+  source: systemctl is-active apport
+  description: Verify apport service is not running.
+  required: true
+- evidence_id: apport_default_file
+  type: file_content
+  source: /etc/default/apport
+  description: If apport is installed, verify enabled=0.
+  required: false
+evidence_schema:
+  type: object
+  properties:
+    apport_service_running:
+      type: boolean
+    apport_enabled_nonzero:
+      type: boolean
+expected_state:
+  service: apport
+  running: false
+  config_file: /etc/default/apport
+  enabled: '0'
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: apport_not_running
+  field: apport_service_running
+  operator: is_false
+  value: false
+  description: apport service must not be running.
+- condition_id: apport_disabled_cfg
+  field: apport_enabled_nonzero
+  operator: is_false
+  value: false
+  description: /etc/default/apport must not enable apport.
+configuration_precedence:
+- /etc/default/apport
+- systemd unit apport.service
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: apport service is not active and (/etc/default/apport has enabled=0 or apport is uninstalled).
+  fail_when: apport service is running or /etc/default/apport has enabled!=0.
+  not_applicable_when: Host is a container environment.
+  manual_review_when: Required only if local crash diagnostics explicitly rely on Apport.
+  error_when: Service inspection fails or /etc/default/apport is unreadable while installed.
+  unknown_when: Apport service or configuration status is unavailable.
+  state_layers:
+    effective_runtime: systemd service state for apport.
+    declared_config: /etc/default/apport (enabled=0).
+    persistent_reboot: Persisted via /etc/default/apport or package removal.
+    os_default: Ubuntu desktop/server installs may include apport enabled by default.
+    override_files:
+    - /etc/default/apport
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Set enabled=0 in /etc/default/apport and remove the apport package.
+recommended_state:
+  service_apport: stopped
+  /etc/default/apport: enabled=0
+  package_apport: absent
+remediation_type: package_removal
+remediation_impact: Minimal impact; automatic crash reporting is disabled.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Reinstall apport or set enabled=1 in /etc/default/apport.
+post_remediation_validation:
+- Verify systemctl is-active apport is inactive and dpkg-query -s apport is absent (or enabled=0).
+test_cases:
+- case_id: tc_1_5_7_pass
+  name: 1.5.7 compliant configuration passes
+  description: apport service is inactive and /etc/default/apport has enabled=0 (or apport is not installed).
+  expected_result: PASS
+  fixture_ref: fix_1_5_7_pass
+  evidence:
+    apport_service_running: false
+    apport_enabled_nonzero: false
+- case_id: tc_1_5_7_fail
+  name: 1.5.7 non-compliant configuration fails
+  description: apport service is running or /etc/default/apport has enabled!=0.
+  expected_result: FAIL
+  fixture_ref: fix_1_5_7_fail
+  evidence:
+    apport_service_running: true
+    apport_enabled_nonzero: true
+- case_id: tc_1_5_7_na
+  name: 1.5.7 not applicable environment
+  description: Host is a container environment.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_5_7_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_5_7_error
+  name: 1.5.7 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_5_7_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_5_7_pass
+  description: apport service is inactive and /etc/default/apport has enabled=0 (or apport is not installed).
+fail_fixtures:
+- fixture_id: fix_1_5_7_fail
+  description: apport service is running or /etc/default/apport has enabled!=0.
+not_applicable_fixtures:
+- fixture_id: fix_1_5_7_na
+  description: Host is a container environment.
+error_fixtures:
+- fixture_id: fix_1_5_7_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.5/cis_1.5.7.yml).

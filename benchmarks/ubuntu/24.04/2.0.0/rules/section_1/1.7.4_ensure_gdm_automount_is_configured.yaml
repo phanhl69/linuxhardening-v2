@@ -1,0 +1,281 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_4
+cis_id: 1.7.4
+title: Ensure GDM automount is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.7'
+category: GNOME Display Manager
+profiles:
+- level1-server
+- level2-server
+- level2-workstation
+tags:
+- gnome
+- section-1
+- subsection-1.7
+- automated
+- nist-cm-1
+- nist-cm-2
+- nist-cm-6
+- nist-cm-7
+- nist-ia-5
+description: Ensure GDM automount=false, automount-open=false, and dconf locks are configured in /etc/dconf/profile/user,
+  /etc/dconf/db/local.d/00-media-automount, and /etc/dconf/db/local.d/locks/00-automount_lock (followed
+  by dconf update).
+rationale: Enforcing and locking GDM automount=false, automount-open=false, and dconf locks ensures desktop
+  users cannot bypass organizational GUI security controls.
+security_objective: Configure and lock GDM automount=false, automount-open=false, and dconf locks in dconf.
+impact: Applies to GNOME desktop sessions; requires dconf update to take effect.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.7/cis_1.7.4.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.7.4.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.7.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.7.4.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.7/cis_1.7.4.yml | UBUNTU24-CIS/tasks/section_1/cis_1.7.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): governs GUI session/media
+  hardening when GDM is present.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level2-server
+- level2-workstation
+required_packages:
+- gdm3
+required_services: []
+required_capabilities:
+- gnome_desktop
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+- condition_id: gdm3_installed
+  type: package
+  description: GNOME Display Manager (gdm3) must be installed.
+  target: packages.gdm3.installed
+  operator: is_true
+  expected: true
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+- condition_id: na_no_gdm3
+  type: package
+  description: Not applicable when GNOME Display Manager (gdm3) is not installed / host has no desktop
+    environment (ubtu24cis_desktop_required=false).
+  target: packages.gdm3.installed
+  operator: is_false
+  expected: false
+audit_method: configuration_value
+collector_type: file_content
+required_evidence:
+- evidence_id: dconf_profile
+  type: file_content
+  source: /etc/dconf/profile/user
+  description: Verify user-db:user and system-db:local entries.
+  required: true
+- evidence_id: dconf_db_settings
+  type: file_content
+  source: /etc/dconf/db/local.d/00-media-automount
+  description: Verify GDM automount=false, automount-open=false, and dconf locks values.
+  required: true
+- evidence_id: dconf_locks
+  type: file_content
+  source: /etc/dconf/db/local.d/locks/00-automount_lock
+  description: Verify dconf keys are locked against user override.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    dconf_profile_valid:
+      type: boolean
+    dconf_setting_compliant:
+      type: boolean
+    dconf_locked:
+      type: boolean
+expected_state:
+  dconf_profile: /etc/dconf/profile/user
+  dconf_db_file: /etc/dconf/db/local.d/00-media-automount
+  dconf_lock_file: /etc/dconf/db/local.d/locks/00-automount_lock
+  settings: &id001
+    org/gnome/desktop/media-handling/automount: false
+    org/gnome/desktop/media-handling/automount-open: false
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: profile_ok
+  field: dconf_profile_valid
+  operator: is_true
+  value: true
+  description: /etc/dconf/profile/user must include user-db:user and system-db:local.
+- condition_id: setting_ok
+  field: dconf_setting_compliant
+  operator: is_true
+  value: true
+  description: GDM automount=false, automount-open=false, and dconf locks must match compliant values.
+- condition_id: lock_ok
+  field: dconf_locked
+  operator: is_true
+  value: true
+  description: /etc/dconf/db/local.d/locks/00-automount_lock must lock the configured keys.
+configuration_precedence:
+- /etc/dconf/db/local.d/locks/00-automount_lock
+- /etc/dconf/db/local.d/00-media-automount
+- /etc/dconf/profile/user
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/dconf/profile/user, /etc/dconf/db/local.d/00-media-automount, and /etc/dconf/db/local.d/locks/00-automount_lock
+    are all present and match expected dconf keys and locks.
+  fail_when: Any required dconf profile, setting, or lock entry is missing or non-compliant on a host
+    with gdm3.
+  not_applicable_when: gdm3 is not installed / desktop environment is not present, or host is a container.
+  manual_review_when: Required only if a non-default dconf database name is configured.
+  error_when: dconf files cannot be read on a desktop host.
+  unknown_when: dconf profile or lock files are partially unreadable.
+  state_layers:
+    effective_runtime: Compiled binary /etc/dconf/db/local database.
+    declared_config: /etc/dconf/db/local.d/00-media-automount and /etc/dconf/db/local.d/locks/00-automount_lock.
+    persistent_reboot: Persists across reboots once dconf update compiles the database.
+    os_default: Ubuntu desktop defaults do not lock these settings.
+    override_files:
+    - /etc/dconf/db/local.d/*
+    - /etc/dconf/db/local.d/locks/*
+    environment_conditions:
+    - gdm3 installed
+    - not system_is_container
+remediation_summary: Configure /etc/dconf/profile/user, /etc/dconf/db/local.d/00-media-automount, and
+  /etc/dconf/db/local.d/locks/00-automount_lock, then run dconf update.
+recommended_state:
+  dconf_db: /etc/dconf/db/local.d/00-media-automount
+  dconf_lock: /etc/dconf/db/local.d/locks/00-automount_lock
+  settings: *id001
+remediation_type: configuration_change
+remediation_impact: Enforces GNOME desktop policy for all local graphical users.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove or edit /etc/dconf/db/local.d/00-media-automount and /etc/dconf/db/local.d/locks/00-automount_lock,
+  then run dconf update.
+post_remediation_validation:
+- Verify /etc/dconf/db/local.d/00-media-automount and /etc/dconf/db/local.d/locks/00-automount_lock contents
+  and run dconf update.
+test_cases:
+- case_id: tc_1_7_4_pass
+  name: 1.7.4 compliant configuration passes
+  description: /etc/dconf/profile/user, /etc/dconf/db/local.d/00-media-automount, and /etc/dconf/db/local.d/locks/00-automount_lock
+    are configured and locked.
+  expected_result: PASS
+  fixture_ref: fix_1_7_4_pass
+  evidence:
+    dconf_profile_valid: true
+    dconf_setting_compliant: true
+    dconf_locked: true
+- case_id: tc_1_7_4_fail
+  name: 1.7.4 non-compliant configuration fails
+  description: Required dconf settings or lock entries in /etc/dconf/db/local.d/00-media-automount / /etc/dconf/db/local.d/locks/00-automount_lock
+    are missing or non-compliant.
+  expected_result: FAIL
+  fixture_ref: fix_1_7_4_fail
+  evidence:
+    dconf_profile_valid: true
+    dconf_setting_compliant: false
+    dconf_locked: false
+- case_id: tc_1_7_4_na
+  name: 1.7.4 not applicable environment
+  description: Host is headless/server without gdm3 installed or is a container.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_7_4_na
+  evidence:
+    gdm3_installed: false
+- case_id: tc_1_7_4_error
+  name: 1.7.4 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_7_4_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_7_4_pass
+  description: /etc/dconf/profile/user, /etc/dconf/db/local.d/00-media-automount, and /etc/dconf/db/local.d/locks/00-automount_lock
+    are configured and locked.
+fail_fixtures:
+- fixture_id: fix_1_7_4_fail
+  description: Required dconf settings or lock entries in /etc/dconf/db/local.d/00-media-automount / /etc/dconf/db/local.d/locks/00-automount_lock
+    are missing or non-compliant.
+not_applicable_fixtures:
+- fixture_id: fix_1_7_4_na
+  description: Host is headless/server without gdm3 installed or is a container.
+error_fixtures:
+- fixture_id: fix_1_7_4_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.7/cis_1.7.4.yml).

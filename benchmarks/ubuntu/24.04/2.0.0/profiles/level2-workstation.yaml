@@ -1,0 +1,109 @@
+schema_version: 1.0.0
+profile_id: level2-workstation
+title: Level 2 - Workstation
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+level: 2
+target_environment: workstation
+description: Defense-in-depth workstation recommendations for high-security desktop environments. Inherits all 249 Level 1
+  - Workstation rules and adds 82 Level 2 - Workstation rules (331 effective rules; excludes server-only 2.1.23 and 3.1.2).
+inherits_from:
+- level1-workstation
+included_rules:
+- cis.ubuntu.24.04.v2_0_0.1_1_1_6
+- cis.ubuntu.24.04.v2_0_0.1_1_1_7
+- cis.ubuntu.24.04.v2_0_0.1_1_1_8
+- cis.ubuntu.24.04.v2_0_0.1_1_1_9
+- cis.ubuntu.24.04.v2_0_0.1_1_1_10
+- cis.ubuntu.24.04.v2_0_0.1_1_2_3_1
+- cis.ubuntu.24.04.v2_0_0.1_1_2_4_1
+- cis.ubuntu.24.04.v2_0_0.1_1_2_5_1
+- cis.ubuntu.24.04.v2_0_0.1_1_2_6_1
+- cis.ubuntu.24.04.v2_0_0.1_1_2_7_1
+- cis.ubuntu.24.04.v2_0_0.1_2_1_2
+- cis.ubuntu.24.04.v2_0_0.1_2_1_4
+- cis.ubuntu.24.04.v2_0_0.1_2_1_5
+- cis.ubuntu.24.04.v2_0_0.1_2_1_7
+- cis.ubuntu.24.04.v2_0_0.1_2_1_8
+- cis.ubuntu.24.04.v2_0_0.1_2_1_9
+- cis.ubuntu.24.04.v2_0_0.1_3_1_3
+- cis.ubuntu.24.04.v2_0_0.1_5_2
+- cis.ubuntu.24.04.v2_0_0.1_7_4
+- cis.ubuntu.24.04.v2_0_0.1_7_7
+- cis.ubuntu.24.04.v2_0_0.2_1_1
+- cis.ubuntu.24.04.v2_0_0.2_1_3
+- cis.ubuntu.24.04.v2_0_0.2_1_14
+- cis.ubuntu.24.04.v2_0_0.3_1_3
+- cis.ubuntu.24.04.v2_0_0.4_1_4
+- cis.ubuntu.24.04.v2_0_0.5_1_24
+- cis.ubuntu.24.04.v2_0_0.5_2_4
+- cis.ubuntu.24.04.v2_0_0.5_3_3_1_3
+- cis.ubuntu.24.04.v2_0_0.5_4_1_2
+- cis.ubuntu.24.04.v2_0_0.5_4_3_1
+- cis.ubuntu.24.04.v2_0_0.6_1_2_8
+- cis.ubuntu.24.04.v2_0_0.6_1_2_9
+- cis.ubuntu.24.04.v2_0_0.6_1_2_10
+- cis.ubuntu.24.04.v2_0_0.6_2_1_1
+- cis.ubuntu.24.04.v2_0_0.6_2_1_2
+- cis.ubuntu.24.04.v2_0_0.6_2_1_3
+- cis.ubuntu.24.04.v2_0_0.6_2_1_4
+- cis.ubuntu.24.04.v2_0_0.6_2_2_1
+- cis.ubuntu.24.04.v2_0_0.6_2_2_2
+- cis.ubuntu.24.04.v2_0_0.6_2_2_3
+- cis.ubuntu.24.04.v2_0_0.6_2_2_4
+- cis.ubuntu.24.04.v2_0_0.6_2_3_1
+- cis.ubuntu.24.04.v2_0_0.6_2_3_2
+- cis.ubuntu.24.04.v2_0_0.6_2_3_3
+- cis.ubuntu.24.04.v2_0_0.6_2_3_4
+- cis.ubuntu.24.04.v2_0_0.6_2_3_5
+- cis.ubuntu.24.04.v2_0_0.6_2_3_6
+- cis.ubuntu.24.04.v2_0_0.6_2_3_7
+- cis.ubuntu.24.04.v2_0_0.6_2_3_8
+- cis.ubuntu.24.04.v2_0_0.6_2_3_9
+- cis.ubuntu.24.04.v2_0_0.6_2_3_10
+- cis.ubuntu.24.04.v2_0_0.6_2_3_11
+- cis.ubuntu.24.04.v2_0_0.6_2_3_12
+- cis.ubuntu.24.04.v2_0_0.6_2_3_13
+- cis.ubuntu.24.04.v2_0_0.6_2_3_14
+- cis.ubuntu.24.04.v2_0_0.6_2_3_15
+- cis.ubuntu.24.04.v2_0_0.6_2_3_16
+- cis.ubuntu.24.04.v2_0_0.6_2_3_17
+- cis.ubuntu.24.04.v2_0_0.6_2_3_18
+- cis.ubuntu.24.04.v2_0_0.6_2_3_19
+- cis.ubuntu.24.04.v2_0_0.6_2_3_20
+- cis.ubuntu.24.04.v2_0_0.6_2_3_21
+- cis.ubuntu.24.04.v2_0_0.6_2_3_22
+- cis.ubuntu.24.04.v2_0_0.6_2_3_23
+- cis.ubuntu.24.04.v2_0_0.6_2_3_24
+- cis.ubuntu.24.04.v2_0_0.6_2_3_25
+- cis.ubuntu.24.04.v2_0_0.6_2_3_26
+- cis.ubuntu.24.04.v2_0_0.6_2_3_27
+- cis.ubuntu.24.04.v2_0_0.6_2_3_28
+- cis.ubuntu.24.04.v2_0_0.6_2_3_29
+- cis.ubuntu.24.04.v2_0_0.6_2_3_30
+- cis.ubuntu.24.04.v2_0_0.6_2_4_1
+- cis.ubuntu.24.04.v2_0_0.6_2_4_2
+- cis.ubuntu.24.04.v2_0_0.6_2_4_3
+- cis.ubuntu.24.04.v2_0_0.6_2_4_4
+- cis.ubuntu.24.04.v2_0_0.6_2_4_5
+- cis.ubuntu.24.04.v2_0_0.6_2_4_6
+- cis.ubuntu.24.04.v2_0_0.6_2_4_7
+- cis.ubuntu.24.04.v2_0_0.6_2_4_8
+- cis.ubuntu.24.04.v2_0_0.6_2_4_9
+- cis.ubuntu.24.04.v2_0_0.6_2_4_10
+- cis.ubuntu.24.04.v2_0_0.6_3_3
+excluded_rules: []
+verification_status: REFERENCE_VERIFIED
+source_references:
+- title: Ansible Lockdown UBUNTU24-CIS (tags)
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+- title: Ansible Lockdown UBUNTU24-CIS-Audit (meta.server / meta.workstation)
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+maintainer: CIS Benchmark Master Rule Catalog Team

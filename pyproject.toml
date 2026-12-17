@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cis-catalog"
+version = "0.1.0"
+description = "CIS Benchmark Master Rule Catalog core framework, models, loaders, validators, and registry"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Linux Security Compliance & Hardening Platform Contributors" }
+]
+keywords = [
+    "cis-benchmark",
+    "security-compliance",
+    "linux-hardening",
+    "rule-catalog",
+    "validation",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+]
+dependencies = [
+    "pydantic>=2.5,<3.0",
+    "PyYAML>=6.0.1,<7.0",
+    "jsonschema>=4.20,<5.0",
+    "click>=8.1,<9.0",
+    "rich>=13.7,<15.0",
+    "packaging>=23.0,<27.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "types-PyYAML>=6.0",
+    "types-jsonschema>=4.20",
+]
+
+[project.scripts]
+cis-catalog = "cis_catalog.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["cis_catalog*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: unit tests using mock/fixture data",
+    "schema: JSON schema validation tests",
+    "security: security boundary and parser hardening tests",
+    "regression: regression tests for catalog invariants",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["cis_catalog"]
+
+[[tool.mypy.overrides]]
+module = ["IPython.*", "PIL.*"]
+follow_imports = "skip"
+ignore_missing_imports = true

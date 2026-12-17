@@ -1,0 +1,252 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_4_2
+cis_id: 1.4.2
+title: Ensure access to bootloader config is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.4'
+category: Bootloader Configuration
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- grub
+- section-1
+- subsection-1.4
+- automated
+- nist-ac-3
+description: Ensure /boot/grub/grub.cfg is owned by root:root and has permissions 0600 (or stricter, matching
+  ^0[0246]00$).
+rationale: Restricting permissions on /boot/grub/grub.cfg prevents non-root users from reading the GRUB
+  PBKDF2 password hash or altering bootloader configuration.
+security_objective: Restrict read and write access to /boot/grub/grub.cfg to root only.
+impact: Non-root users cannot inspect /boot/grub/grub.cfg.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.4/cis_1.4.2.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.4.2.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.4.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.4.2.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.4/cis_1.4.2.yml | UBUNTU24-CIS/tasks/section_1/cis_1.4.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High, not an official CIS rating): world-readable grub.cfg
+  exposes bootloader password hashes for offline cracking.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- grub2-common
+required_services: []
+required_capabilities:
+- grub_bootloader
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: file_permissions
+collector_type: file_metadata
+required_evidence:
+- evidence_id: grub_cfg_stat
+  type: file_stat
+  source: /boot/grub/grub.cfg
+  description: Check owner, group, and numeric mode of /boot/grub/grub.cfg.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    exists:
+      type: boolean
+    owner:
+      type: string
+    group:
+      type: string
+    mode:
+      type: string
+expected_state:
+  path: /boot/grub/grub.cfg
+  exists: true
+  owner: root
+  group: root
+  max_mode: '0600'
+  mode_regex: ^0[0246]00$
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: grub_exists
+  field: exists
+  operator: is_true
+  value: true
+  description: /boot/grub/grub.cfg must exist.
+- condition_id: grub_owner
+  field: owner
+  operator: equals
+  value: root
+  description: Owner must be root.
+- condition_id: grub_group
+  field: group
+  operator: equals
+  value: root
+  description: Group must be root.
+- condition_id: grub_mode
+  field: mode
+  operator: mode_max_permissive
+  value: '0600'
+  description: Mode must be 0600 or stricter.
+configuration_precedence:
+- /boot/grub/grub.cfg
+privilege_requirements: sudo
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /boot/grub/grub.cfg exists, is owned by root:root, and has mode matching ^0[0246]00$.
+  fail_when: /boot/grub/grub.cfg has owner/group other than root or permissions broader than 0600.
+  not_applicable_when: Host is a container environment without GRUB.
+  manual_review_when: Required on systems using alternative bootloaders.
+  error_when: stat on /boot/grub/grub.cfg fails or file is missing on a GRUB host.
+  unknown_when: File metadata cannot be parsed.
+  state_layers:
+    effective_runtime: Filesystem stat attributes of /boot/grub/grub.cfg.
+    declared_config: /usr/sbin/grub-mkconfig / update-grub permissions.
+    persistent_reboot: Persisted on disk; verify after update-grub runs.
+    os_default: Ubuntu may generate /boot/grub/grub.cfg with 0644 or 0600 depending on scripts.
+    override_files:
+    - /boot/grub/grub.cfg
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Run chown root:root /boot/grub/grub.cfg && chmod u-x,go-rwx /boot/grub/grub.cfg.
+recommended_state:
+  path: /boot/grub/grub.cfg
+  owner: root
+  group: root
+  mode: '0600'
+remediation_type: access_control
+remediation_impact: Minimal impact; prevents non-root users from reading bootloader config.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore previous permissions on /boot/grub/grub.cfg.
+post_remediation_validation:
+- Verify stat -c '%a %U %G' /boot/grub/grub.cfg outputs 600 root root (or stricter).
+test_cases:
+- case_id: tc_1_4_2_pass
+  name: 1.4.2 compliant configuration passes
+  description: /boot/grub/grub.cfg is owned by root:root with mode 0600 (or stricter).
+  expected_result: PASS
+  fixture_ref: fix_1_4_2_pass
+  evidence:
+    exists: true
+    owner: root
+    group: root
+    mode: '0600'
+- case_id: tc_1_4_2_fail
+  name: 1.4.2 non-compliant configuration fails
+  description: /boot/grub/grub.cfg is readable by group/others or not owned by root:root.
+  expected_result: FAIL
+  fixture_ref: fix_1_4_2_fail
+  evidence:
+    exists: true
+    owner: root
+    group: root
+    mode: '0644'
+- case_id: tc_1_4_2_na
+  name: 1.4.2 not applicable environment
+  description: Host is a container without /boot/grub/grub.cfg.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_4_2_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_4_2_error
+  name: 1.4.2 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_4_2_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_4_2_pass
+  description: /boot/grub/grub.cfg is owned by root:root with mode 0600 (or stricter).
+fail_fixtures:
+- fixture_id: fix_1_4_2_fail
+  description: /boot/grub/grub.cfg is readable by group/others or not owned by root:root.
+not_applicable_fixtures:
+- fixture_id: fix_1_4_2_na
+  description: Host is a container without /boot/grub/grub.cfg.
+error_fixtures:
+- fixture_id: fix_1_4_2_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.4/cis_1.4.2.yml).

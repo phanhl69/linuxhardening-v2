@@ -1,0 +1,208 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_7
+cis_id: 6.1.1.1.7
+title: Ensure journald Compress is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- journald
+- section-6
+- subsection-6.1
+description: Verify that systemd-journald configures Compress=yes in systemd/journald.conf.
+rationale: Compressing large journal data objects maximizes log retention capacity within configured disk quotas.
+security_objective: Enable compression of journald log files.
+impact: Minimal CPU overhead when writing large journal objects.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.1.1.7
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.1.1/cis_6.1.1.1.7.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.1.1.x.yml#L228
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.1.1/cis_6.1.1.1.7.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.1.1.x.yml#L228'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low; not an official CIS rating): Uncompressed large journal files consume
+  excess disk space and may trigger premature log rotation.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- systemd
+required_services:
+- systemd-journald
+required_capabilities: []
+applicability_conditions:
+- systemd-journald is active
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: journald_compress
+  type: command_output
+  source: systemd-analyze cat-config systemd/journald.conf | grep -Pi '^\h*Compress\h*=' | tail -n 1
+  description: Effective journald Compress setting.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    Compress:
+      type: string
+expected_state:
+  Compress: 'yes'
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: c_61117_cmp
+  field: Compress
+  operator: equals
+  value: 'yes'
+  description: Effective journald Compress is 'yes'.
+configuration_precedence:
+- systemd-analyze cat-config systemd/journald.conf (effective merged view)
+- /etc/systemd/journald.conf.d/*.conf (local overrides)
+- /etc/systemd/journald.conf (local primary configuration)
+- /usr/lib/systemd/journald.conf (vendor defaults)
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Effective systemd-journald config sets Compress=yes.
+  fail_when: Compress is set to no or not explicitly set to yes.
+  not_applicable_when: System does not use systemd-journald.
+  manual_review_when: Not applicable for automated check.
+  error_when: systemd-analyze cat-config failed.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Merged journald configuration
+    declared_config: /etc/systemd/journald.conf.d/*.conf and /etc/systemd/journald.conf
+    persistent_reboot: Persists across reboots
+    os_default: systemd defaults Compress=yes
+    override_files:
+    - /etc/systemd/journald.conf.d/*.conf
+    environment_conditions: []
+remediation_summary: Set 'Compress=yes' under [Journal] in /etc/systemd/journald.conf (or drop-in) and restart systemd-journald.
+recommended_state:
+  Compress: 'yes'
+remediation_type: configuration_change
+remediation_impact: None.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Revert Compress setting and restart systemd-journald.
+post_remediation_validation: Run systemd-analyze cat-config systemd/journald.conf | grep -i Compress.
+test_cases:
+- case_id: tc_6_1_1_1_7_pass
+  name: 6.1.1.1.7_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_1_1_1_7_pass
+  evidence:
+    Compress: 'yes'
+- case_id: tc_6_1_1_1_7_fail
+  name: 6.1.1.1.7_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_1_1_1_7_fail
+  evidence:
+    Compress: 'no'
+- case_id: tc_6_1_1_1_7_na
+  name: 6.1.1.1.7_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_1_1_7_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_1_1_7_error
+  name: 6.1.1.1.7_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_1_1_7_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_1_1_1_7_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_1_1_7_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_1_1_1_7_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_1_1_1_7_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.1.1.7 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

@@ -1,0 +1,239 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_2
+cis_id: 2.1.2
+title: Ensure mail transfer agents are configured for local-only mode
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.1'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- server-services
+- mta
+- postfix
+- exim4
+- NIST800-53R5_CM-7
+description: Verifies that any local Mail Transfer Agent (such as Postfix or Exim4) is bound exclusively to loopback interfaces
+  (127.0.0.1 / ::1) and not listening on external network interfaces.
+rationale: Allowing an MTA on a non-mail-server host to accept network connections exposes it to open-relay abuse, spam injection,
+  and remote daemon exploits.
+security_objective: Restrict local Mail Transfer Agent listening sockets to loopback-only mode.
+impact: The host will not receive inbound SMTP mail from external network hosts while retaining local mail delivery.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.1.2
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.1/cis_2.1.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.1/cis_2.1.2.yml | UBUNTU24-CIS: tasks/section_2/cis_2.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): listening SMTP services on non-mail servers expose
+  unnecessary network ports.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_mail_server
+  type: policy
+  description: Applies to hosts that are not dedicated mail servers.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: is_mail_server
+  type: policy
+  description: Host is an authorized network mail server.
+audit_method: composite_logic
+collector_type: network_socket_and_config
+required_evidence:
+- evidence_id: mta_sockets
+  type: network_sockets
+  source: ss -plntu filtered for ports 25, 465, 587
+  description: Active TCP/UDP listeners on SMTP/submission ports.
+  required: true
+- evidence_id: postfix_main_cf
+  type: config_parameter
+  source: postconf -h inet_interfaces / /etc/postfix/main.cf
+  description: Postfix inet_interfaces setting if Postfix is installed.
+  required: false
+- evidence_id: exim4_conf
+  type: config_parameter
+  source: /etc/exim4/update-exim4.conf.conf
+  description: Exim4 dc_eximconfig_configtype and dc_local_interfaces settings if Exim4 is installed.
+  required: false
+evidence_schema:
+  type: object
+  required:
+  - non_loopback_mta_listeners
+  properties:
+    non_loopback_mta_listeners:
+      type: array
+    postfix_inet_interfaces:
+      type:
+      - string
+      - 'null'
+    exim4_local_interfaces:
+      type:
+      - string
+      - 'null'
+expected_state:
+  mta_ports:
+  - 25
+  - 465
+  - 587
+  non_loopback_mta_listeners: []
+  postfix_inet_interfaces: loopback-only
+  exim4_dc_eximconfig_configtype: local
+  exim4_dc_local_interfaces: 127.0.0.1 ; ::1
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: no_non_loopback_smtp
+  field: non_loopback_mta_listeners
+  operator: equals
+  value: []
+  description: No process is listening on ports 25, 465, or 587 on non-loopback addresses.
+configuration_precedence:
+- ss runtime listening sockets
+- /etc/postfix/main.cf
+- /etc/exim4/update-exim4.conf.conf
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: No MTA is listening on ports 25/465/587 on non-loopback interfaces and configured MTA settings enforce loopback-only.
+  fail_when: An MTA socket is bound to a non-loopback address on port 25, 465, or 587, or Postfix/Exim4 is configured for
+    external interfaces.
+  not_applicable_when: Host is designated as a mail server.
+  manual_review_when: An alternative MTA other than Postfix or Exim4 is installed and requires vendor-specific verification.
+  error_when: Socket inspection (ss) fails or configuration files cannot be parsed.
+  unknown_when: Socket or MTA configuration state is unavailable.
+  state_layers:
+    effective_runtime: Active listening sockets on TCP ports 25, 465, 587 via ss -plntu
+    declared_config: /etc/postfix/main.cf (inet_interfaces) or /etc/exim4/update-exim4.conf.conf
+    persistent_reboot: MTA configuration files loaded on service startup
+    os_default: Ubuntu default server installs have no MTA or Postfix configured per package selection
+    override_files:
+    - /etc/postfix/main.cf
+    - /etc/exim4/update-exim4.conf.conf
+    environment_conditions:
+    - Applies only to non-mail-server hosts
+remediation_summary: Configure Postfix inet_interfaces = loopback-only in /etc/postfix/main.cf or Exim4 local-only mode in
+  /etc/exim4/update-exim4.conf.conf and restart the MTA.
+recommended_state:
+  postfix_inet_interfaces: loopback-only
+  exim4_configtype: local
+remediation_type: configuration_change
+remediation_impact: External hosts will be unable to connect to local SMTP ports; local submission remains functional.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore previous /etc/postfix/main.cf or /etc/exim4/update-exim4.conf.conf and reload the MTA service.
+post_remediation_validation: Verify ss -plntu shows ports 25/465/587 bound only to 127.0.0.1 or ::1 (or not listening).
+test_cases:
+- case_id: tc_2_1_2_pass
+  name: Compliant state passes
+  description: Postfix inet_interfaces is loopback-only and ss shows only 127.0.0.1:25.
+  expected_result: PASS
+  fixture_ref: pass_2_1_2
+- case_id: tc_2_1_2_fail
+  name: Non-compliant state fails
+  description: Postfix is listening on 0.0.0.0:25.
+  expected_result: FAIL
+  fixture_ref: fail_2_1_2
+- case_id: tc_2_1_2_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Host is configured as an authorized mail server.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_1_2
+- case_id: tc_2_1_2_error
+  name: Collector error returns ERROR
+  description: ss command failed or timed out.
+  expected_result: ERROR
+  fixture_ref: err_2_1_2
+pass_fixtures:
+- fixture_id: pass_2_1_2
+  description: Postfix inet_interfaces is loopback-only and ss shows only 127.0.0.1:25.
+  path: /etc/postfix/main.cf
+fail_fixtures:
+- fixture_id: fail_2_1_2
+  description: Postfix is listening on 0.0.0.0:25.
+  path: /etc/postfix/main.cf
+not_applicable_fixtures:
+- fixture_id: na_2_1_2
+  description: Host is configured as an authorized mail server.
+error_fixtures:
+- fixture_id: err_2_1_2
+  description: ss command failed or timed out.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

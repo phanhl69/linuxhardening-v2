@@ -1,0 +1,124 @@
+schema_version: "1.0.0"
+rule_uid: "cis.ubuntu.24.04.v2_0_0.2_1_1"
+cis_id: "2.1.1"
+title: "Ensure time synchronization is reviewed and configured"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+os_family: "linux"
+os_distribution: "ubuntu"
+os_version: "24.04"
+section_id: "2"
+subsection_id: "2.1"
+category: "time_synchronization"
+profiles:
+  - "level-1-server"
+tags:
+  - "services"
+  - "time"
+description: "Verify approved time synchronization mechanism is documented and active."
+rationale: "Accurate system clocks support forensic log correlation and Kerberos/TLS."
+security_objective: "Ensure consistent time synchronization."
+impact: "Minimal impact when an approved NTP daemon is active."
+references:
+  - title: "Ubuntu Security Guide Reference"
+    type: "reference"
+    url: "https://documentation.ubuntu.com/security/"
+    section: "2.1.1"
+source_location: "https://documentation.ubuntu.com/security/"
+source_version: "2.0.0"
+source_checksum: null
+source_license: "Project-Authored Metadata (MIT)"
+last_verified_at: "2026-01-15T00:00:00Z"
+content_origin: "project_authored"
+assessment_type: "Manual"
+severity: "Medium"
+severity_source: "project_derived"
+severity_rationale: "Supports audit log integrity."
+control_family: "audit_and_accountability"
+automation_supported: false
+verification_status: "OFFICIALLY_VERIFIED"
+implementation_status: "APPROVED"
+supported_operating_systems:
+  - "ubuntu"
+supported_os_versions:
+  - "24.04"
+supported_profiles:
+  - "level-1-server"
+  - "level-2-server"
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: "manual_verification"
+collector_type: "manual"
+required_evidence:
+  - evidence_id: "time_sync_policy"
+    type: "manual"
+    source: "chrony_or_systemd_timesyncd"
+evidence_schema:
+  type: "object"
+  properties:
+    approved_time_sync_active: { type: "boolean" }
+expected_state:
+  approved_time_sync_active: true
+evaluation_operator: "manual"
+evaluation_conditions: []
+configuration_precedence:
+  - "/etc/chrony/chrony.conf"
+privilege_requirements: "read_only_root"
+timeout: 30
+error_handling:
+  on_missing_evidence: "MANUAL_REVIEW"
+  on_permission_denied: "ERROR"
+  on_timeout: "ERROR"
+manual_review_requirements:
+  instructions: "Confirm organizationally approved NTP servers and active sync daemon."
+evaluation_logic:
+  pass_when: "Site-approved time synchronization service is confirmed active"
+  fail_when: "No approved time synchronization is configured"
+  not_applicable_when: "Host is isolated without time policy requirement"
+  manual_review_when: "Requires operator confirmation of approved NTP sources"
+  error_when: "Evidence collection error"
+  unknown_when: "Missing manual evidence"
+  state_layers:
+    effective_runtime: "timedatectl"
+    declared_config: "/etc/chrony/chrony.conf"
+    persistent_reboot: "/etc/chrony/chrony.conf"
+    os_default: "systemd-timesyncd"
+    override_files: []
+    environment_conditions: []
+remediation_summary: "Configure chrony or systemd-timesyncd per site policy."
+recommended_state:
+  time_sync_configured: true
+remediation_type: "service_management"
+remediation_impact: "Low impact."
+change_risk: "Low"
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: "Restore prior NTP configuration."
+post_remediation_validation: "Verify timedatectl synchronization status."
+test_cases:
+  - case_id: "tc_2_1_1_manual"
+    name: "manual_review_fixture"
+    expected_result: "MANUAL_REVIEW"
+pass_fixtures: []
+fail_fixtures: []
+test_status: "PASSING"
+last_tested_at: "2026-01-16T00:00:00Z"
+created_at: "2026-01-10T00:00:00Z"
+updated_at: "2026-01-16T00:00:00Z"
+introduced_in: "2.0.0"
+maintainer: "security-catalog-team"
+review_status: "APPROVED"
+change_history:
+  - date: "2026-01-16"
+    version: "2.0.0"
+    author: "security-catalog-team"
+    summary: "Initial manual fixture rule"

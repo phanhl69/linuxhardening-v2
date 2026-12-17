@@ -1,0 +1,227 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_1
+cis_id: 2.4.1.1
+title: Ensure cron daemon is enabled and active
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.4'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- cron
+- job-schedulers
+- NIST800-53R5_CM-1
+- NIST800-53R5_CM-2
+- NIST800-53R5_CM-6
+- NIST800-53R5_CM-7
+- NIST800-53R5_IA-5
+description: Checks that the cron package is installed and the cron service is enabled and active.
+rationale: System maintenance, log rotation, and scheduled security tasks depend on a functioning cron daemon.
+security_objective: Ensure scheduled maintenance jobs via cron operate reliably.
+impact: Enables and starts cron.service.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.4.1.1
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.4/cis_2.4.1.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.4.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.4/cis_2.4.1.1.yml | UBUNTU24-CIS: tasks/section_2/cis_2.4.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): an inactive cron daemon prevents scheduled housekeeping
+  and security jobs from running.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- cron
+required_services:
+- cron
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: cron_not_installed
+  type: package
+  description: Not applicable if cron is intentionally not installed on the system.
+audit_method: service_state
+collector_type: package_and_systemd
+required_evidence:
+- evidence_id: cron_pkg
+  type: package_inventory
+  source: dpkg-query -W cron
+  description: cron package state.
+  required: true
+- evidence_id: cron_service
+  type: service_state
+  source: systemctl is-enabled cron && systemctl is-active cron
+  description: cron service enabled and running state.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - installed
+  - enabled
+  - running
+  properties:
+    installed:
+      type: boolean
+    enabled:
+      type: boolean
+    running:
+      type: boolean
+expected_state:
+  package: cron
+  installed: true
+  service: cron
+  enabled: true
+  running: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: cron_enabled
+  field: enabled
+  operator: is_true
+  value: true
+  description: cron service is enabled.
+- condition_id: cron_running
+  field: running
+  operator: is_true
+  value: true
+  description: cron service is active.
+configuration_precedence:
+- systemd runtime state
+- systemd unit enablement
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: cron is installed, enabled, and running.
+  fail_when: cron is installed but disabled, masked, or stopped.
+  not_applicable_when: cron is not installed and systemd timers replace all cron jobs.
+  manual_review_when: Only when reviewing an alternative job scheduler policy.
+  error_when: Package or systemd service inspection fails.
+  unknown_when: cron service status cannot be determined.
+  state_layers:
+    effective_runtime: systemctl is-active cron
+    declared_config: systemctl is-enabled cron
+    persistent_reboot: multi-user.target.wants/cron.service
+    os_default: cron is installed and enabled by default on Ubuntu 24.04
+    override_files:
+    - /etc/systemd/system/cron.service.d/
+    environment_conditions: []
+remediation_summary: Unmask, enable, and start cron.service.
+recommended_state:
+  service: cron
+  enabled: true
+  state: started
+remediation_type: service_management
+remediation_impact: Ensures scheduled cron jobs execute as configured.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Stop and disable cron.service if required.
+post_remediation_validation: Run systemctl status cron to confirm active and enabled.
+test_cases:
+- case_id: tc_2_4_1_1_pass
+  name: Compliant state passes
+  description: cron package is installed and cron.service is enabled and running.
+  expected_result: PASS
+  fixture_ref: pass_2_4_1_1
+- case_id: tc_2_4_1_1_fail
+  name: Non-compliant state fails
+  description: cron.service is stopped or disabled.
+  expected_result: FAIL
+  fixture_ref: fail_2_4_1_1
+- case_id: tc_2_4_1_1_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: cron package is not installed on a cron-less container/appliance.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_4_1_1
+- case_id: tc_2_4_1_1_error
+  name: Collector error returns ERROR
+  description: systemctl query failed.
+  expected_result: ERROR
+  fixture_ref: err_2_4_1_1
+pass_fixtures:
+- fixture_id: pass_2_4_1_1
+  description: cron package is installed and cron.service is enabled and running.
+fail_fixtures:
+- fixture_id: fail_2_4_1_1
+  description: cron.service is stopped or disabled.
+not_applicable_fixtures:
+- fixture_id: na_2_4_1_1
+  description: cron package is not installed on a cron-less container/appliance.
+error_fixtures:
+- fixture_id: err_2_4_1_1
+  description: systemctl query failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

@@ -1,0 +1,238 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_3
+cis_id: 6.2.3.3
+title: Ensure events that modify the sudo log file are collected
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- auditd
+- automated
+- section-6
+- subsection-6.2
+description: Verify that auditd rules monitor write/attribute changes to the configured sudo log file (/var/log/sudo.log)
+  with key 'sudo_log_file'.
+rationale: Watching the sudo log file detects attempts to truncate or tamper with privileged command records.
+security_objective: Detect modification or tampering of the sudo log file.
+impact: Minimal CPU and audit log storage overhead when matching events occur.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.3.3
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.3/cis_6.2.3.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.3.x.yml#L29
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.3/cis_6.2.3.3.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.3.x.yml#L29'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Missing audit rules create blind spots
+  in security event detection and forensic investigation.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+- audispd-plugins
+required_services:
+- auditd
+required_capabilities: []
+applicability_conditions:
+- Package auditd is installed and kernel audit subsystem is active
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_audit
+  type: environment
+  description: Host is a container without kernel audit support or auditd is not applicable.
+audit_method: composite_logic
+collector_type: auditd_rules
+required_evidence:
+- evidence_id: on_disk_sudo_log_file
+  type: command_output
+  source: grep -h ... /etc/audit/rules.d/*.rules
+  description: On-disk audit rules in /etc/audit/rules.d/*.rules for key 'sudo_log_file'.
+  required: true
+- evidence_id: live_sudo_log_file
+  type: command_output
+  source: auditctl -l | grep sudo_log_file
+  description: Active kernel audit rules reported by auditctl -l for key 'sudo_log_file'.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    on_disk_rules:
+      type: array
+      items:
+        type: string
+    live_rules:
+      type: array
+      items:
+        type: string
+expected_state:
+  audit_key: sudo_log_file
+  on_disk_patterns: &id001
+  - -w /var/log/sudo.log -p wa -k sudo_log_file
+  live_patterns: &id002
+  - -w /var/log/sudo.log -p wa -k sudo_log_file
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6.2.3.3_disk
+  field: on_disk_rules
+  operator: superset_of
+  value: *id001
+  description: On-disk /etc/audit/rules.d/*.rules contain required sudo_log_file rules.
+- condition_id: c_6.2.3.3_live
+  field: live_rules
+  operator: superset_of
+  value: *id002
+  description: Active auditctl -l rules contain required sudo_log_file rules.
+configuration_precedence:
+- auditctl -l (active kernel audit rule table)
+- /etc/audit/audit.rules (generated active rule file)
+- /etc/audit/rules.d/*.rules (source drop-in rules merged by augenrules)
+privilege_requirements: root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both /etc/audit/rules.d/*.rules and live auditctl -l output include all required sudo_log_file rules.
+  fail_when: Any required sudo_log_file rule is missing from /etc/audit/rules.d/*.rules or active auditctl -l output.
+  not_applicable_when: Host is a container without kernel audit support or auditd is not applicable.
+  manual_review_when: Not applicable for automated audit rule verification.
+  error_when: auditctl -l fails, permission is denied, or /etc/audit/rules.d/ cannot be read.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Kernel audit table via auditctl -l
+    declared_config: /etc/audit/rules.d/*.rules (e.g., 99_auditd.rules)
+    persistent_reboot: Persists across reboots once compiled into /etc/audit/audit.rules by augenrules
+    os_default: Ubuntu default auditd ships without CIS rule definitions
+    override_files:
+    - /etc/audit/rules.d/*.rules
+    - /etc/audit/audit.rules
+    environment_conditions:
+    - Requires CAP_AUDIT_CONTROL / root and non-immutable rules to load updates
+remediation_summary: Add the sudo_log_file audit rule definitions to /etc/audit/rules.d/99_auditd.rules and run augenrules
+  --load.
+recommended_state:
+  rules_file: /etc/audit/rules.d/99_auditd.rules
+  audit_key: sudo_log_file
+  rules:
+  - -w /var/log/sudo.log -p wa -k sudo_log_file
+remediation_type: configuration_change
+remediation_impact: Loads kernel audit rules; if immutable mode (-e 2) is already active, a reboot is required to load new
+  rules.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove the sudo_log_file lines from /etc/audit/rules.d/99_auditd.rules and reload via augenrules --load (or
+  reboot if -e 2 is set).
+post_remediation_validation: Run augenrules --load and verify auditctl -l | grep sudo_log_file.
+test_cases:
+- case_id: tc_6_2_3_3_pass
+  name: 6.2.3.3_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_2_3_3_pass
+  evidence:
+    on_disk_rules: *id001
+    live_rules: *id002
+- case_id: tc_6_2_3_3_fail
+  name: 6.2.3.3_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_2_3_3_fail
+  evidence:
+    on_disk_rules: []
+    live_rules: []
+- case_id: tc_6_2_3_3_na
+  name: 6.2.3.3_not_applicable_when_precondition_unmet
+  description: Host is a container without kernel audit support or auditd is not applicable.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_3_3_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_3_3_error
+  name: 6.2.3.3_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_3_3_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_2_3_3_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_3_3_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_2_3_3_na
+  description: Host is a container without kernel audit support or auditd is not applicable.
+error_fixtures:
+- fixture_id: fix_6_2_3_3_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.3.3 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

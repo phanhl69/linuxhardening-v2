@@ -1,0 +1,264 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_8
+cis_id: 1.1.1.8
+title: Ensure udf kernel module is not available
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.1'
+category: Filesystems
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- filesystems
+- udf
+- section-1
+- subsection-1.1
+- automated
+- nist-cm-7
+description: Ensure the udf (Universal Disk Format optical/removable media filesystem) kernel module cannot
+  be loaded automatically or manually by configuring an install /bin/false directive in /etc/modprobe.d/CIS.conf,
+  a blacklist entry in /etc/modprobe.d/blacklist.conf, and unloading the module if present.
+rationale: Removing support for unneeded filesystem types like udf reduces the kernel attack surface against
+  malformed media, privilege escalation, or unauthorized data transfer.
+security_objective: Prevent loading and runtime use of the udf kernel module.
+impact: Systems relying on udf (Universal Disk Format optical/removable media filesystem) will no longer
+  be able to load or mount/use it.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.1/cis_1.1.1.8.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.1.1.8.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.1.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.1.1.8.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.1/cis_1.1.1.8.yml | UBUNTU24-CIS/tasks/section_1/cis_1.1.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): based on kernel attack-surface
+  exposure and physical/local media risk associated with udf.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities:
+- loadable_kernel_modules
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: kernel_module
+collector_type: kernel_module
+required_evidence:
+- evidence_id: modprobe_cis_conf
+  type: file_content
+  source: /etc/modprobe.d/CIS.conf
+  description: Verify install udf /bin/(true|false) directive exists.
+  required: true
+- evidence_id: modprobe_blacklist_conf
+  type: file_content
+  source: /etc/modprobe.d/blacklist.conf
+  description: Verify blacklist udf directive exists.
+  required: true
+- evidence_id: loaded_kernel_modules
+  type: kernel_module_state
+  source: /proc/modules
+  description: Verify udf is not currently loaded in the running kernel.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    module_loaded:
+      type: boolean
+    modprobe_cis_conf_matches:
+      type: array
+    modprobe_blacklist_matches:
+      type: array
+expected_state:
+  module_name: udf
+  loaded: false
+  modprobe_install_file: /etc/modprobe.d/CIS.conf
+  modprobe_install_pattern: ^install udf /bin/(true|false)
+  blacklist_file: /etc/modprobe.d/blacklist.conf
+  blacklist_pattern: ^blacklist udf
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: mod_not_loaded
+  field: module_loaded
+  operator: is_false
+  value: false
+  description: udf kernel module must not be loaded.
+- condition_id: mod_install_disabled
+  field: modprobe_cis_conf_matches
+  operator: matches_regex
+  value: ^install udf /bin/(true|false)
+  description: /etc/modprobe.d/CIS.conf must alias udf install to /bin/false or /bin/true.
+- condition_id: mod_blacklisted
+  field: modprobe_blacklist_matches
+  operator: matches_regex
+  value: ^blacklist udf
+  description: /etc/modprobe.d/blacklist.conf must blacklist udf.
+configuration_precedence:
+- /etc/modprobe.d/*.conf (administrator overrides)
+- /run/modprobe.d/*.conf (runtime overrides)
+- /lib/modprobe.d/*.conf (distribution defaults)
+- /proc/modules (active kernel modules)
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/modprobe.d/CIS.conf matches '^install udf /bin/(true|false)', /etc/modprobe.d/blacklist.conf
+    matches '^blacklist udf', and udf is not loaded.
+  fail_when: udf is loaded or either /etc/modprobe.d/CIS.conf or /etc/modprobe.d/blacklist.conf lacks
+    the required disablement directive.
+  not_applicable_when: Target host is a container environment (system_is_container=true) where kernel
+    modules are managed by the host kernel.
+  manual_review_when: Required only if a documented site exception authorizes loading this module or an
+    automated collector cannot inspect /etc/modprobe.d.
+  error_when: Collector cannot read /etc/modprobe.d configuration files or inspect /proc/modules.
+  unknown_when: Module state or modprobe configuration evidence is incomplete.
+  state_layers:
+    effective_runtime: Presence of udf in /proc/modules (lsmod) and effective modprobe --showconfig output.
+    declared_config: /etc/modprobe.d/CIS.conf and /etc/modprobe.d/blacklist.conf.
+    persistent_reboot: initramfs and /etc/modprobe.d/*.conf directives enforced across reboots.
+    os_default: Ubuntu 24.04 kernel ships udf as a loadable module unless disabled.
+    override_files:
+    - /etc/modprobe.d/*.conf
+    - /lib/modprobe.d/*.conf
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Add 'install udf /bin/false' to /etc/modprobe.d/CIS.conf and 'blacklist udf' to /etc/modprobe.d/blacklist.conf
+  (mode 0600), then unload udf with modprobe -r.
+recommended_state:
+  /etc/modprobe.d/CIS.conf: install udf /bin/false
+  /etc/modprobe.d/blacklist.conf: blacklist udf
+  runtime_module_state: absent
+remediation_type: kernel_module_disable
+remediation_impact: Systems relying on udf (Universal Disk Format optical/removable media filesystem)
+  will no longer be able to load or mount/use it.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: true
+rollback_supported: true
+rollback_notes: Remove the udf lines from /etc/modprobe.d/CIS.conf and /etc/modprobe.d/blacklist.conf
+  and regenerate initramfs if needed.
+post_remediation_validation:
+- Verify modprobe -n -v udf outputs 'install /bin/false' or 'install /bin/true'.
+- Verify lsmod | grep -w udf returns empty.
+test_cases:
+- case_id: tc_1_1_1_8_pass
+  name: 1.1.1.8 compliant configuration passes
+  description: udf is unloaded and configured with install /bin/false and blacklist entries.
+  expected_result: PASS
+  fixture_ref: fix_1_1_1_8_pass
+  evidence:
+    module_loaded: false
+    modprobe_cis_conf_matches:
+    - install udf /bin/false
+    modprobe_blacklist_matches:
+    - blacklist udf
+- case_id: tc_1_1_1_8_fail
+  name: 1.1.1.8 non-compliant configuration fails
+  description: udf is loaded or missing modprobe install/blacklist directives.
+  expected_result: FAIL
+  fixture_ref: fix_1_1_1_8_fail
+  evidence:
+    module_loaded: true
+    modprobe_cis_conf_matches: []
+    modprobe_blacklist_matches: []
+- case_id: tc_1_1_1_8_na
+  name: 1.1.1.8 not applicable environment
+  description: Host is a container.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_1_1_8_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_1_1_8_error
+  name: 1.1.1.8 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_1_1_8_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_1_1_8_pass
+  description: udf is unloaded and configured with install /bin/false and blacklist entries.
+fail_fixtures:
+- fixture_id: fix_1_1_1_8_fail
+  description: udf is loaded or missing modprobe install/blacklist directives.
+not_applicable_fixtures:
+- fixture_id: fix_1_1_1_8_na
+  description: Host is a container.
+error_fixtures:
+- fixture_id: fix_1_1_1_8_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.1/cis_1.1.1.8.yml).

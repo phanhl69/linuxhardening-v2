@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cis-catalog.local/schemas/evidence.schema.json",
+  "title": "CIS Benchmark Simulated Evidence and Test Fixture Schema",
+  "description": "JSON Schema (Draft 2020-12) for simulated evidence payloads and evaluation test fixtures.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "rule_uid",
+    "simulated",
+    "collector_type",
+    "collected_at",
+    "observations"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the evidence schema (e.g., 1.0.0)."
+    },
+    "evidence_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique identifier for this evidence payload or test fixture."
+    },
+    "rule_uid": {
+      "type": "string",
+      "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$",
+      "description": "Target rule UID to which this evidence applies."
+    },
+    "cis_id": {
+      "type": "string",
+      "pattern": "^\\d+(?:\\.\\d+)+$"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "benchmark_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "simulated": {
+      "type": "boolean",
+      "description": "Indicates whether this evidence payload is a simulated test fixture."
+    },
+    "scenario_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable description of the scenario represented by this evidence."
+    },
+    "collector_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Logical collector type that produced or simulates this evidence."
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the evidence was generated or collected."
+    },
+    "target_context": {
+      "type": "object",
+      "properties": {
+        "os_family": { "type": "string", "enum": ["linux"] },
+        "os_distribution": {
+          "type": "string",
+          "enum": [
+            "ubuntu",
+            "debian",
+            "rhel",
+            "rocky-linux",
+            "almalinux",
+            "amazon-linux",
+            "suse"
+          ]
+        },
+        "os_version": { "type": "string" },
+        "architecture": { "type": "string" },
+        "profile": { "type": "string" },
+        "environment_type": { "type": "string" },
+        "privilege_level": {
+          "type": "string",
+          "enum": ["unprivileged", "read_only_root", "root", "sudo"]
+        },
+        "system_state_notes": { "type": "string" }
+      },
+      "description": "Target environment context in which the simulated evidence applies."
+    },
+    "state_layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "effective_runtime": {},
+        "declared_config": {},
+        "persistent_reboot": {},
+        "os_default": {},
+        "override_files": {},
+        "environment_conditions": {}
+      },
+      "description": "Multi-layer state snapshot aligned with Rule Section 6.6 state_layers."
+    },
+    "observations": {
+      "type": "object",
+      "description": "Structured evidence key-value observations evaluated against the rule's expected_state."
+    },
+    "collection_errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["error_code", "message"],
+        "properties": {
+          "error_code": {
+            "type": "string",
+            "enum": [
+              "PERMISSION_DENIED",
+              "MISSING_EVIDENCE",
+              "TIMEOUT",
+              "PARSE_ERROR",
+              "COMMAND_FAILED",
+              "UNSUPPORTED_TARGET",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "message": { "type": "string", "minLength": 1 },
+          "source": { "type": "string" },
+          "recoverable": { "type": "boolean" }
+        }
+      },
+      "description": "Collection errors encountered when gathering evidence."
+    },
+    "expected_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assessment_result", "reason"],
+      "properties": {
+        "assessment_result": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_APPLICABLE",
+            "MANUAL_REVIEW",
+            "ERROR",
+            "UNKNOWN"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matched_conditions": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "description": "Expected evaluation outcome when running this fixture through the Rule Evaluation Engine."
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "author": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

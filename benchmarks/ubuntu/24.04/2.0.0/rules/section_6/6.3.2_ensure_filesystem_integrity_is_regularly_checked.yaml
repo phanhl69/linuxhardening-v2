@@ -1,0 +1,234 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_2
+cis_id: 6.3.2
+title: Ensure filesystem integrity is regularly checked
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.3'
+category: Filesystem Integrity Checking
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- aide
+- automated
+- section-6
+- subsection-6.3
+description: Verify that dailyaidecheck.service is enabled (or static) and dailyaidecheck.timer is enabled and actively running.
+rationale: Automated periodic integrity scans ensure unauthorized file changes are detected and reported promptly.
+security_objective: Ensure scheduled AIDE integrity checks run regularly via systemd timer.
+impact: Daily scheduled AIDE scan incurs periodic disk I/O and CPU load.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.3.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.3.x/cis_6.3.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.3.x.yml#L83
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.3.x/cis_6.3.2.yml; UBUNTU24-CIS: tasks/section_6/cis_6.3.x.yml#L83'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Installing AIDE without scheduled periodic
+  checks prevents timely detection of filesystem tampering.'
+control_family: System and Information Integrity
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- aide
+- aide-common
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- AIDE is installed and enabled
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: aide_disabled
+  type: feature
+  description: AIDE is not enabled.
+audit_method: service_state
+collector_type: systemd_unit
+required_evidence:
+- evidence_id: aide_service
+  type: service_status
+  source: systemctl is-enabled dailyaidecheck.service
+  description: Enablement state of dailyaidecheck.service.
+  required: true
+- evidence_id: aide_timer
+  type: service_status
+  source: systemctl is-enabled dailyaidecheck.timer && systemctl is-active dailyaidecheck.timer
+  description: Enabled and active state of dailyaidecheck.timer.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    service_enabled:
+      type: boolean
+    timer_enabled:
+      type: boolean
+    timer_active:
+      type: boolean
+expected_state:
+  dailyaidecheck.service_enabled: true
+  dailyaidecheck.timer_enabled: true
+  dailyaidecheck.timer_active: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_632_se
+  field: service_enabled
+  operator: is_true
+  value: true
+  description: dailyaidecheck.service is enabled/static.
+- condition_id: c_632_te
+  field: timer_enabled
+  operator: is_true
+  value: true
+  description: dailyaidecheck.timer is enabled.
+- condition_id: c_632_ta
+  field: timer_active
+  operator: is_true
+  value: true
+  description: dailyaidecheck.timer is active.
+configuration_precedence:
+- /etc/systemd/system/dailyaidecheck.*
+- /lib/systemd/system/dailyaidecheck.*
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: dailyaidecheck.service is enabled and dailyaidecheck.timer is both enabled and active.
+  fail_when: dailyaidecheck.service or dailyaidecheck.timer is disabled or inactive.
+  not_applicable_when: AIDE is disabled or superseded by an approved FIM tool.
+  manual_review_when: Not applicable for automated check.
+  error_when: systemctl failed or timed out.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: systemd timer and service unit states
+    declared_config: /etc/systemd/system/dailyaidecheck.service and dailyaidecheck.timer
+    persistent_reboot: Persists across reboots
+    os_default: aide-common ships dailyaidecheck units
+    override_files: []
+    environment_conditions: []
+remediation_summary: Configure and enable dailyaidecheck.service and dailyaidecheck.timer via systemctl enable --now dailyaidecheck.timer.
+recommended_state:
+  dailyaidecheck.service: enabled
+  dailyaidecheck.timer: active_and_enabled
+remediation_type: service_management
+remediation_impact: Runs daily AIDE checks at the configured timer schedule (default 05:00).
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Disable dailyaidecheck.timer if alternative scheduling is used.
+post_remediation_validation: Run systemctl status dailyaidecheck.timer dailyaidecheck.service.
+test_cases:
+- case_id: tc_6_3_2_pass
+  name: 6.3.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_3_2_pass
+  evidence:
+    service_enabled: true
+    timer_enabled: true
+    timer_active: true
+- case_id: tc_6_3_2_fail
+  name: 6.3.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_3_2_fail
+  evidence:
+    service_enabled: false
+    timer_enabled: false
+    timer_active: false
+- case_id: tc_6_3_2_na
+  name: 6.3.2_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_3_2_na
+  evidence:
+    applicable: false
+- case_id: tc_6_3_2_error
+  name: 6.3.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_3_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_3_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_3_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_3_2_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_3_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.3.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

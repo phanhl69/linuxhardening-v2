@@ -1,0 +1,224 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_3
+cis_id: 6.2.1.3
+title: Ensure auditing for processes that start prior to auditd is enabled
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- auditd
+- automated
+- section-6
+- subsection-6.2
+description: Verify that kernel boot parameter 'audit=1' is configured in /etc/default/grub (GRUB_CMDLINE_LINUX) and reflected
+  in every linux kernel entry in /boot/**/grub.cfg (with no audit=0).
+rationale: Enabling auditing on the kernel command line marks processes started before auditd initializes so their events
+  are auditable.
+security_objective: Enable kernel auditing at boot prior to auditd startup.
+impact: Requires update-grub and a system reboot to apply to the running kernel.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.1.3
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.1/cis_6.2.1.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.1.x.yml#L56
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.1/cis_6.2.1.3.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.1.x.yml#L56'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Processes spawned before auditd starts
+  lack an audit loginuid/context unless audit=1 is set at boot.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+- grub-common
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Host boots via GRUB (not a container)
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_auditd
+  type: environment
+  description: System is a container without dedicated kernel audit namespace support.
+audit_method: composite_logic
+collector_type: config_parser
+required_evidence:
+- evidence_id: grub_default_audit
+  type: file_content
+  source: /etc/default/grub
+  description: GRUB_CMDLINE_LINUX includes audit=1 and not audit=0.
+  required: true
+- evidence_id: grub_cfg_audit
+  type: command_output
+  source: find /boot -type f -name 'grub.cfg' inspecting linux lines for audit=1
+  description: All grub.cfg linux kernel lines contain audit=1.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    default_grub_audit_1:
+      type: boolean
+    grub_cfg_all_audit_1:
+      type: boolean
+expected_state:
+  GRUB_CMDLINE_LINUX_contains: audit=1
+  grub_cfg_all_linux_entries_have_audit_1: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6213_def
+  field: default_grub_audit_1
+  operator: is_true
+  value: true
+  description: /etc/default/grub includes audit=1 and omits audit=0.
+- condition_id: c_6213_cfg
+  field: grub_cfg_all_audit_1
+  operator: is_true
+  value: true
+  description: All linux lines in /boot/**/grub.cfg include audit=1.
+configuration_precedence:
+- /proc/cmdline (runtime kernel)
+- /boot/grub/grub.cfg (generated)
+- /etc/default/grub (source config)
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both /etc/default/grub and all linux kernel entries in /boot/**/grub.cfg include audit=1 without audit=0.
+  fail_when: audit=1 is missing from /etc/default/grub or /boot/**/grub.cfg, or audit=0 is present.
+  not_applicable_when: Host is a container or does not use GRUB.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/default/grub or /boot/**/grub.cfg.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: /proc/cmdline on running kernel
+    declared_config: /etc/default/grub and /boot/grub/grub.cfg
+    persistent_reboot: Persists across reboots once update-grub regenerates grub.cfg
+    os_default: Ubuntu does not set audit=1 on kernel command line by default
+    override_files:
+    - /etc/default/grub.d/*.cfg
+    environment_conditions:
+    - Requires reboot for running kernel /proc/cmdline to reflect update-grub
+remediation_summary: Add 'audit=1' to GRUB_CMDLINE_LINUX in /etc/default/grub, run update-grub, and schedule a reboot.
+recommended_state:
+  GRUB_CMDLINE_LINUX_param: audit=1
+remediation_type: configuration_change
+remediation_impact: Requires reboot for active kernel boot arguments to update.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: true
+rollback_supported: true
+rollback_notes: Remove audit=1 from /etc/default/grub and run update-grub.
+post_remediation_validation: Run update-grub and verify /boot/grub/grub.cfg and /proc/cmdline (after reboot).
+test_cases:
+- case_id: tc_6_2_1_3_pass
+  name: 6.2.1.3_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_2_1_3_pass
+  evidence:
+    default_grub_audit_1: true
+    grub_cfg_all_audit_1: true
+- case_id: tc_6_2_1_3_fail
+  name: 6.2.1.3_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_2_1_3_fail
+  evidence:
+    default_grub_audit_1: false
+    grub_cfg_all_audit_1: false
+- case_id: tc_6_2_1_3_na
+  name: 6.2.1.3_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_1_3_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_1_3_error
+  name: 6.2.1.3_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_1_3_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_2_1_3_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_1_3_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_2_1_3_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_2_1_3_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.1.3 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

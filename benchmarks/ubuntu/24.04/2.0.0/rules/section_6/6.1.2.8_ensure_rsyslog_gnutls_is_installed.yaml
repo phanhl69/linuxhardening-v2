@@ -1,0 +1,206 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_8
+cis_id: 6.1.2.8
+title: Ensure rsyslog-gnutls is installed
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- apt
+- automated
+- rsyslog
+- section-6
+- subsection-6.1
+description: Verify that the rsyslog-gnutls package is installed when rsyslog is used.
+rationale: rsyslog-gnutls supplies the gtls network stream driver needed to encrypt and authenticate remote syslog traffic
+  over TLS.
+security_objective: Ensure TLS transport support (rsyslog-gnutls) is installed for rsyslog.
+impact: Minimal package footprint.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.8
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.8.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L252
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.8.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L252'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Without rsyslog-gnutls, remote syslog
+  forwarding cannot use TLS encryption.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- rsyslog is selected as the host syslog service (ubtu24cis_syslog_service == 'rsyslog')
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: rsyslog_not_selected
+  type: config
+  description: System uses systemd-journald exclusively instead of rsyslog.
+audit_method: package_state
+collector_type: package_manager
+required_evidence:
+- evidence_id: pkg_rsyslog_gnutls
+  type: package_status
+  source: dpkg-query -s rsyslog-gnutls
+  description: Installation state of rsyslog-gnutls.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    installed:
+      type: boolean
+expected_state:
+  package: rsyslog-gnutls
+  installed: true
+evaluation_operator: is_true
+evaluation_conditions:
+- condition_id: c_6128_inst
+  field: installed
+  operator: is_true
+  value: true
+  description: rsyslog-gnutls package is installed.
+configuration_precedence:
+- APT / dpkg package database
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: rsyslog-gnutls package is installed.
+  fail_when: rsyslog-gnutls package is missing.
+  not_applicable_when: Host uses systemd-journald exclusively.
+  manual_review_when: Not applicable for automated check.
+  error_when: dpkg query failed.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Installed package state
+    declared_config: APT package database
+    persistent_reboot: Persists across reboots
+    os_default: Not installed by default with rsyslog
+    override_files: []
+    environment_conditions: []
+remediation_summary: Install rsyslog-gnutls via apt install rsyslog-gnutls.
+recommended_state:
+  package: rsyslog-gnutls
+  state: present
+remediation_type: package_management
+remediation_impact: Adds GnuTLS stream driver support to rsyslog.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove rsyslog-gnutls if TLS syslog is not used.
+post_remediation_validation: Run dpkg-query -s rsyslog-gnutls.
+test_cases:
+- case_id: tc_6_1_2_8_pass
+  name: 6.1.2.8_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_1_2_8_pass
+  evidence:
+    installed: true
+- case_id: tc_6_1_2_8_fail
+  name: 6.1.2.8_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_1_2_8_fail
+  evidence:
+    installed: false
+- case_id: tc_6_1_2_8_na
+  name: 6.1.2.8_not_applicable_when_precondition_unmet
+  description: Host uses journald-only logging.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_8_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_8_error
+  name: 6.1.2.8_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_8_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_1_2_8_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_8_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_8_na
+  description: Host uses journald-only logging.
+error_fixtures:
+- fixture_id: fix_6_1_2_8_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.8 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

@@ -1,0 +1,223 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_4
+cis_id: 6.2.1.4
+title: Ensure audit_backlog_limit is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- auditd
+- automated
+- section-6
+- subsection-6.2
+description: Verify that kernel boot parameter 'audit_backlog_limit' is set to 8192 or greater in /etc/default/grub and across
+  all linux kernel entries in /boot/**/grub.cfg.
+rationale: Increasing the kernel audit backlog buffer prevents audit event loss during early boot or heavy syscall bursts.
+security_objective: Ensure kernel audit_backlog_limit is >= 8192.
+impact: Allocates slightly more kernel memory for queued audit records during boot.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.1.4
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.1/cis_6.2.1.4.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.1.x.yml#L114
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.1/cis_6.2.1.4.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.1.x.yml#L114'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): An insufficient audit_backlog_limit can
+  drop early boot audit events before auditd starts.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+- grub-common
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Host boots via GRUB (not a container)
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_auditd
+  type: environment
+  description: System is a container without dedicated kernel audit namespace support.
+audit_method: composite_logic
+collector_type: config_parser
+required_evidence:
+- evidence_id: grub_default_backlog
+  type: file_content
+  source: /etc/default/grub
+  description: GRUB_CMDLINE_LINUX audit_backlog_limit value.
+  required: true
+- evidence_id: grub_cfg_backlog
+  type: command_output
+  source: find /boot -type f -name 'grub.cfg' inspecting audit_backlog_limit >= 8192
+  description: Minimum audit_backlog_limit across grub.cfg linux lines.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    default_grub_backlog:
+      type: integer
+    grub_cfg_min_backlog:
+      type: integer
+expected_state:
+  audit_backlog_limit_min: 8192
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6214_def
+  field: default_grub_backlog
+  operator: gte
+  value: 8192
+  description: /etc/default/grub sets audit_backlog_limit >= 8192.
+- condition_id: c_6214_cfg
+  field: grub_cfg_min_backlog
+  operator: gte
+  value: 8192
+  description: All linux entries in /boot/**/grub.cfg set audit_backlog_limit >= 8192.
+configuration_precedence:
+- /proc/cmdline
+- /boot/grub/grub.cfg
+- /etc/default/grub
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both /etc/default/grub and all linux entries in /boot/**/grub.cfg set audit_backlog_limit >= 8192.
+  fail_when: audit_backlog_limit is missing or < 8192 in /etc/default/grub or /boot/**/grub.cfg.
+  not_applicable_when: Host is a container or does not use GRUB.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/default/grub or /boot/**/grub.cfg.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: /proc/cmdline on running kernel
+    declared_config: /etc/default/grub and /boot/grub/grub.cfg
+    persistent_reboot: Persists across reboots once update-grub regenerates grub.cfg
+    os_default: Kernel default backlog limit is 64 when unspecified
+    override_files:
+    - /etc/default/grub.d/*.cfg
+    environment_conditions:
+    - Requires reboot for active kernel cmdline
+remediation_summary: Add 'audit_backlog_limit=8192' (or higher) to GRUB_CMDLINE_LINUX in /etc/default/grub, run update-grub,
+  and reboot.
+recommended_state:
+  GRUB_CMDLINE_LINUX_param: audit_backlog_limit=8192
+remediation_type: configuration_change
+remediation_impact: Requires reboot for active kernel cmdline update.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: true
+rollback_supported: true
+rollback_notes: Remove audit_backlog_limit from /etc/default/grub and run update-grub.
+post_remediation_validation: Run update-grub and verify /boot/grub/grub.cfg and /proc/cmdline (after reboot).
+test_cases:
+- case_id: tc_6_2_1_4_pass
+  name: 6.2.1.4_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_2_1_4_pass
+  evidence:
+    default_grub_backlog: 8192
+    grub_cfg_min_backlog: 8192
+- case_id: tc_6_2_1_4_fail
+  name: 6.2.1.4_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_2_1_4_fail
+  evidence:
+    default_grub_backlog: 64
+    grub_cfg_min_backlog: 64
+- case_id: tc_6_2_1_4_na
+  name: 6.2.1.4_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_1_4_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_1_4_error
+  name: 6.2.1.4_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_1_4_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_2_1_4_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_1_4_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_2_1_4_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_2_1_4_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.1.4 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

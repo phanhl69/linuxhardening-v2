@@ -1,0 +1,222 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_7
+cis_id: 6.1.2.7
+title: Ensure logrotate is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- audit
+- logrotate
+- manual
+- section-6
+- subsection-6.1
+description: Manually verify that /etc/logrotate.conf and /etc/logrotate.d/* configure log rotation frequency and retention
+  count aligned with site policy.
+rationale: Scheduled log rotation prevents unbounded disk growth while preserving logs for the mandated retention period.
+security_objective: Ensure logrotate rotates and retains rsyslog logs according to policy.
+impact: Old logs are compressed and pruned after the configured rotation count.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.7
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.7.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L219
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.7.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L219'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low; not an official CIS rating): Missing logrotate rules can cause /var/log
+  files to fill disk or lose retention history.'
+control_family: Audit and Accountability
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+- logrotate
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- rsyslog is selected as the host syslog service (ubtu24cis_syslog_service == 'rsyslog')
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: rsyslog_not_selected
+  type: config
+  description: System uses systemd-journald exclusively instead of rsyslog.
+audit_method: manual_verification
+collector_type: manual
+required_evidence:
+- evidence_id: logrotate_conf
+  type: file_content
+  source: /etc/logrotate.conf, /etc/logrotate.d/rsyslog
+  description: Rotation interval (daily/weekly/monthly/yearly) and rotate count.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    interval:
+      type: string
+    rotate_count:
+      type: integer
+expected_state:
+  interval_in:
+  - daily
+  - weekly
+  - monthly
+  - yearly
+  rotate_min: 1
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: c_6127_man
+  field: logrotate_policy
+  operator: manual
+  value: true
+  description: Reviewer confirms logrotate rotation frequency and retention count match site policy.
+configuration_precedence:
+- /etc/logrotate.d/*
+- /etc/logrotate.conf
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Inspect /etc/logrotate.conf and /etc/logrotate.d/rsyslog to confirm log rotation frequency (daily/weekly/monthly/yearly)
+    and rotate count meet organizational retention requirements.
+  evidence_to_collect:
+  - cat /etc/logrotate.conf
+  - cat /etc/logrotate.d/rsyslog 2>/dev/null
+  review_criteria:
+  - Rotation interval and rotate count satisfy audit retention policy.
+  - Permissions on rotated logs preserve restrictive modes (e.g., create 0640 syslog adm).
+  reviewer_role: System Security Administrator
+evaluation_logic:
+  pass_when: Reviewer confirms /etc/logrotate.conf and /etc/logrotate.d/rsyslog comply with site log retention policy.
+  fail_when: logrotate is unconfigured or does not satisfy site retention policy.
+  not_applicable_when: Host uses journald exclusively without rsyslog.
+  manual_review_when: Manual verification required per CIS classification.
+  error_when: Failed to read /etc/logrotate.conf.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: systemd logrotate.timer invoking logrotate
+    declared_config: /etc/logrotate.conf and /etc/logrotate.d/*
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu ships weekly/rotate 4 in /etc/logrotate.conf
+    override_files:
+    - /etc/logrotate.d/*
+    environment_conditions: []
+remediation_summary: Configure rotation frequency (e.g., daily/weekly) and rotate count in /etc/logrotate.conf and /etc/logrotate.d/rsyslog.
+recommended_state:
+  interval: daily
+  rotate: 4
+remediation_type: configuration_change
+remediation_impact: Adjusts log archive retention duration and disk usage.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /etc/logrotate.conf and /etc/logrotate.d/*.
+post_remediation_validation: Run logrotate -d /etc/logrotate.conf.
+test_cases:
+- case_id: tc_6_1_2_7_manual
+  name: 6.1.2.7_requires_manual_review
+  description: Verify logrotate schedule and retention match policy.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: fix_6_1_2_7_manual
+  evidence:
+    collected_for_review: true
+- case_id: tc_6_1_2_7_na
+  name: 6.1.2.7_not_applicable_when_precondition_unmet
+  description: Control does not apply when target subsystem is not in scope.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_7_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_7_error
+  name: 6.1.2.7_error_on_collection_failure
+  description: Collector failure prevents capturing inspection evidence.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_7_error
+  evidence:
+    collector_error: command_failed
+pass_fixtures:
+- fixture_id: fix_6_1_2_7_pass
+  description: Reviewer-verified policy-compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_7_fail
+  description: Reviewer-identified policy gap
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_7_na
+  description: Target subsystem not applicable
+error_fixtures:
+- fixture_id: fix_6_1_2_7_error
+  description: Evidence collection error
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.7 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

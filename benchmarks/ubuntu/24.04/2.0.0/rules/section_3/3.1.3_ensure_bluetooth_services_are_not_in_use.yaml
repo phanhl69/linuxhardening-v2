@@ -1,0 +1,215 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.3_1_3
+cis_id: 3.1.3
+title: Ensure bluetooth services are not in use
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '3'
+subsection_id: '3.1'
+category: Network Configuration
+profiles:
+- level1-server
+- level2-server
+- level2-workstation
+tags:
+- network
+- bluetooth
+- bluez
+- NIST800-53R5_CM-7
+description: Checks that the bluez package is not installed, or if retained as a dependency, bluetooth.service is stopped,
+  disabled, and masked.
+rationale: Bluetooth radio interfaces and the bluez stack introduce proximity-based attack vectors and unnecessary daemon
+  exposure.
+security_objective: Eliminate Bluetooth service and protocol exposure.
+impact: Bluetooth peripherals (keyboards, audio, file transfer) will not function.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 3.1.3
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_3/cis_3.1/cis_3.1.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_3/cis_3.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_3/cis_3.1/cis_3.1.3.yml | UBUNTU24-CIS: tasks/section_3/cis_3.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): Bluetooth stacks have historically suffered from
+  memory corruption and pairing vulnerabilities.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: bluetooth_required
+  type: policy
+  description: Authorized Bluetooth requirement on workstation.
+audit_method: composite_logic
+collector_type: package_and_systemd
+required_evidence:
+- evidence_id: bluez_pkg
+  type: package_inventory
+  source: dpkg-query -W bluez
+  description: Installation status of bluez.
+  required: true
+- evidence_id: bluetooth_svc
+  type: service_state
+  source: systemctl is-enabled bluetooth.service
+  description: Masked and active status of bluetooth.service.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - bluez_installed
+  - bluetooth_service_masked
+  properties:
+    bluez_installed:
+      type: boolean
+    bluetooth_service_masked:
+      type: boolean
+expected_state:
+  package: bluez
+  installed: false
+  alternative_masked_unit: bluetooth.service
+evaluation_operator: or
+evaluation_conditions:
+- condition_id: bluez_absent
+  field: bluez_installed
+  operator: is_false
+  value: false
+  description: bluez package is not installed.
+- condition_id: bluetooth_masked
+  field: bluetooth_service_masked
+  operator: is_true
+  value: true
+  description: bluetooth.service is masked and stopped.
+configuration_precedence:
+- dpkg package database
+- /etc/systemd/system/bluetooth.service
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: bluez is not installed, OR bluetooth.service is stopped and masked.
+  fail_when: bluez is installed and bluetooth.service is unmasked, enabled, or active.
+  not_applicable_when: Workstation has an approved requirement for Bluetooth peripherals.
+  manual_review_when: Only when reviewing an approved Bluetooth exception.
+  error_when: dpkg-query or systemctl inspection fails.
+  unknown_when: Bluetooth package or service state cannot be determined.
+  state_layers:
+    effective_runtime: systemctl is-active bluetooth.service
+    declared_config: dpkg status for bluez and systemd unit mask
+    persistent_reboot: Purged bluez package or masked bluetooth.service
+    os_default: bluez is installed by default on desktop/workstation images
+    override_files:
+    - /etc/systemd/system/bluetooth.service
+    environment_conditions: []
+remediation_summary: Remove the bluez package via apt, or stop, disable, and mask bluetooth.service.
+recommended_state:
+  bluez: absent
+  masked_if_present: bluetooth.service
+remediation_type: package_removal
+remediation_impact: Disables Bluetooth device pairing and host support.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Reinstall bluez or unmask and start bluetooth.service.
+post_remediation_validation: Confirm bluez is absent or bluetooth.service is masked.
+test_cases:
+- case_id: tc_3_1_3_pass
+  name: Compliant state passes
+  description: bluez is absent (or bluetooth.service is masked).
+  expected_result: PASS
+  fixture_ref: pass_3_1_3
+- case_id: tc_3_1_3_fail
+  name: Non-compliant state fails
+  description: bluez is installed and bluetooth.service is active.
+  expected_result: FAIL
+  fixture_ref: fail_3_1_3
+- case_id: tc_3_1_3_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Bluetooth peripherals are explicitly authorized.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_3_1_3
+- case_id: tc_3_1_3_error
+  name: Collector error returns ERROR
+  description: dpkg-query failed.
+  expected_result: ERROR
+  fixture_ref: err_3_1_3
+pass_fixtures:
+- fixture_id: pass_3_1_3
+  description: bluez is absent (or bluetooth.service is masked).
+fail_fixtures:
+- fixture_id: fail_3_1_3
+  description: bluez is installed and bluetooth.service is active.
+not_applicable_fixtures:
+- fixture_id: na_3_1_3
+  description: Bluetooth peripherals are explicitly authorized.
+error_fixtures:
+- fixture_id: err_3_1_3
+  description: dpkg-query failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

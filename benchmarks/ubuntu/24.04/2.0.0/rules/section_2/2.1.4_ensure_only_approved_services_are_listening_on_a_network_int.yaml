@@ -1,0 +1,214 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_4
+cis_id: 2.1.4
+title: Ensure only approved services are listening on a network interface
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.1'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- server-services
+- listening-ports
+- manual
+- NIST800-53R5_CM-7
+description: Requires reviewing all running services and listening network sockets to confirm that only approved, business-justified
+  services are active on network interfaces.
+rationale: Unapproved or forgotten network-facing services expand the host's attack surface beyond the explicitly covered
+  CIS service list.
+security_objective: Ensure every active service and network listener on the system is explicitly authorized.
+impact: Disabling unapproved services may interrupt undocumented workloads if not reviewed before enforcement.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.1.4
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.1/cis_2.1.4.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.1/cis_2.1.4.yml | UBUNTU24-CIS: tasks/section_2/cis_2.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): unapproved listening services pose exposure risks
+  proportional to the service.'
+control_family: Configuration Management
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: manual_verification
+collector_type: manual_service_inventory
+required_evidence:
+- evidence_id: listening_sockets
+  type: command_output
+  source: ss -plntu
+  description: List of all listening TCP and UDP sockets and owning processes.
+  required: true
+- evidence_id: systemd_services
+  type: command_output
+  source: systemctl list-units --type=service
+  description: Active and loaded systemd service units.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - listening_sockets
+  - approved_services_baseline
+  properties:
+    listening_sockets:
+      type: array
+    approved_services_baseline:
+      type: array
+expected_state:
+  all_listening_services_approved: true
+  unapproved_listeners: []
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: manual_service_review
+  field: unapproved_listeners
+  operator: manual
+  value: []
+  description: Human reviewer verifies each listening service against the approved system baseline.
+configuration_precedence:
+- ss -plntu live socket table
+- systemctl list-units --type=service
+- Authorized service inventory
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Run 'ss -plntu' and 'systemctl list-units --type=service' and verify every non-loopback listener is documented
+    and approved for the host role.
+  evidence_to_collect:
+  - Output of ss -plntu
+  - Output of systemctl list-units --type=service
+  - Approved host service manifest or CMDB record
+  review_criteria:
+  - Every listening port maps to a known, authorized daemon
+  - No legacy or unauthorized daemons are bound to external interfaces
+  reviewer_role: System Administrator / Security Engineer
+evaluation_logic:
+  pass_when: Reviewer confirms all listening network services and active daemons match the approved baseline.
+  fail_when: One or more unapproved services are listening on a network interface.
+  not_applicable_when: Not applicable conditions do not exist for standard Linux hosts.
+  manual_review_when: Always requires manual review against the site's approved service baseline.
+  error_when: Socket or systemd service enumeration fails or times out.
+  unknown_when: Approved service baseline or runtime socket inventory is unavailable.
+  state_layers:
+    effective_runtime: Active network listeners from ss -plntu and running systemd units
+    declared_config: Enabled systemd service units
+    persistent_reboot: Systemd unit enablement across /etc/systemd/system
+    os_default: Base Ubuntu 24.04 installed service set
+    override_files: []
+    environment_conditions:
+    - Requires site-specific approved service list
+remediation_summary: Stop, disable, mask, or remove any unapproved network-listening service identified during review.
+recommended_state: Only approved services listening on network interfaces.
+remediation_type: manual
+remediation_impact: Removing unapproved services reduces network exposure; verify workload dependencies prior to stopping.
+change_risk: Medium
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Re-enable or reinstall a service if mistakenly classified as unapproved.
+post_remediation_validation: Re-run ss -plntu and confirm only approved listeners remain.
+test_cases:
+- case_id: tc_2_1_4_manual_review
+  name: Manual review required without prior sign-off
+  description: Verify manual review state triggers MANUAL_REVIEW for 2.1.4.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: pass_2_1_4
+- case_id: tc_2_1_4_fail
+  name: Non-compliant state identified during review
+  description: Unapproved daemon listening on 0.0.0.0:8080.
+  expected_result: FAIL
+  fixture_ref: fail_2_1_4
+- case_id: tc_2_1_4_error
+  name: Evidence collection error
+  description: ss -plntu command execution failed.
+  expected_result: ERROR
+  fixture_ref: err_2_1_4
+pass_fixtures:
+- fixture_id: pass_2_1_4
+  description: All listening ports in ss -plntu match the approved host baseline.
+fail_fixtures:
+- fixture_id: fail_2_1_4
+  description: Unapproved daemon listening on 0.0.0.0:8080.
+not_applicable_fixtures:
+- fixture_id: na_2_1_4
+  description: No N/A condition for standard hosts.
+error_fixtures:
+- fixture_id: err_2_1_4
+  description: ss -plntu command execution failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

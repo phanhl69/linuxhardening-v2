@@ -1,0 +1,196 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_11
+cis_id: 1.1.1.11
+title: Ensure unused filesystems kernel modules are not available
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.1'
+category: Filesystems
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- audit
+- filesystems
+- section-1
+- subsection-1.1
+- manual
+description: Manually audit loaded and available filesystem kernel modules (excluding standard in-use
+  filesystems) to confirm no unused or CVE-affected filesystem modules remain loadable.
+rationale: Unused filesystem drivers outside the explicitly enumerated list can introduce kernel vulnerabilities.
+security_objective: Verify no unnecessary or vulnerable filesystem kernel modules are enabled.
+impact: Disabling unused filesystem modules only affects systems attempting to mount those filesystems.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.1/cis_1.1.1.11.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.1.1.11.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.1.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.1.1.11.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.1/cis_1.1.1.11.yml | UBUNTU24-CIS/tasks/section_1/cis_1.1.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): residual kernel filesystem
+  driver attack surface.'
+control_family: Configuration Management
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities:
+- loadable_kernel_modules
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: manual_verification
+collector_type: manual_review
+required_evidence:
+- evidence_id: fs_modules_inventory
+  type: command_output
+  source: lsmod and /lib/modules/$(uname -r)/kernel/fs (or fs_with_cves.sh)
+  description: List available and loaded filesystem modules and compare against approved system mounts.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    unused_fs_modules:
+      type: array
+      items:
+        type: string
+expected_state:
+  unused_filesystem_modules_enabled: false
+  modprobe_disable_dir: /etc/modprobe.d/
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: manual_fs_audit
+  field: unused_fs_modules
+  operator: manual
+  value: []
+  description: Reviewer must confirm all non-required filesystem modules are blacklisted/disabled.
+configuration_precedence:
+- /etc/modprobe.d/*.conf
+- /lib/modprobe.d/*.conf
+- /proc/modules
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Inspect all filesystem modules under /lib/modules/$(uname -r)/kernel/fs and currently
+    loaded modules via lsmod. Verify any unused or CVE-affected filesystem modules are disabled in /etc/modprobe.d/.
+  evidence_to_collect:
+  - Output of lsmod and find /lib/modules/$(uname -r)/kernel/fs -type f
+  - Output of /etc/modprobe.d/*.conf blacklist/install directives
+  review_criteria:
+  - Only filesystems actively required by the host (e.g., ext4, xfs, vfat for EFI, tmpfs, overlay if container
+    host) are enabled.
+  - All unused filesystem modules have install /bin/false and blacklist entries.
+  reviewer_role: Linux Systems Administrator / Security Reviewer
+evaluation_logic:
+  pass_when: Manual review confirms all unused filesystem kernel modules are disabled.
+  fail_when: Unused filesystem kernel modules remain loadable without documented justification.
+  not_applicable_when: Host is a container environment without direct kernel module management.
+  manual_review_when: Always requires manual review against host storage and workload requirements.
+  error_when: Kernel module directories or /etc/modprobe.d cannot be inspected.
+  unknown_when: Module inventory is incomplete.
+  state_layers:
+    effective_runtime: /proc/modules and modprobe --showconfig.
+    declared_config: /etc/modprobe.d/*.conf.
+    persistent_reboot: Persists across reboots via /etc/modprobe.d/*.conf.
+    os_default: Ubuntu kernel ships many filesystem modules loadable on demand.
+    override_files:
+    - /etc/modprobe.d/*.conf
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Add install <module> /bin/false and blacklist <module> entries in /etc/modprobe.d/
+  for each unused filesystem module and unload it.
+recommended_state:
+  unused_filesystem_modules: disabled
+remediation_type: kernel_module_disable
+remediation_impact: Prevents mounting of disabled filesystem types.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: true
+rollback_supported: true
+rollback_notes: Remove added modprobe.d entries if a filesystem driver is later required.
+post_remediation_validation:
+- Re-run filesystem module inventory and verify unused modules show install /bin/false.
+test_cases: []
+pass_fixtures: []
+fail_fixtures: []
+not_applicable_fixtures: []
+error_fixtures: []
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.1/cis_1.1.1.11.yml).

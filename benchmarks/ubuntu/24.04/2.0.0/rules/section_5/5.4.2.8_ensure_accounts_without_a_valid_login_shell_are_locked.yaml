@@ -1,0 +1,209 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_8
+cis_id: 5.4.2.8
+title: Ensure accounts without a valid login shell are locked
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.4'
+category: User Accounts and Environment
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- section-5
+- shadow_suite
+- subsection-5.4
+description: Verify that all non-root accounts without a valid login shell in /etc/shells are locked (passwd -S reports L/LK).
+rationale: Locking accounts that lack interactive shells ensures they cannot authenticate via PAM-aware services such as SSH,
+  FTP, or mail.
+security_objective: Lock password authentication for all non-shell accounts.
+impact: Locked accounts cannot authenticate with passwords.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.4.2.8
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.4.2/cis_5.4.2.8.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.4.2.x.yml#L321
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.4.2/cis_5.4.2.8.yml; UBUNTU24-CIS: tasks/section_5/cis_5.4.2.x.yml#L321'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Unlocked accounts without a valid login
+  shell could still authenticate via non-shell services if not locked.'
+control_family: Access Control
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- passwd
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- /etc/passwd and /etc/shadow are present
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: user_group_attributes
+collector_type: user_account
+required_evidence:
+- evidence_id: unlocked_nonshell
+  type: command_output
+  source: Inspect non-root accounts without valid login shells via passwd -S
+  description: Unlocked accounts lacking a valid login shell.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    unlocked_nonshell_accounts:
+      type: array
+      items:
+        type: string
+expected_state:
+  unlocked_nonshell_accounts: []
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: c_5428_lk
+  field: unlocked_nonshell_accounts
+  operator: equals
+  value: []
+  description: All non-root accounts without a valid login shell are locked.
+configuration_precedence:
+- /etc/shadow
+- /etc/passwd
+- /etc/shells
+privilege_requirements: root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Every non-root account without a valid login shell has locked status (L) in passwd -S.
+  fail_when: One or more non-root accounts without a valid login shell are not locked.
+  not_applicable_when: Not applicable only if /etc/shadow is absent.
+  manual_review_when: Not applicable for automated check.
+  error_when: passwd -S or /etc/passwd inspection failed.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Account lock state in /etc/shadow
+    declared_config: /etc/shadow and /etc/passwd
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu system accounts are typically locked (! or *)
+    override_files: []
+    environment_conditions: []
+remediation_summary: Lock any unlocked non-shell account using 'usermod -L <user>' (or 'passwd -l <user>').
+recommended_state:
+  unlocked_nonshell_accounts: []
+remediation_type: access_control
+remediation_impact: Prevents password-based logins for non-shell service accounts.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Unlock account via usermod -U if required.
+post_remediation_validation: Verify passwd -S <user> begins with L for all non-shell accounts.
+test_cases:
+- case_id: tc_5_4_2_8_pass
+  name: 5.4.2.8_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_4_2_8_pass
+  evidence:
+    unlocked_nonshell_accounts: []
+- case_id: tc_5_4_2_8_fail
+  name: 5.4.2.8_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_4_2_8_fail
+  evidence:
+    unlocked_nonshell_accounts:
+    - svc_acct
+- case_id: tc_5_4_2_8_na
+  name: 5.4.2.8_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_4_2_8_na
+  evidence:
+    applicable: false
+- case_id: tc_5_4_2_8_error
+  name: 5.4.2.8_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_4_2_8_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_4_2_8_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_4_2_8_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_4_2_8_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_4_2_8_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.4.2.8 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

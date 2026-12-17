@@ -1,0 +1,130 @@
+schema_version: "1.0.0"
+rule_uid: "cis.ubuntu.24.04.v2_0_0.1_1_1_1"
+cis_id: "1.1.1.1"
+title: "Ensure cramfs kernel module is not available"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+os_family: "linux"
+os_distribution: "ubuntu"
+os_version: "24.04"
+section_id: "1"
+subsection_id: "1.1.1"
+category: "filesystem_kernel_modules"
+profiles:
+  - "level-1-server"
+tags:
+  - "filesystem"
+  - "kernel"
+description: "Restrict loading of the cramfs kernel module when not required."
+rationale: "Disabling legacy filesystem modules reduces kernel attack surface."
+security_objective: "Prevent cramfs kernel module loading."
+impact: "cramfs filesystems cannot be mounted."
+references:
+  - title: "Ubuntu Security Guide Reference"
+    type: "reference"
+    url: "https://documentation.ubuntu.com/security/"
+    section: "1.1.1.1"
+source_location: "https://documentation.ubuntu.com/security/"
+source_version: "2.0.0"
+source_checksum: null
+source_license: "Project-Authored Metadata (MIT)"
+last_verified_at: "2026-01-15T00:00:00Z"
+content_origin: "project_authored"
+assessment_type: "Automated"
+severity: "Medium"
+severity_source: "project_derived"
+severity_rationale: "Reduces kernel filesystem driver attack surface."
+control_family: "system_integrity"
+automation_supported: true
+verification_status: "REFERENCE_VERIFIED"
+implementation_status: "APPROVED"
+supported_operating_systems:
+  - "ubuntu"
+supported_os_versions:
+  - "24.04"
+supported_profiles:
+  - "level-1-server"
+  - "level-2-server"
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: "kernel_module"
+collector_type: "kernel_module"
+required_evidence:
+  - evidence_id: "cramfs_state"
+    type: "kernel_module"
+    source: "cramfs"
+evidence_schema:
+  type: "object"
+  properties:
+    loaded: { type: "boolean" }
+    disabled: { type: "boolean" }
+expected_state:
+  loaded: false
+  disabled: true
+evaluation_operator: "equals"
+evaluation_conditions:
+  - operator: "equals"
+    field: "disabled"
+    value: true
+configuration_precedence:
+  - "/etc/modprobe.d/*.conf"
+privilege_requirements: "read_only_root"
+timeout: 15
+error_handling:
+  on_missing_evidence: "UNKNOWN"
+  on_permission_denied: "ERROR"
+  on_timeout: "ERROR"
+evaluation_logic:
+  pass_when: "cramfs is not loaded and modprobe install/blacklist prevents loading"
+  fail_when: "cramfs is loaded or loadable"
+  not_applicable_when: "Kernel lacks loadable module support"
+  manual_review_when: "Not applicable for automated check"
+  error_when: "Collector error"
+  unknown_when: "Missing evidence"
+  state_layers:
+    effective_runtime: "lsmod"
+    declared_config: "/etc/modprobe.d/*.conf"
+    persistent_reboot: "/etc/modprobe.d/*.conf"
+    os_default: "Kernel default"
+    override_files: []
+    environment_conditions: []
+remediation_summary: "Configure modprobe.d to disable cramfs."
+recommended_state:
+  install_directive: "/bin/false"
+  blacklist: true
+remediation_type: "kernel_module_disable"
+remediation_impact: "Low impact unless cramfs images are mounted."
+change_risk: "Low"
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: "Remove drop-in configuration."
+post_remediation_validation: "Verify modprobe showconfig output."
+test_cases:
+  - case_id: "tc_1_1_1_1_pass"
+    name: "cramfs_disabled_passes"
+    expected_result: "PASS"
+pass_fixtures:
+  - fixture_id: "cramfs_pass_1"
+fail_fixtures:
+  - fixture_id: "cramfs_fail_1"
+test_status: "PASSING"
+last_tested_at: "2026-01-16T00:00:00Z"
+created_at: "2026-01-10T00:00:00Z"
+updated_at: "2026-01-16T00:00:00Z"
+introduced_in: "2.0.0"
+maintainer: "security-catalog-team"
+review_status: "APPROVED"
+change_history:
+  - date: "2026-01-16"
+    version: "2.0.0"
+    author: "security-catalog-team"
+    summary: "Initial fixture rule"

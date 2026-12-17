@@ -1,0 +1,19 @@
+schema_version: "1.0.0"
+profile_id: "level-2-server"
+title: "Level 2 - Server"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+os_family: "linux"
+os_distribution: "ubuntu"
+os_version: "24.04"
+level: 2
+target_environment: "server"
+description: "Defense-in-depth server profile inheriting Level 1 Server."
+inherits_from:
+  - "level-1-server"
+included_rules: []
+excluded_rules: []
+verification_status: "REFERENCE_VERIFIED"
+created_at: "2026-01-10T00:00:00Z"
+updated_at: "2026-01-16T00:00:00Z"
+maintainer: "security-catalog-team"

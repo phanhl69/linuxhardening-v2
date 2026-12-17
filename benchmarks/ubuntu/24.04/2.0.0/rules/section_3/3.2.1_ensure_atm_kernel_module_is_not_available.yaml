@@ -1,0 +1,244 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_1
+cis_id: 3.2.1
+title: Ensure atm kernel module is not available
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '3'
+subsection_id: '3.2'
+category: Network Configuration
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- network
+- kernel-module
+- modprobe
+- atm
+- NIST800-53R5_CM-7
+- NIST800-53R5_SI-4
+description: Checks that the atm kernel module is not loaded (/sys/module/atm absent) and cannot be loaded (modprobe --showconfig
+  contains 'install atm /bin/false' and 'blacklist atm').
+rationale: Disabling uncommon network protocol kernel modules such as atm reduces kernel attack surface against protocol-parsing
+  vulnerabilities.
+security_objective: Prevent loading of the atm kernel network protocol module.
+impact: Network protocols requiring the atm kernel module will be unavailable.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 3.2.1
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_3/cis_3.2/cis_3.2.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_3/cis_3.2.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_3/cis_3.2/cis_3.2.1.yml | UBUNTU24-CIS: tasks/section_3/cis_3.2.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): atm is rarely used in standard environments and
+  presents unnecessary kernel code surface.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: loadable_kernel_modules
+  type: kernel
+  description: Applies on systems supporting loadable kernel modules (non-container).
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_or_builtin
+  type: environment
+  description: Not applicable inside containers sharing host kernel or if module does not exist in kernel tree.
+audit_method: kernel_module
+collector_type: kernel_module
+required_evidence:
+- evidence_id: modprobe_atm
+  type: command_output
+  source: modprobe --showconfig | grep -P '\b(install|blacklist)\h+atm\b'
+  description: modprobe install/blacklist directives for atm.
+  required: true
+- evidence_id: sys_module_atm
+  type: file_existence
+  source: /sys/module/atm
+  description: Check whether atm is currently loaded in the kernel.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - loaded
+  - install_false
+  - blacklisted
+  properties:
+    loaded:
+      type: boolean
+    install_false:
+      type: boolean
+    blacklisted:
+      type: boolean
+expected_state:
+  module: atm
+  loaded: false
+  sys_module_path: /sys/module/atm
+  modprobe_file: /etc/modprobe.d/atm.conf
+  install_directive: install atm /bin/false
+  blacklist_directive: blacklist atm
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: atm_not_loaded
+  field: loaded
+  operator: is_false
+  value: false
+  description: /sys/module/atm does not exist.
+- condition_id: atm_install_blocked
+  field: install_false
+  operator: is_true
+  value: true
+  description: modprobe config enforces install atm /bin/false (or /bin/true).
+- condition_id: atm_blacklisted
+  field: blacklisted
+  operator: is_true
+  value: true
+  description: modprobe config contains blacklist atm.
+configuration_precedence:
+- /sys/module/atm
+- /etc/modprobe.d/atm.conf
+- /etc/modprobe.d/blacklist.conf
+- /lib/modprobe.d/*.conf
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Module atm is not loaded and modprobe configuration contains both 'blacklist atm' and 'install atm /bin/false'
+    (or module is absent from kernel).
+  fail_when: Module atm is currently loaded in /sys/module/atm or lacks install /bin/false or blacklist directives.
+  not_applicable_when: Host is a container without kernel module management or the module is not built for the running kernel.
+  manual_review_when: Only when evaluating a site exception requiring the atm protocol.
+  error_when: modprobe --showconfig or /sys/module inspection fails or times out.
+  unknown_when: Kernel module state for atm could not be determined.
+  state_layers:
+    effective_runtime: /sys/module/atm presence
+    declared_config: /etc/modprobe.d/atm.conf and /etc/modprobe.d/blacklist.conf
+    persistent_reboot: modprobe.d directives preventing atm auto-loading across boots
+    os_default: atm may load on demand via socket/protocol request unless blocked
+    override_files:
+    - /etc/modprobe.d/atm.conf
+    - /etc/modprobe.d/blacklist.conf
+    environment_conditions:
+    - Skipped in containers where kernel modules are host-managed
+remediation_summary: Add 'install atm /bin/false' and 'blacklist atm' to /etc/modprobe.d/atm.conf (and /etc/modprobe.d/blacklist.conf)
+  and unload atm with modprobe -r.
+recommended_state:
+  path: /etc/modprobe.d/atm.conf
+  lines:
+  - install atm /bin/false
+  - blacklist atm
+  loaded: false
+remediation_type: kernel_module_disable
+remediation_impact: Blocks loading of atm; if currently in use, a reboot is required after updating modprobe.d.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove atm directives from /etc/modprobe.d/atm.conf and /etc/modprobe.d/blacklist.conf.
+post_remediation_validation: Verify /sys/module/atm is absent and modprobe --showconfig outputs install/blacklist rules.
+test_cases:
+- case_id: tc_3_2_1_pass
+  name: Compliant state passes
+  description: atm is unloaded and blocked in /etc/modprobe.d/atm.conf.
+  expected_result: PASS
+  fixture_ref: pass_3_2_1
+- case_id: tc_3_2_1_fail
+  name: Non-compliant state fails
+  description: /sys/module/atm exists or modprobe lacks install/blacklist rules.
+  expected_result: FAIL
+  fixture_ref: fail_3_2_1
+- case_id: tc_3_2_1_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Target is a container sharing the host kernel.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_3_2_1
+- case_id: tc_3_2_1_error
+  name: Collector error returns ERROR
+  description: modprobe --showconfig command failed.
+  expected_result: ERROR
+  fixture_ref: err_3_2_1
+pass_fixtures:
+- fixture_id: pass_3_2_1
+  description: atm is unloaded and blocked in /etc/modprobe.d/atm.conf.
+  path: /etc/modprobe.d/atm.conf
+fail_fixtures:
+- fixture_id: fail_3_2_1
+  description: /sys/module/atm exists or modprobe lacks install/blacklist rules.
+  path: /etc/modprobe.d/atm.conf
+not_applicable_fixtures:
+- fixture_id: na_3_2_1
+  description: Target is a container sharing the host kernel.
+error_fixtures:
+- fixture_id: err_3_2_1
+  description: modprobe --showconfig command failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

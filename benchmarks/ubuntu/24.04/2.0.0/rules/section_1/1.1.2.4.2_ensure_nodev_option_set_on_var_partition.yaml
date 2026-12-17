@@ -1,0 +1,266 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_4_2
+cis_id: 1.1.2.4.2
+title: Ensure nodev option set on /var partition
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.1'
+category: Filesystems
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- mounts
+- section-1
+- subsection-1.1
+- automated
+- nist-ac-3
+- nist-mp-2
+description: Ensure the nodev mount option is enabled on the /var partition in both the active kernel
+  mount state (findmnt) and persistent configuration (/etc/fstab).
+rationale: Setting nodev on /var blocks creation/use of character or block device nodes from /var.
+security_objective: Enforce nodev restriction on /var both at runtime and across reboots.
+impact: Prevents interpretation of device special files on /var.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.1/cis_1.1.2.4.2.yml
+  notes: 'MIT-licensed Syver audit specification for CIS 1.1.2.4.2. Source conflict flagged (nist_mismatch):
+    UBUNTU24-CIS tags NIST [''AC-3'', ''MP-2''] while UBUNTU24-CIS-Audit metadata lists NIST [''AC-3'',
+    ''CM-7'', ''MP-2''].'
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.1.2.4.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.1.2.4.2.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.1/cis_1.1.2.4.2.yml | UBUNTU24-CIS/tasks/section_1/cis_1.1.2.4.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): reflects privilege
+  escalation and execution containment value of nodev on /var.'
+control_family: Access Control
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities:
+- mount_namespace
+applicability_conditions:
+- condition_id: mount_must_exist
+  type: filesystem
+  description: /var must exist as a separate mount point.
+  target: mounts./var.exists
+  operator: is_true
+  expected: true
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_not_mounted
+  type: filesystem
+  description: Not applicable when /var is not mounted as a separate partition or tmpfs.
+  target: mounts./var.exists
+  operator: is_false
+  expected: false
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: mount_configuration
+collector_type: mount_info
+required_evidence:
+- evidence_id: runtime_mount_options
+  type: mount_state
+  source: findmnt -kn /var
+  description: Verify active mount options on /var include nodev.
+  required: true
+- evidence_id: persistent_mount_config
+  type: file_content
+  source: /etc/fstab
+  description: Verify persistent mount config for /var specifies nodev.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    mount_exists:
+      type: boolean
+    runtime_options:
+      type: array
+      items:
+        type: string
+    fstab_matches:
+      type: boolean
+expected_state:
+  mountpoint: /var
+  required_option: nodev
+  runtime_options_contain: nodev
+  fstab_path: /etc/fstab
+  fstab_regex: ^\s*[^#\s]\S*\s+\/var\s+\S+\s+\S*\bnodev\b
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: runtime_opt_present
+  field: runtime_options
+  operator: contains
+  value: nodev
+  description: Active mount options for /var must contain nodev.
+- condition_id: persistent_opt_present
+  field: fstab_matches
+  operator: is_true
+  value: true
+  description: Persistent mount configuration for /var must include nodev.
+configuration_precedence:
+- /etc/fstab
+- /proc/self/mountinfo
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: 'All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS. Source conflict flagged (nist_mismatch): UBUNTU24-CIS tags
+    NIST [''AC-3'', ''MP-2''] while UBUNTU24-CIS-Audit metadata lists NIST [''AC-3'', ''CM-7'', ''MP-2''].'
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /var is mounted with 'nodev' in findmnt options and persistent mount configuration specifies
+    'nodev'.
+  fail_when: /var is mounted as a dedicated partition/tmpfs, but 'nodev' is missing from runtime options
+    or persistent configuration.
+  not_applicable_when: /var is not configured as a separate partition/tmpfs or target host is a container.
+  manual_review_when: Required only if documented workload exceptions prevent enforcing this mount option.
+  error_when: Collector cannot execute findmnt or read /etc/fstab.
+  unknown_when: Mount option evidence is incomplete or conflicting.
+  state_layers:
+    effective_runtime: Active mount options from findmnt -kn /var.
+    declared_config: /etc/fstab
+    persistent_reboot: Mount options re-applied at boot from /etc/fstab.
+    os_default: Default Ubuntu mounts may omit nodev/nosuid/noexec unless explicitly configured.
+    override_files:
+    - /etc/fstab
+    environment_conditions:
+    - /var mounted separately
+    - not system_is_container
+remediation_summary: Add 'nodev' to the mount options for /var in /etc/fstab and remount /var.
+recommended_state:
+  mountpoint: /var
+  options_include:
+  - nodev
+  remount: true
+remediation_type: filesystem_mount
+remediation_impact: Prevents interpretation of device special files on /var.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove 'nodev' from /var options in /etc/fstab (or tmp.mount) and run mount -o remount
+  /var.
+post_remediation_validation:
+- Run findmnt -kn /var | grep -w nodev and verify /etc/fstab entry.
+test_cases:
+- case_id: tc_1_1_2_4_2_pass
+  name: 1.1.2.4.2 compliant configuration passes
+  description: /var is mounted with nodev both at runtime and in persistent mount configuration.
+  expected_result: PASS
+  fixture_ref: fix_1_1_2_4_2_pass
+  evidence:
+    mount_exists: true
+    runtime_options:
+    - rw
+    - nodev
+    fstab_matches: true
+- case_id: tc_1_1_2_4_2_fail
+  name: 1.1.2.4.2 non-compliant configuration fails
+  description: /var is mounted without the nodev option in runtime or /etc/fstab.
+  expected_result: FAIL
+  fixture_ref: fix_1_1_2_4_2_fail
+  evidence:
+    mount_exists: true
+    runtime_options:
+    - rw
+    fstab_matches: false
+- case_id: tc_1_1_2_4_2_na
+  name: 1.1.2.4.2 not applicable environment
+  description: /var is not a separate mount point or host is a container.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_1_2_4_2_na
+  evidence:
+    mount_exists: false
+- case_id: tc_1_1_2_4_2_error
+  name: 1.1.2.4.2 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_1_2_4_2_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_1_2_4_2_pass
+  description: /var is mounted with nodev both at runtime and in persistent mount configuration.
+fail_fixtures:
+- fixture_id: fix_1_1_2_4_2_fail
+  description: /var is mounted without the nodev option in runtime or /etc/fstab.
+not_applicable_fixtures:
+- fixture_id: fix_1_1_2_4_2_na
+  description: /var is not a separate mount point or host is a container.
+error_fixtures:
+- fixture_id: fix_1_1_2_4_2_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.1/cis_1.1.2.4.2.yml).

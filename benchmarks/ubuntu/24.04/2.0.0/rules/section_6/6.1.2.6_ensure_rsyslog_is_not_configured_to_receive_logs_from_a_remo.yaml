@@ -1,0 +1,230 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_6
+cis_id: 6.1.2.6
+title: Ensure rsyslog is not configured to receive logs from a remote client
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- rsyslog
+- section-6
+- subsection-6.1
+description: Verify that rsyslog is not configured to listen for remote syslog messages (no imtcp module load or InputTCPServerRun/input(type="imtcp"))
+  unless the host is a designated log server.
+rationale: Disabling remote syslog ingestion on standard hosts reduces network attack surface and prevents log disk exhaustion.
+security_objective: Prevent non-log-server hosts from accepting remote syslog traffic.
+impact: Host will not accept inbound syslog messages over TCP.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.6
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.6.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L173
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.6.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L173'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Accepting remote syslog connections on
+  non-log-server hosts exposes a network daemon to log flooding and parser attacks.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+required_services:
+- rsyslog
+required_capabilities: []
+applicability_conditions:
+- rsyslog is in use and host is NOT a central log server
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: journald_only
+  type: config
+  description: Host uses journald exclusively.
+- condition_id: is_log_server
+  type: environment
+  description: Host is designated as a central log server.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: rsyslog_imtcp_mod
+  type: command_output
+  source: grep -Psi '^\h*module\(load="?imtcp"?\)|^\h*\$ModLoad\h+imtcp\b' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+  description: imtcp module directives.
+  required: true
+- evidence_id: rsyslog_imtcp_inp
+  type: command_output
+  source: grep -Psi '^\h*input\(type="?imtcp"?\b|^\h*\$InputTCPServerRun\b' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+  description: imtcp input directives.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    imtcp_module_enabled:
+      type: boolean
+    imtcp_input_enabled:
+      type: boolean
+expected_state:
+  imtcp_module_enabled: false
+  imtcp_input_enabled: false
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6126_mod
+  field: imtcp_module_enabled
+  operator: is_false
+  value: true
+  description: imtcp module is not loaded in rsyslog config.
+- condition_id: c_6126_inp
+  field: imtcp_input_enabled
+  operator: is_false
+  value: true
+  description: imtcp TCP server input is not enabled.
+configuration_precedence:
+- /etc/rsyslog.d/*.conf (sorted drop-in files)
+- /etc/rsyslog.conf (primary configuration)
+- rsyslogd compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Neither imtcp module loading nor imtcp input listeners are configured in /etc/rsyslog.conf or /etc/rsyslog.d/*.conf.
+  fail_when: imtcp module or TCP input listener is enabled on a non-log-server host.
+  not_applicable_when: Host uses journald exclusively or is a designated central log server.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to inspect /etc/rsyslog*.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: rsyslogd network input listeners
+    declared_config: /etc/rsyslog.conf and /etc/rsyslog.d/*.conf
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu rsyslog ships with imudp/imtcp commented out
+    override_files:
+    - /etc/rsyslog.d/*.conf
+    environment_conditions: []
+remediation_summary: Comment out or remove module(load="imtcp"), $ModLoad imtcp, input(type="imtcp"), and $InputTCPServerRun
+  lines in /etc/rsyslog* and restart rsyslog.
+recommended_state:
+  imtcp_enabled: false
+remediation_type: configuration_change
+remediation_impact: Stops rsyslog from listening for inbound TCP syslog connections.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore imtcp lines if host is repurposed as a log collector.
+post_remediation_validation: Verify ss -tlpn shows no rsyslogd listener and grep returns empty.
+test_cases:
+- case_id: tc_6_1_2_6_pass
+  name: 6.1.2.6_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_1_2_6_pass
+  evidence:
+    imtcp_module_enabled: false
+    imtcp_input_enabled: false
+- case_id: tc_6_1_2_6_fail
+  name: 6.1.2.6_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_1_2_6_fail
+  evidence:
+    imtcp_module_enabled: true
+    imtcp_input_enabled: true
+- case_id: tc_6_1_2_6_na
+  name: 6.1.2.6_not_applicable_when_precondition_unmet
+  description: Host is a central log server.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_6_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_6_error
+  name: 6.1.2.6_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_6_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_1_2_6_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_6_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_6_na
+  description: Host is a central log server.
+error_fixtures:
+- fixture_id: fix_6_1_2_6_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.6 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

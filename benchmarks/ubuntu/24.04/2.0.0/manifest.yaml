@@ -1,0 +1,4893 @@
+document_type: benchmark_manifest
+schema_version: 1.0.0
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+manifest_status: COMPLETE
+verification_status: REFERENCE_VERIFIED
+official_total_rules: null
+catalog_total_rules: 333
+profiles:
+- level1-server
+- level2-server
+- level1-workstation
+- level2-workstation
+sections:
+- section_id: '1'
+  title: Initial Setup
+  official_rule_count: null
+  catalog_rule_count: 82
+- section_id: '2'
+  title: Services
+  official_rule_count: null
+  catalog_rule_count: 45
+- section_id: '3'
+  title: Network Configuration
+  official_rule_count: null
+  catalog_rule_count: 35
+- section_id: '4'
+  title: Host-Based Firewall
+  official_rule_count: null
+  catalog_rule_count: 5
+- section_id: '5'
+  title: Access, Authentication and Authorization
+  official_rule_count: null
+  catalog_rule_count: 74
+- section_id: '6'
+  title: Logging and Auditing
+  official_rule_count: null
+  catalog_rule_count: 69
+- section_id: '7'
+  title: System Maintenance
+  official_rule_count: null
+  catalog_rule_count: 23
+rules:
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_1
+  cis_id: 1.1.1.1
+  title: Ensure cramfs kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.1_ensure_cramfs_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5ffcaffa559f4a733335eb3fcf901d33fc44bad91fe0fad82e96641caed7567f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_2
+  cis_id: 1.1.1.2
+  title: Ensure freevxfs kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.2_ensure_freevxfs_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6032025f2b1f9e0d798280f0e2ee0fc7008ba101eae2cdd9203ecb9f7a923ca5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_3
+  cis_id: 1.1.1.3
+  title: Ensure hfs kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.3_ensure_hfs_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: aa5771f2ef15458c4994c05f77aaeca8a72417f4a644e07cd9acfa9dd3a260ed
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_4
+  cis_id: 1.1.1.4
+  title: Ensure hfsplus kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.4_ensure_hfsplus_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c6c9fdc67aa4a868b47e35247535833ccc791878178bdd63e9f67ecc90071542
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_5
+  cis_id: 1.1.1.5
+  title: Ensure jffs2 kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.5_ensure_jffs2_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 067e8ef9a4635e2605d31b276e622ad506ce94c8dd877d080493ef85e84d574e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_6
+  cis_id: 1.1.1.6
+  title: Ensure overlay kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.6_ensure_overlay_kernel_module_is_not_available.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f0c4996224b0fe655a7a38266d97b3d459234b1e9c40dc9f3220a940afcac1c8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_7
+  cis_id: 1.1.1.7
+  title: Ensure squashfs kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.7_ensure_squashfs_kernel_module_is_not_available.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ab481f2676cad848c527b7f0c8560457b69124ebd7c1048579a9b9323781e55d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_8
+  cis_id: 1.1.1.8
+  title: Ensure udf kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.8_ensure_udf_kernel_module_is_not_available.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a653c7a591f544e7437a60e841947502fff1840f18b52fdeed28ccdc931165e5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_9
+  cis_id: 1.1.1.9
+  title: Ensure firewire-core kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.9_ensure_firewire_core_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cc8cb2bd0fc4fd16ad90408738ffbf890d59bdcbe29dae95d1ddbee336b7e663
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_10
+  cis_id: 1.1.1.10
+  title: Ensure usb-storage kernel module is not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.10_ensure_usb_storage_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a8c5e13b85cefefc8a6726fca5751fdf83adb3c76a3d55b2871dcfded7ecff33
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_1_11
+  cis_id: 1.1.1.11
+  title: Ensure unused filesystems kernel modules are not available
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.1.11_ensure_unused_filesystems_kernel_modules_are_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2856a36b86641200571429e35c9090d830b6255cffa8e5fc16823d568cf39aba
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_1_1
+  cis_id: 1.1.2.1.1
+  title: Ensure /tmp is tmpfs or a separate partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.1.1_ensure_tmp_is_tmpfs_or_a_separate_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 25c84fc19245b38664de074df84d1c2ff3ecece4adfd375cc671abb0f722f701
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_1_2
+  cis_id: 1.1.2.1.2
+  title: Ensure nodev option set on /tmp partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.1.2_ensure_nodev_option_set_on_tmp_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 4d2cfd4787e62fe86c633581c0473fe0adc9d8423e1a09fec8d1b597e0658add
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_1_3
+  cis_id: 1.1.2.1.3
+  title: Ensure nosuid option set on /tmp partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.1.3_ensure_nosuid_option_set_on_tmp_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 3c363d3f11574eea83e6c51fee4a5470c0c41e6f41c37affced95179d772bc39
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_1_4
+  cis_id: 1.1.2.1.4
+  title: Ensure noexec option set on /tmp partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.1.4_ensure_noexec_option_set_on_tmp_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 096b439b5bf06ae67077b5c3cd6a71c3d51464d704007b53e62d74f3b0e73167
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_2_1
+  cis_id: 1.1.2.2.1
+  title: Ensure /dev/shm is tmpfs or a separate partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.2.1_ensure_dev_shm_is_tmpfs_or_a_separate_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 27a47045cfc78e3bc40a99a6afd5f8e8f1528173193373aac0d62be5a8040257
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_2_2
+  cis_id: 1.1.2.2.2
+  title: Ensure nodev option set on /dev/shm partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.2.2_ensure_nodev_option_set_on_dev_shm_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: e44933aca5f3fc49042a39028875b65dc98b82112d5fdc27ebc2cd9145253aff
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_2_3
+  cis_id: 1.1.2.2.3
+  title: Ensure nosuid option set on /dev/shm partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.2.3_ensure_nosuid_option_set_on_dev_shm_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: df249a5d9e73c73f756047458fd6c18faf104601e35985b6de71a6b285ee14cf
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_2_4
+  cis_id: 1.1.2.2.4
+  title: Ensure noexec option set on /dev/shm partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.2.4_ensure_noexec_option_set_on_dev_shm_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: d40cb180406fdc1127cfef0f038f3a0b77c34f98cfdf247748ecb8e171373958
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_3_1
+  cis_id: 1.1.2.3.1
+  title: Ensure separate partition exists for /home
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.3.1_ensure_separate_partition_exists_for_home.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d43c8b14b3c51e540cf65dee0749629d1b2e4763bc7656c9dba1daed57f064ff
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_3_2
+  cis_id: 1.1.2.3.2
+  title: Ensure nodev option set on /home partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.3.2_ensure_nodev_option_set_on_home_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 421653ad6f5fa58408d96bbc8ca9e57e516715c6a8f22ad34a186ffe17b2dceb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_3_3
+  cis_id: 1.1.2.3.3
+  title: Ensure nosuid option set on /home partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.3.3_ensure_nosuid_option_set_on_home_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 4b102446ca414373c9f177283bd72d652daa285a0ccf67070ee592f162832b57
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_4_1
+  cis_id: 1.1.2.4.1
+  title: Ensure separate partition exists for /var
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.4.1_ensure_separate_partition_exists_for_var.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ae9d5f4f63d71708e978ad3a0557908d46004384e78dbeb6d1b9a3803f2c5127
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_4_2
+  cis_id: 1.1.2.4.2
+  title: Ensure nodev option set on /var partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.4.2_ensure_nodev_option_set_on_var_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: abd8c139d74f03ef7c292328c1d14f4330ff25e3ef83dac4bf54f961ba3c003a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_4_3
+  cis_id: 1.1.2.4.3
+  title: Ensure nosuid option set on /var partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.4.3_ensure_nosuid_option_set_on_var_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 5e20c6310eddc30fd6a70491b62101b608be85b52e384941f193c3f7cc92674b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_5_1
+  cis_id: 1.1.2.5.1
+  title: Ensure separate partition exists for /var/tmp
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.5.1_ensure_separate_partition_exists_for_var_tmp.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: aca5142ba27e731a62e543d763997958710eb089dd82c98082eafd34197d380b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_5_2
+  cis_id: 1.1.2.5.2
+  title: Ensure nodev option set on /var/tmp partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.5.2_ensure_nodev_option_set_on_var_tmp_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 0dcf5d8a868baf4fb2c81980b8ebc74201e879dc93b710afc68021cc144c1671
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_5_3
+  cis_id: 1.1.2.5.3
+  title: Ensure nosuid option set on /var/tmp partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.5.3_ensure_nosuid_option_set_on_var_tmp_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: e4825b74134f22121af61f1cc4570bc1ca90e68ff6e9b5a66c4958e360a29db1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_5_4
+  cis_id: 1.1.2.5.4
+  title: Ensure noexec option set on /var/tmp partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.5.4_ensure_noexec_option_set_on_var_tmp_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 11fb1e64f1d2535d3e2af3634f4fb8370787c302fb9faa79e3bf93ed172108bc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_6_1
+  cis_id: 1.1.2.6.1
+  title: Ensure separate partition exists for /var/log
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.6.1_ensure_separate_partition_exists_for_var_log.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: bfb1af7f65a44aa7564699265321a130f41cc0a5830f0dd4f0e23a90fbd91fe4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_6_2
+  cis_id: 1.1.2.6.2
+  title: Ensure nodev option set on /var/log partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.6.2_ensure_nodev_option_set_on_var_log_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: dc2047daf93f9981569f2bf29f91227b8ae01f7f59029f589688f0e5005ddc81
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_6_3
+  cis_id: 1.1.2.6.3
+  title: Ensure nosuid option set on /var/log partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.6.3_ensure_nosuid_option_set_on_var_log_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 68806727e0cc094412fd8c65b4d8e10aeb8e45beead66274da46bc0604593407
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_6_4
+  cis_id: 1.1.2.6.4
+  title: Ensure noexec option set on /var/log partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.6.4_ensure_noexec_option_set_on_var_log_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: ed107da2ae3d369057e8cd335fc42105aff1894cef8362a6d862f358e754d822
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_7_1
+  cis_id: 1.1.2.7.1
+  title: Ensure separate partition exists for /var/log/audit
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.7.1_ensure_separate_partition_exists_for_var_log_audit.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5f56eb9eac6fb2dd3a8e02979408870359755294a8f4bcee2c56c44ecfd2f372
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_7_2
+  cis_id: 1.1.2.7.2
+  title: Ensure nodev option set on /var/log/audit partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.7.2_ensure_nodev_option_set_on_var_log_audit_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 3dd51e0d3f511af91c46e404aa8dcf8b408f9801c0892a67d47ca1bc4893527a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_7_3
+  cis_id: 1.1.2.7.3
+  title: Ensure nosuid option set on /var/log/audit partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.7.3_ensure_nosuid_option_set_on_var_log_audit_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 52430a6500f1e226e3e2c270b4098bd3180df05ac434537294ee5b7bce9659ca
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_7_4
+  cis_id: 1.1.2.7.4
+  title: Ensure noexec option set on /var/log/audit partition
+  section_id: '1'
+  subsection_id: '1.1'
+  file_path: rules/section_1/1.1.2.7.4_ensure_noexec_option_set_on_var_log_audit_partition.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 3ddd28c9480ee8b20124b158885d9cf90a75471802a3409bb83af55bf4bcbb98
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_1
+  cis_id: 1.2.1.1
+  title: Ensure the source.list and .source files use the Signed-By option
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.1_ensure_the_source_list_and_source_files_use_the_signed_by_op.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 25c293d5b93274d58b1c5ab30ab32a8fcc6cf6451179354c0dc23dc29604b377
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_2
+  cis_id: 1.2.1.2
+  title: Ensure weak dependencies are configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.2_ensure_weak_dependencies_are_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 7d1d271d834770013052041178053eaca6d72a245f53fcd0905174c3c1511d8e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_3
+  cis_id: 1.2.1.3
+  title: Ensure access to gpg key files are configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.3_ensure_access_to_gpg_key_files_are_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 9c0165e228be169412ef0e2a393979dffa926bfe7801ae571ac7731a526bcf20
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_4
+  cis_id: 1.2.1.4
+  title: Ensure access to /etc/apt/trusted.gpg.d directory is configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.4_ensure_access_to_etc_apt_trusted_gpg_d_directory_is_configur.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0e747ca0d7934fce4da8fc4faff70d29fe74e6b4a697a4a5533a932715bfd140
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_5
+  cis_id: 1.2.1.5
+  title: Ensure access to /etc/apt/auth.conf.d directory is configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.5_ensure_access_to_etc_apt_auth_conf_d_directory_is_configured.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 084a20ad6de6aba8df9efd21087fb3e8a37806bc54f0b7ecb9a71ef4f51d5e60
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_6
+  cis_id: 1.2.1.6
+  title: Ensure access to files in the /etc/apt/auth.conf.d/ directory is configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.6_ensure_access_to_files_in_the_etc_apt_auth_conf_d_directory.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: efe52c3882900b57a6155254f360f9d658fd084477ab9342cb0b671e5941e17a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_7
+  cis_id: 1.2.1.7
+  title: Ensure access to /usr/share/keyrings directory is configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.7_ensure_access_to_usr_share_keyrings_directory_is_configured.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cd5feb13b975603e173c41bbef13f147ad03073ccf0aebd7522bfaaa64b93ab4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_8
+  cis_id: 1.2.1.8
+  title: Ensure access to /etc/apt/sources.list.d directory is configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.8_ensure_access_to_etc_apt_sources_list_d_directory_is_configu.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 33f54b07c94299b0ec17e1c09785cc3cdf63c116767fdcb2d3b196628dbc3d4f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_9
+  cis_id: 1.2.1.9
+  title: Ensure access to files in /etc/apt/sources.list.d are configured
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.1.9_ensure_access_to_files_in_etc_apt_sources_list_d_are_configu.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0d176a9ad409ac362da0887de20c2311a4824c03366fd90aab9008c503eb82f3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_2_1
+  cis_id: 1.2.2.1
+  title: Ensure updates, patches, and additional security software are installed
+  section_id: '1'
+  subsection_id: '1.2'
+  file_path: rules/section_1/1.2.2.1_ensure_updates_patches_and_additional_security_software_are.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 19d12e64513a1e4371a00868602cc54b374cad0aa0b9cd373a317171d246baf9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_3_1_1
+  cis_id: 1.3.1.1
+  title: Ensure apparmor packages are installed
+  section_id: '1'
+  subsection_id: '1.3'
+  file_path: rules/section_1/1.3.1.1_ensure_apparmor_packages_are_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: fc73e190838894c96fd36cd944f032f185ba55031eb0d212f160f431820b65a3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_3_1_2
+  cis_id: 1.3.1.2
+  title: Ensure AppArmor is enabled
+  section_id: '1'
+  subsection_id: '1.3'
+  file_path: rules/section_1/1.3.1.2_ensure_apparmor_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: eefb935e43017eec6362c52b8bcf14c26a6aa871677aee471abe2a15a95ef7bb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_3_1_3
+  cis_id: 1.3.1.3
+  title: Ensure all AppArmor Profiles are enforcing
+  section_id: '1'
+  subsection_id: '1.3'
+  file_path: rules/section_1/1.3.1.3_ensure_all_apparmor_profiles_are_enforcing.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a1d0c1969d60e62b76dc737ae0bd088422ccdd3195b79c7a916949f8c7dd8dbc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_3_1_4
+  cis_id: 1.3.1.4
+  title: Ensure apparmor_restrict_unprivileged_unconfined is enabled
+  section_id: '1'
+  subsection_id: '1.3'
+  file_path: rules/section_1/1.3.1.4_ensure_apparmor_restrict_unprivileged_unconfined_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f190fd6b3740902230dc7c7c084828c915c5d7b2742cd4e06ab6a8b035a7a0e6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_4_1
+  cis_id: 1.4.1
+  title: Ensure bootloader password is set
+  section_id: '1'
+  subsection_id: '1.4'
+  file_path: rules/section_1/1.4.1_ensure_bootloader_password_is_set.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 7e16857dba8e510a6e0a324a9d84ed2e004cade59201e2903c2c2a4883c49c68
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_4_2
+  cis_id: 1.4.2
+  title: Ensure access to bootloader config is configured
+  section_id: '1'
+  subsection_id: '1.4'
+  file_path: rules/section_1/1.4.2_ensure_access_to_bootloader_config_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 86e886d36c4c8246500e007c7ac9f66edf043c0e65d0c0a3c4e75ce85729f624
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_1
+  cis_id: 1.5.1
+  title: Ensure fs.protected_hardlinks is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.1_ensure_fs_protected_hardlinks_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a68952951c6ae03cb146c5e5075c7e76c95b7a9ec25d9f8c61370d61f342a641
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_2
+  cis_id: 1.5.2
+  title: Ensure fs.protected_symlinks is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.2_ensure_fs_protected_symlinks_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: df447399b074ce4ea67fc0830f285459a1591794e7e01af6f6c29569ea7eb556
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_3
+  cis_id: 1.5.3
+  title: Ensure kernel.yama.ptrace_scope is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.3_ensure_kernel_yama_ptrace_scope_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d67a4b08cfcad70ad187791c3f74153e9dbcebbef44bd186348b7708aca5b8de
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_4
+  cis_id: 1.5.4
+  title: Ensure fs.suid_dumpable is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.4_ensure_fs_suid_dumpable_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b87d221750a799335b2f5cfcdb89c76ceeeda498483ab00fc4841eab6180c32a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_5
+  cis_id: 1.5.5
+  title: Ensure kernel.dmesg_restrict is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.5_ensure_kernel_dmesg_restrict_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: dd90d5f561b0db54a188151361c4f1fcd1ee9c54f0ba72769e34674aa0fb217f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_6
+  cis_id: 1.5.6
+  title: Ensure prelink is not installed
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.6_ensure_prelink_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 26d8d09ee059a5914ac6121337c3745c6ce50e96d282a5c0102f588ca3876c61
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_7
+  cis_id: 1.5.7
+  title: Ensure Automatic Error Reporting is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.7_ensure_automatic_error_reporting_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ffd115a98ee7c617715b1bb4b8486fa625fe78bc54fcbd893bee23c854cd9c9e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_8
+  cis_id: 1.5.8
+  title: Ensure kernel.kptr_restrict is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.8_ensure_kernel_kptr_restrict_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d36d4b4ade2b625dc4729d160a72ae88cc454b1e215e1562410736641a2c199a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_9
+  cis_id: 1.5.9
+  title: Ensure kernel.randomize_va_space is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.9_ensure_kernel_randomize_va_space_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cde1f1efd0eef455ef0898002f461f0bfcf51b69e7ed15ab937c7437edf594e8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_10
+  cis_id: 1.5.10
+  title: Ensure core file size is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.10_ensure_core_file_size_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 513464e61d5eed5c513c25a069544b31bd4175b967c9939d775f034bb729931f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_11
+  cis_id: 1.5.11
+  title: Ensure systemd-coredump ProcessSizeMax is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.11_ensure_systemd_coredump_processsizemax_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e5f91d09fcbf0e91914bca3ff257b94f0aa89ec52c08b5b902921acbe4a3deaa
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_12
+  cis_id: 1.5.12
+  title: Ensure systemd-coredump Storage is configured
+  section_id: '1'
+  subsection_id: '1.5'
+  file_path: rules/section_1/1.5.12_ensure_systemd_coredump_storage_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0d07d0eef810be41bd71a3a070e6fe8bdf84d6b6779c0ce14d000816f4a5f6c6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_1
+  cis_id: 1.6.1
+  title: Ensure /etc/motd is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.1_ensure_etc_motd_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 70c602a67ea1d3dea6ea58fdaa6a67e4191876e2c90562ca69ba6bc948038736
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_2
+  cis_id: 1.6.2
+  title: Ensure /etc/issue is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.2_ensure_etc_issue_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2fab4f1383187a49938958f446a0b3ea0292afdf9994e58e62e16d3987045688
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_3
+  cis_id: 1.6.3
+  title: Ensure /etc/issue.net is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.3_ensure_etc_issue_net_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8244fd86c74fe52c1daa5b1f68c81b47eda07bac63cd8efd95016089c43f895b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_4
+  cis_id: 1.6.4
+  title: Ensure pam_motd is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.4_ensure_pam_motd_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ef9355a0647175525e962f847be4b2471c78194a9f08600597db9cf568612d18
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_5
+  cis_id: 1.6.5
+  title: Ensure sshd warning Banner is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.5_ensure_sshd_warning_banner_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b36a9b5abcc54f12f91c598ede2fb7571bdd1946100b5eab4d370c829b2c48f7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_6
+  cis_id: 1.6.6
+  title: Ensure access to /etc/motd is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.6_ensure_access_to_etc_motd_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: ea127d53f0417d5c11021a9cd4bf3d01d3ed0db277246c3cacb1b612f79d68c4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_7
+  cis_id: 1.6.7
+  title: Ensure access to /etc/issue is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.7_ensure_access_to_etc_issue_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 8e681414c7a601593b69611f03bbae015de08756f827eb02a72ed92837af63bc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_8
+  cis_id: 1.6.8
+  title: Ensure access to /etc/issue.net is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.8_ensure_access_to_etc_issue_net_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 3ceb89a82d24d4765e68f0b5da2ed77025ad784ee117952033f27646b9e52f24
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_9
+  cis_id: 1.6.9
+  title: Ensure access to pam_motd file is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.9_ensure_access_to_pam_motd_file_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: a57c21ab77b8464ded48c8f39b5d0b5098495b650044fa85701aebd05219ceb5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_6_10
+  cis_id: 1.6.10
+  title: Ensure access to sshd warning banner is configured
+  section_id: '1'
+  subsection_id: '1.6'
+  file_path: rules/section_1/1.6.10_ensure_access_to_sshd_warning_banner_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: af4adbf93efcc4dc58fd35e361b102ccd4bf454d9b88dec70419b57b8350a948
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_1
+  cis_id: 1.7.1
+  title: Ensure GDM login banner is configured
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.1_ensure_gdm_login_banner_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 16de5b78cf627e63d7cce8bc5c64c61fda0d7ddbd09e2fd22dbd716fd93f92a0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_2
+  cis_id: 1.7.2
+  title: Ensure GDM disable-user-list is configured
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.2_ensure_gdm_disable_user_list_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6d30e66822ad0aea5d527277ec7d6be569cf6604a13ad48c9d7ad5d9f753303d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_3
+  cis_id: 1.7.3
+  title: Ensure GDM screen lock is configured
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.3_ensure_gdm_screen_lock_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5395ad710d554256a5cf3bf168ad445e87ad2ea13ebeacbb095702c064e857e0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_4
+  cis_id: 1.7.4
+  title: Ensure GDM automount is configured
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.4_ensure_gdm_automount_is_configured.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a3e10eab8fed01da4cbfc152c2a11b5d415cea59e33c92781a2c48f98383f0b0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_5
+  cis_id: 1.7.5
+  title: Ensure GDM autorun-never is configured
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.5_ensure_gdm_autorun_never_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8016038a960d8bf816a66dc3b6e17bfc082c146d486f56f80ed06dbaaa61ba52
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_6
+  cis_id: 1.7.6
+  title: Ensure XDMCP is not enabled
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.6_ensure_xdmcp_is_not_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 90449a240a8bcc351642425d4cef54542b4c958f0b31161fd2b5dcd972409acb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_7
+  cis_id: 1.7.7
+  title: Ensure Xwayland is configured
+  section_id: '1'
+  subsection_id: '1.7'
+  file_path: rules/section_1/1.7.7_ensure_xwayland_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ae81404ea3cdc4af4c67087605272d8b874f61e07349a9740bbc04ce939f12a2
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_1
+  cis_id: 2.1.1
+  title: Ensure autofs services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.1_ensure_autofs_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f6f5af4d334f8021fbd9e34507565a2af0b542ab8e436ce3d13f3701a2410db1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_2
+  cis_id: 2.1.2
+  title: Ensure mail transfer agents are configured for local-only mode
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.2_ensure_mail_transfer_agents_are_configured_for_local_only_mo.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6f8effc87263381d70cb60735e178e479d73ba1b55151865b5c9fc1b7cfd3538
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_3
+  cis_id: 2.1.3
+  title: Ensure avahi daemon services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.3_ensure_avahi_daemon_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: db872536069b72bdeaf382869be5b718bef30c0a7b21b28f2b0079de90c143a0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_4
+  cis_id: 2.1.4
+  title: Ensure only approved services are listening on a network interface
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.4_ensure_only_approved_services_are_listening_on_a_network_int.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 94520e27774c56ab54d160ddbe2c63b402723a8f292dc4875cdbb44bca04edf0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_5
+  cis_id: 2.1.5
+  title: Ensure dhcp server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.5_ensure_dhcp_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 42e2d85de9291619d27f031ae6db65d246307beda2e6dca14ae61b8b61423800
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_6
+  cis_id: 2.1.6
+  title: Ensure web server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.6_ensure_web_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cd21d6c33b55837419a9bd79e916fbfbb274fa673b4e65b29c72fdc1c16eb6fc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_7
+  cis_id: 2.1.7
+  title: Ensure dns server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.7_ensure_dns_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a4db6ddca7f90cf4d428d2ca6b5daea9170c07293583b3959aafb9d393bbea46
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_8
+  cis_id: 2.1.8
+  title: Ensure ftp server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.8_ensure_ftp_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: dde1d70d450e8ac76046f140071e1098915c49a244dfb4bf48257bbbef996bdf
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_9
+  cis_id: 2.1.9
+  title: Ensure dnsmasq services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.9_ensure_dnsmasq_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 650b872723066661e5a66c1669fd62a012d2021f404226eac794d3618e52c5f9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_10
+  cis_id: 2.1.10
+  title: Ensure ldap server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.10_ensure_ldap_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 039fa44bd07703d76d16c45380f29d7e144b8ccd07802961e43365ba53a578bb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_11
+  cis_id: 2.1.11
+  title: Ensure message access server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.11_ensure_message_access_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 045e4766427c575528bbc3d91159a59c15df578735105a9c14ab3b0987932cbe
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_12
+  cis_id: 2.1.12
+  title: Ensure network file system services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.12_ensure_network_file_system_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1c7105180feb77e7195e79eb867f6864dac95a6a3797c925036910a781449a51
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_13
+  cis_id: 2.1.13
+  title: Ensure nis server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.13_ensure_nis_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1ecbf8134338f90ef0d7578379850e1d5467f349bbf14798dd899ceb20b074dc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_14
+  cis_id: 2.1.14
+  title: Ensure print server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.14_ensure_print_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5446adac06fcfd88f4459e87fde09b98d1db3f941466d9546e05344536e04eca
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_15
+  cis_id: 2.1.15
+  title: Ensure rpcbind services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.15_ensure_rpcbind_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 19860677485c7b07ff813aff2ccb5bf63dc37350341bfc9ca2d347bc78abcfc6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_16
+  cis_id: 2.1.16
+  title: Ensure rsync services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.16_ensure_rsync_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 6a84b787602ba400898088f86647c69cf0591772b7320e16efa8cb95ab302e88
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_17
+  cis_id: 2.1.17
+  title: Ensure samba file server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.17_ensure_samba_file_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a635f1ead508371d1c31dfdbac6f24490614c5efd55fe126e1b2982786e4a37d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_18
+  cis_id: 2.1.18
+  title: Ensure snmp services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.18_ensure_snmp_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 99b74dfe92f875105b12f47e51820e86f30837d6e0d8840bb2fec3dd2c9d124a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_19
+  cis_id: 2.1.19
+  title: Ensure telnet server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.19_ensure_telnet_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c977d9e04c191d5800ddea936b250b206d1665cf9a880003e1d29b660994b4d6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_20
+  cis_id: 2.1.20
+  title: Ensure tftp server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.20_ensure_tftp_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 7f45a1e70a810cfde8c1b5013abdb1c7f38c62f37b4f5592f590dd794a652bb1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_21
+  cis_id: 2.1.21
+  title: Ensure web proxy server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.21_ensure_web_proxy_server_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: edb40918659e183b41456af5e978f3c3113058d16d91e304eedbe69630229743
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_22
+  cis_id: 2.1.22
+  title: Ensure xinetd services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.22_ensure_xinetd_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5b51c2d58e2bbec541b7e9407c5176673643c916ed8928994facec8ac77396cf
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_23
+  cis_id: 2.1.23
+  title: Ensure X window server services are not in use
+  section_id: '2'
+  subsection_id: '2.1'
+  file_path: rules/section_2/2.1.23_ensure_x_window_server_services_are_not_in_use.yaml
+  profiles:
+  - level2-server
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0feac03a4c9ef92b5dda833c28d222e9e927423f68d9c55ebe786f0cf0b320ee
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_1
+  cis_id: 2.2.1
+  title: Ensure NIS Client is not installed
+  section_id: '2'
+  subsection_id: '2.2'
+  file_path: rules/section_2/2.2.1_ensure_nis_client_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d0295816f977ac1129d7d8df24f9ee74c38315d42c922d78a42d9f8047dbec8f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_2
+  cis_id: 2.2.2
+  title: Ensure rsh client is not installed
+  section_id: '2'
+  subsection_id: '2.2'
+  file_path: rules/section_2/2.2.2_ensure_rsh_client_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: eb8301085be50a8b204edab6d851c77cdaae076b95a3f63d6e1fb91c3c58c577
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_3
+  cis_id: 2.2.3
+  title: Ensure talk client is not installed
+  section_id: '2'
+  subsection_id: '2.2'
+  file_path: rules/section_2/2.2.3_ensure_talk_client_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6db4d97b35d820611b35dff5cc3aa4ec40b7fc89b290366265c84f9b5988d249
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_4
+  cis_id: 2.2.4
+  title: Ensure telnet client is not installed
+  section_id: '2'
+  subsection_id: '2.2'
+  file_path: rules/section_2/2.2.4_ensure_telnet_client_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1a44c83c9c56ac148a8b82ed385276404e0ac387082b74c3f58f1b3071c217b8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_5
+  cis_id: 2.2.5
+  title: Ensure ldap client is not installed
+  section_id: '2'
+  subsection_id: '2.2'
+  file_path: rules/section_2/2.2.5_ensure_ldap_client_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e102e7436f276cc25800d5e6a5fb09d9f08903b12c49c5bdf3ca6744e36a45d2
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_6
+  cis_id: 2.2.6
+  title: Ensure ftp client is not installed
+  section_id: '2'
+  subsection_id: '2.2'
+  file_path: rules/section_2/2.2.6_ensure_ftp_client_is_not_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d5a64009a1815bc712d7208a9b4b518606308449028f4cecbf6b245bc3211a0b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_1_1
+  cis_id: 2.3.1.1
+  title: Ensure a single time synchronization daemon is in use
+  section_id: '2'
+  subsection_id: '2.3'
+  file_path: rules/section_2/2.3.1.1_ensure_a_single_time_synchronization_daemon_is_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1881ca76aff446418dac33232bf9342573248e52bae1f40309771a9bd382f695
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_2_1
+  cis_id: 2.3.2.1
+  title: Ensure systemd-timesyncd configured with authorized timeserver
+  section_id: '2'
+  subsection_id: '2.3'
+  file_path: rules/section_2/2.3.2.1_ensure_systemd_timesyncd_configured_with_authorized_timeserv.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 119dd8d8bd2e2675ca7001c4bbd37f236a10d6e68172bdb4161973417600b565
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_2_2
+  cis_id: 2.3.2.2
+  title: Ensure systemd-timesyncd is enabled and running
+  section_id: '2'
+  subsection_id: '2.3'
+  file_path: rules/section_2/2.3.2.2_ensure_systemd_timesyncd_is_enabled_and_running.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ab0a39f2521578074a8e3cb200420a035dc2c48f7d7bf3ab37747d3373f3eeaa
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_3_1
+  cis_id: 2.3.3.1
+  title: Ensure chrony is configured
+  section_id: '2'
+  subsection_id: '2.3'
+  file_path: rules/section_2/2.3.3.1_ensure_chrony_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 494b1931c7b08e3c6f3a24b0af7db7bf995fbbffa2f33e0e8430720ffbc2a6ce
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_3_2
+  cis_id: 2.3.3.2
+  title: Ensure chrony is running as user _chrony
+  section_id: '2'
+  subsection_id: '2.3'
+  file_path: rules/section_2/2.3.3.2_ensure_chrony_is_running_as_user_chrony.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b1eaeb0a041d6b6cf7ef5b28c2cef865cafcb1f49dd97e251d2bd31f902748fe
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_3_3
+  cis_id: 2.3.3.3
+  title: Ensure chrony is enabled and running
+  section_id: '2'
+  subsection_id: '2.3'
+  file_path: rules/section_2/2.3.3.3_ensure_chrony_is_enabled_and_running.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 50052c09cad6074447ccf40ae7b78cfe08edcf4cf0594dfc6859a9bb42db28bb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_1
+  cis_id: 2.4.1.1
+  title: Ensure cron daemon is enabled and active
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.1_ensure_cron_daemon_is_enabled_and_active.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 34470e5416c8dc94471a4e92b16b897cf2bd8d6ec4f21e4726bf00f7f2116db5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_2
+  cis_id: 2.4.1.2
+  title: Ensure access to /etc/crontab is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.2_ensure_access_to_etc_crontab_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f1d103d66495df1bf729ab274fa89c08bce647a8bf2452bb4d09e6326dfeb7d5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_3
+  cis_id: 2.4.1.3
+  title: Ensure access to /etc/cron.hourly is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.3_ensure_access_to_etc_cron_hourly_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 4f8cc7e4929261a31214f84045dd0d45c6f43a090b6a773f48a6b3bcc2bfaf50
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_4
+  cis_id: 2.4.1.4
+  title: Ensure access to /etc/cron.daily is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.4_ensure_access_to_etc_cron_daily_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b0170bf2b6c174048da6b43f250b6bd85b73fdba2414500c49607329076e5a33
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_5
+  cis_id: 2.4.1.5
+  title: Ensure access to /etc/cron.weekly is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.5_ensure_access_to_etc_cron_weekly_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: fad074332d64ce40938b21ef5572f8530e80181bc02c78afd267689a98f0972f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_6
+  cis_id: 2.4.1.6
+  title: Ensure access to /etc/cron.monthly is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.6_ensure_access_to_etc_cron_monthly_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f9ab3cac82b3db45c0129756eb4045fc45bc39505042fd119536a86b2a6cf083
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_7
+  cis_id: 2.4.1.7
+  title: Ensure access to /etc/cron.yearly is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.7_ensure_access_to_etc_cron_yearly_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8e65a9aa4763b858f5d9a07a645c2e4f55d696fb512e06b2e00ca66c6808d1d4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_8
+  cis_id: 2.4.1.8
+  title: Ensure access to /etc/cron.d is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.8_ensure_access_to_etc_cron_d_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c5672aa9201e074a6a7c8c1eabe758390d44d7069e05494f5fc253413ca44b88
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_9
+  cis_id: 2.4.1.9
+  title: Ensure access to crontab is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.1.9_ensure_access_to_crontab_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 33a69810a3f320d21e79e9c6a63f584feda13277c19ee081997aff5c14518a39
+- rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_2_1
+  cis_id: 2.4.2.1
+  title: Ensure access to at is configured
+  section_id: '2'
+  subsection_id: '2.4'
+  file_path: rules/section_2/2.4.2.1_ensure_access_to_at_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 92ec99d58a9f4578a07ea72171b91c51d3ed8d309240bb93a45f6dfb1d29ee97
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_1_1
+  cis_id: 3.1.1
+  title: Ensure IPv6 status is identified
+  section_id: '3'
+  subsection_id: '3.1'
+  file_path: rules/section_3/3.1.1_ensure_ipv6_status_is_identified.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 525992704b68258755f3a11f4d2f0bfad83f90d1e7fa304f6f2093a2330f713c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_1_2
+  cis_id: 3.1.2
+  title: Ensure wireless interfaces are not available
+  section_id: '3'
+  subsection_id: '3.1'
+  file_path: rules/section_3/3.1.2_ensure_wireless_interfaces_are_not_available.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e32c421b037455bc9298d1d984477d3b0653e583ba6722cbee1de3a952994cbb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_1_3
+  cis_id: 3.1.3
+  title: Ensure bluetooth services are not in use
+  section_id: '3'
+  subsection_id: '3.1'
+  file_path: rules/section_3/3.1.3_ensure_bluetooth_services_are_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 45ee07f0770d663555a83206f390a8694f862fd46a4acf14ab55bd9b067f95f5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_1
+  cis_id: 3.2.1
+  title: Ensure atm kernel module is not available
+  section_id: '3'
+  subsection_id: '3.2'
+  file_path: rules/section_3/3.2.1_ensure_atm_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2f17b0e5e31f6dd5d090bb0fe975d4c33a20d023211037d7914307847bc690f9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_2
+  cis_id: 3.2.2
+  title: Ensure can kernel module is not available
+  section_id: '3'
+  subsection_id: '3.2'
+  file_path: rules/section_3/3.2.2_ensure_can_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: db69ab6cc4a5b5c3e7a72a1b164b48aabb7bbb270ef31fa39b00a3dc162bfce7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_3
+  cis_id: 3.2.3
+  title: Ensure dccp kernel module is not available
+  section_id: '3'
+  subsection_id: '3.2'
+  file_path: rules/section_3/3.2.3_ensure_dccp_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5babac1489a3048ecf0e6173692d26f20f8a52f7f17b137f041c89392738727a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_4
+  cis_id: 3.2.4
+  title: Ensure rds kernel module is not available
+  section_id: '3'
+  subsection_id: '3.2'
+  file_path: rules/section_3/3.2.4_ensure_rds_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 3e38aa51982fdd2007382411e71130e83eb0d6e805be58e71f38757a600a36e6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_5
+  cis_id: 3.2.5
+  title: Ensure sctp kernel module is not available
+  section_id: '3'
+  subsection_id: '3.2'
+  file_path: rules/section_3/3.2.5_ensure_sctp_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6dbc5c210566d5fae6a52f112ae0f3ec930660e57952bc42258d98d7712c95e2
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_2_6
+  cis_id: 3.2.6
+  title: Ensure tipc kernel module is not available
+  section_id: '3'
+  subsection_id: '3.2'
+  file_path: rules/section_3/3.2.6_ensure_tipc_kernel_module_is_not_available.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 3c654627d5df5dd589d58759d6e2405e85072c52be4acd9db5f21fe7d02b611b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_1
+  cis_id: 3.3.1.1
+  title: Ensure net.ipv4.ip_forward is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.1_ensure_net_ipv4_ip_forward_is_configured.yaml
+  profiles:
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d037fad01937210f5b070d73373f771bf4ac984caaa123966990913db439b0cf
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_2
+  cis_id: 3.3.1.2
+  title: Ensure net.ipv4.conf.all.forwarding is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.2_ensure_net_ipv4_conf_all_forwarding_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 90950ef8350f325071f26e37280f1f07ec869dd7dac4b94a602666cd01d9d33a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_3
+  cis_id: 3.3.1.3
+  title: Ensure net.ipv4.conf.default.forwarding is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.3_ensure_net_ipv4_conf_default_forwarding_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f60ccefe4365ca96dca381fad4585da1ca06b54ce63e9aa9bd8136c0bcf67617
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_4
+  cis_id: 3.3.1.4
+  title: Ensure net.ipv4.conf.all.send_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.4_ensure_net_ipv4_conf_all_send_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 9e4fada81f19e376418f1371b68ddf420863ee32b60eb73b3c0901a69e926719
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_5
+  cis_id: 3.3.1.5
+  title: Ensure net.ipv4.conf.default.send_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.5_ensure_net_ipv4_conf_default_send_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 4e8e520fab8020178807602a66f144ab93795ae19e11a138e23051d1c5de431d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_6
+  cis_id: 3.3.1.6
+  title: Ensure net.ipv4.icmp_ignore_bogus_error_responses is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.6_ensure_net_ipv4_icmp_ignore_bogus_error_responses_is_configu.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e2588f90e1632cd22f405c3421e31348c09f97e62aa7f0fd3b0bff7cd6895e4d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_7
+  cis_id: 3.3.1.7
+  title: Ensure net.ipv4.icmp_echo_ignore_broadcasts is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.7_ensure_net_ipv4_icmp_echo_ignore_broadcasts_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ea9032dafae4f739a06ea9fa46b5f69842b883a934e655d2958ddd7096f8cd71
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_8
+  cis_id: 3.3.1.8
+  title: Ensure net.ipv4.conf.all.accept_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.8_ensure_net_ipv4_conf_all_accept_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0ebc50944d9eb173f00582fd604dd83a7986f718e65b4c1127fc45a4d42610d0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_9
+  cis_id: 3.3.1.9
+  title: Ensure net.ipv4.conf.default.accept_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.9_ensure_net_ipv4_conf_default_accept_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 960a4e227bc6c3bc521f24851ecda3afca2004c90fd2fd612d33e81a0baf9f4e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_10
+  cis_id: 3.3.1.10
+  title: Ensure net.ipv4.conf.all.secure_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.10_ensure_net_ipv4_conf_all_secure_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: aa1cb6815cfcb3d18b0e6cfdacb7ea17cc02430f0aea3ab5c8c80d7b802cf284
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_11
+  cis_id: 3.3.1.11
+  title: Ensure net.ipv4.conf.default.secure_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.11_ensure_net_ipv4_conf_default_secure_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8c7fd87e9219a3f6d9bb3f05781ea69ef129b44d0a9e7aa60c9dffd0eb2d4051
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_12
+  cis_id: 3.3.1.12
+  title: Ensure net.ipv4.conf.all.rp_filter is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.12_ensure_net_ipv4_conf_all_rp_filter_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8208201c95087dabd430afb19733e5e913d8792395b6cacebeaa3d12f25a80cc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_13
+  cis_id: 3.3.1.13
+  title: Ensure net.ipv4.conf.default.rp_filter is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.13_ensure_net_ipv4_conf_default_rp_filter_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 3cf3ba14a5bc429ed6f6e5552055e37bd9fd441bcdd243a584bd472cfd56392a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_14
+  cis_id: 3.3.1.14
+  title: Ensure net.ipv4.conf.all.accept_source_route is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.14_ensure_net_ipv4_conf_all_accept_source_route_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: aa2803efc327fa5461adb4adfb975f157e2470dae94c6c135a36e8a8f38edcfc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_15
+  cis_id: 3.3.1.15
+  title: Ensure net.ipv4.conf.default.accept_source_route is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.15_ensure_net_ipv4_conf_default_accept_source_route_is_configur.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 529cf7bf0520d325e2b59cb896e3d3a8e772b51803fa84123903de669112941a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_16
+  cis_id: 3.3.1.16
+  title: Ensure net.ipv4.conf.all.log_martians is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.16_ensure_net_ipv4_conf_all_log_martians_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a100456127d344103d5cd8be2d35cf11a44ab08676cdd7109a996a1ee20a0a8b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_17
+  cis_id: 3.3.1.17
+  title: Ensure net.ipv4.conf.default.log_martians is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.17_ensure_net_ipv4_conf_default_log_martians_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b0a1d0ecce8405e68acae184f51274e92ad7c05dea9391456671624ee38c5187
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_18
+  cis_id: 3.3.1.18
+  title: Ensure net.ipv4.tcp_syncookies is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.1.18_ensure_net_ipv4_tcp_syncookies_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 9015e3549100027620f372d877263a38da6e36d3cfbe9cfb21455386eb0f0304
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_1
+  cis_id: 3.3.2.1
+  title: Ensure net.ipv6.conf.all.forwarding is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.1_ensure_net_ipv6_conf_all_forwarding_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 75476b7de8330fb50f8bc6f5d2aa5401b5dc8c200282052a47383055a915d914
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_2
+  cis_id: 3.3.2.2
+  title: Ensure net.ipv6.conf.default.forwarding is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.2_ensure_net_ipv6_conf_default_forwarding_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d96debdeea02adedf2b158c94e6293b5ad2383bc2085ed2a43052ab16f496011
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_3
+  cis_id: 3.3.2.3
+  title: Ensure net.ipv6.conf.all.accept_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.3_ensure_net_ipv6_conf_all_accept_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a8fd8f82796eb6b2f2cfc42efda8df8e0922a2d95540a5b703f1fb3c88b5b215
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_4
+  cis_id: 3.3.2.4
+  title: Ensure net.ipv6.conf.default.accept_redirects is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.4_ensure_net_ipv6_conf_default_accept_redirects_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f527408132f53d3792d331032f546a410d7256dfa327a6f9431044041aaf11a5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_5
+  cis_id: 3.3.2.5
+  title: Ensure net.ipv6.conf.all.accept_source_route is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.5_ensure_net_ipv6_conf_all_accept_source_route_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 774dbbf286ee9ae581480fb5cc1c81036a206d5c00c9685aeb39eeb85476f587
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_6
+  cis_id: 3.3.2.6
+  title: Ensure net.ipv6.conf.default.accept_source_route is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.6_ensure_net_ipv6_conf_default_accept_source_route_is_configur.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 02fd5c05c12399936c433e8e8dbe2725295a25eacbc3949294c39191834cb325
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_7
+  cis_id: 3.3.2.7
+  title: Ensure net.ipv6.conf.all.accept_ra is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.7_ensure_net_ipv6_conf_all_accept_ra_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 92b41b1a14abe302669d74495374fe83111b96323bfa9fa752bba9e9102d481f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_2_8
+  cis_id: 3.3.2.8
+  title: Ensure net.ipv6.conf.default.accept_ra is configured
+  section_id: '3'
+  subsection_id: '3.3'
+  file_path: rules/section_3/3.3.2.8_ensure_net_ipv6_conf_default_accept_ra_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e8e14b0fd5844a1c2395cbdc918ce5684c1796501f1cf1d60278551c6b262db8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.4_1_1
+  cis_id: 4.1.1
+  title: Ensure ufw is installed
+  section_id: '4'
+  subsection_id: '4.1'
+  file_path: rules/section_4/4.1.1_ensure_ufw_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 9c1aad01a9ddb374b32baba1374ba60cdaa5c74b233e700b2d51e452a069d034
+- rule_uid: cis.ubuntu.24.04.v2_0_0.4_1_2
+  cis_id: 4.1.2
+  title: Ensure ufw service is configured
+  section_id: '4'
+  subsection_id: '4.1'
+  file_path: rules/section_4/4.1.2_ensure_ufw_service_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b74a9e3ed6adcbf3d0b39c9efce81dc64c2003947604a28ba349973a8c8fa2c9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.4_1_3
+  cis_id: 4.1.3
+  title: Ensure ufw incoming default is configured
+  section_id: '4'
+  subsection_id: '4.1'
+  file_path: rules/section_4/4.1.3_ensure_ufw_incoming_default_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 9805251249866c1750def3285e800e1df89b3912f82994e4b4391f4f84a67472
+- rule_uid: cis.ubuntu.24.04.v2_0_0.4_1_4
+  cis_id: 4.1.4
+  title: Ensure ufw outgoing default is configured
+  section_id: '4'
+  subsection_id: '4.1'
+  file_path: rules/section_4/4.1.4_ensure_ufw_outgoing_default_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2166fa94f090cbc25a07fc68fccb4217551eb3ac44bd85cf63e01feb1aca781c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.4_1_5
+  cis_id: 4.1.5
+  title: Ensure ufw routed default is configured
+  section_id: '4'
+  subsection_id: '4.1'
+  file_path: rules/section_4/4.1.5_ensure_ufw_routed_default_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 7a62a21f7bb011f28e27681143e7df4c0d9b4b2237bb90f85031e5f9d981edf2
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_1
+  cis_id: 5.1.1
+  title: Ensure access to /etc/ssh/sshd_config is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.1_ensure_access_to_etc_ssh_sshd_config_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: bf1a76b1e3508f6b8af3c4eabd50a2dc01dbd1175b5b06f0c2a59543875545fc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_2
+  cis_id: 5.1.2
+  title: Ensure access to SSH private host key files is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.2_ensure_access_to_ssh_private_host_key_files_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d341005a7dbe29b34ec863e86828ed74cb95e7986c2abaac2007f76acd0e50c5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_3
+  cis_id: 5.1.3
+  title: Ensure access to SSH public host key files is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.3_ensure_access_to_ssh_public_host_key_files_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 80de1f8693b11367d665e4af48455e7df60571b1ae6fc818d1b46d08e383817d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_4
+  cis_id: 5.1.4
+  title: Ensure sshd access is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.4_ensure_sshd_access_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 37ebdb49d9d9baab89e35dcffa18ccb080256da19f3db5960291db951d07b249
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_5
+  cis_id: 5.1.5
+  title: Ensure sshd Banner is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.5_ensure_sshd_banner_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e4d6c77260932bd91faee9d0489768a0727db47414dc7fbe59f3899f6f5d9030
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_6
+  cis_id: 5.1.6
+  title: Ensure sshd Ciphers are configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.6_ensure_sshd_ciphers_are_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5eb213dcb7d2229011e1954a4fbe03c6be8501b17d45c2c8167a427cee3b136c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_7
+  cis_id: 5.1.7
+  title: Ensure sshd ClientAliveInterval and ClientAliveCountMax are configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.7_ensure_sshd_clientaliveinterval_and_clientalivecountmax_are.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 333978d581335b8e860b595ebd6b078cf324ce226f8f043ba0a99bda0cc26fda
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_8
+  cis_id: 5.1.8
+  title: Ensure sshd DisableForwarding is enabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.8_ensure_sshd_disableforwarding_is_enabled.yaml
+  profiles:
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 227aaad2600db5d59ae07787cd048ab56737c726b52426d451a051e10a415a7c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_9
+  cis_id: 5.1.9
+  title: Ensure sshd GSSAPIAuthentication is disabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.9_ensure_sshd_gssapiauthentication_is_disabled.yaml
+  profiles:
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 05c258dc1cda06c5f498d8695d2ff97a1e93360f4f2fd2ccd8281fb22c9be43c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_10
+  cis_id: 5.1.10
+  title: Ensure sshd HostbasedAuthentication is disabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.10_ensure_sshd_hostbasedauthentication_is_disabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c9aa678c3cdb6edd71c45a191576517330a0d6d41dc9530d171064746bebb42a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_11
+  cis_id: 5.1.11
+  title: Ensure sshd IgnoreRhosts is enabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.11_ensure_sshd_ignorerhosts_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0b830cfc2094b4db2b6e02364e5f0f289e5a4b5824a701ec99514a2814457ce1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_12
+  cis_id: 5.1.12
+  title: Ensure sshd KexAlgorithms is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.12_ensure_sshd_kexalgorithms_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 08dbbbb42770784ecbec4ea812436741d8593c9ea9779aa75f548cd6b909af71
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_13
+  cis_id: 5.1.13
+  title: Ensure sshd LoginGraceTime is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.13_ensure_sshd_logingracetime_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 01d1b7c603e3bce2a67156b2b9df94ddd1685077a181880c4cbe6d2b46e746a9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_14
+  cis_id: 5.1.14
+  title: Ensure sshd LogLevel is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.14_ensure_sshd_loglevel_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 56ef4f7a0fe34bf6ef2bc60462fb5c8f6631c0d2bea3ae8f806d976e9b495318
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_15
+  cis_id: 5.1.15
+  title: Ensure sshd MACs are configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.15_ensure_sshd_macs_are_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5c86c424c7068d4fff1f022029a0ee35ba50e55b2179d30a36ce0188f7d1d470
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_16
+  cis_id: 5.1.16
+  title: Ensure sshd MaxAuthTries is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.16_ensure_sshd_maxauthtries_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8d3c2aa28bb33b69d4f27901d7dc2fd5ce89a9563997cdb910c77d7a6305772f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_17
+  cis_id: 5.1.17
+  title: Ensure sshd MaxStartups is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.17_ensure_sshd_maxstartups_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 46711e2de5e8c2115eaaf693b8f90cd2e1fa302153d354a5e4e80d6d01b1a329
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_18
+  cis_id: 5.1.18
+  title: Ensure sshd MaxSessions is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.18_ensure_sshd_maxsessions_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: eac6ba59e07f4a2fadc30e7c5e38b4d38a1e1ae1ff4a100b6bcdea3878fef535
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_19
+  cis_id: 5.1.19
+  title: Ensure sshd PermitEmptyPasswords is disabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.19_ensure_sshd_permitemptypasswords_is_disabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d325b34bcdc3a0c61735cb0961d1b6e53cec7dc4235e3483263ae1053ef65dc3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_20
+  cis_id: 5.1.20
+  title: Ensure sshd PermitRootLogin is disabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.20_ensure_sshd_permitrootlogin_is_disabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 07f07cd6d14de98777cf54f1e7b87d00cabd7009782f905ed6c308dffa521700
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_21
+  cis_id: 5.1.21
+  title: Ensure sshd PermitUserEnvironment is disabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.21_ensure_sshd_permituserenvironment_is_disabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8650361cd242a7924581782e46bda387ac345f26e45176a231e93595cfbf7471
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_22
+  cis_id: 5.1.22
+  title: Ensure sshd UsePAM is enabled
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.22_ensure_sshd_usepam_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 7bb558ba59fc9d101d9a9eedfb33983b9a16f53cad60cab0d13fff6a7899e76a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_23
+  cis_id: 5.1.23
+  title: Ensure sshd post-quantum cryptography key exchange algorithms are configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.23_ensure_sshd_post_quantum_cryptography_key_exchange_algorithm.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b9901dde9d0316ac699d89a47a7eaab1f965efcb10861254bd0d22de82b085cb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_24
+  cis_id: 5.1.24
+  title: Ensure sshd ListenAddress is configured
+  section_id: '5'
+  subsection_id: '5.1'
+  file_path: rules/section_5/5.1.24_ensure_sshd_listenaddress_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8128d110336a0e8b08ff6700df0f4338fabe15bbf7b24826d20160147d7ac755
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_1
+  cis_id: 5.2.1
+  title: Ensure sudo is installed
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.1_ensure_sudo_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 09cfb69d0644bb2b9186c314db30ffd793aa19e7aee354abc34576361eb5ba99
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_2
+  cis_id: 5.2.2
+  title: Ensure sudo commands use pty
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.2_ensure_sudo_commands_use_pty.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 9822d213f8c16f1e757622dc6469d26f88f1c429454eef9cd37e5ba31257e494
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_3
+  cis_id: 5.2.3
+  title: Ensure sudo log file exists
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.3_ensure_sudo_log_file_exists.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 88153d937514af16d252ec7430848f69d447e594d8f0d2770471e2850a3af8e6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_4
+  cis_id: 5.2.4
+  title: Ensure users must provide password for escalation
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.4_ensure_users_must_provide_password_for_escalation.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ff9787ec53d9c6c44171aea6933ab1b0c4c60b101986ad5bb436f9221e55fa88
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_5
+  cis_id: 5.2.5
+  title: Ensure re-authentication for privilege escalation is not disabled globally
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.5_ensure_re_authentication_for_privilege_escalation_is_not_dis.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1d0099348a118149bba3231376fe20bd6ef33dd200a916d8f65d0c5af7e4e455
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_6
+  cis_id: 5.2.6
+  title: Ensure sudo timestamp_timeout is configured
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.6_ensure_sudo_timestamp_timeout_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 4a9bd03638e677111498fdf4960db82445cdfa2f815eee13af696405f9577f26
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_7
+  cis_id: 5.2.7
+  title: Ensure access to the su command is restricted
+  section_id: '5'
+  subsection_id: '5.2'
+  file_path: rules/section_5/5.2.7_ensure_access_to_the_su_command_is_restricted.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 97579d260ba68447d0d049db48349db6b2200c2808f85d6aae4e13f1e88a3ab7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_1_1
+  cis_id: 5.3.1.1
+  title: Ensure latest version of pam is installed
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.1.1_ensure_latest_version_of_pam_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 16862901b37bb2e89ba37370325918fef01277e39311b6644e31d214fa0b08c8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_1_2
+  cis_id: 5.3.1.2
+  title: Ensure latest version of libpam-modules is installed
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.1.2_ensure_latest_version_of_libpam_modules_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8916542265b333bbb132172ac48e9f663aff2bd58fd79cc2278bf0f0e400acd0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_1_3
+  cis_id: 5.3.1.3
+  title: Ensure latest version of libpam-pwquality is installed
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.1.3_ensure_latest_version_of_libpam_pwquality_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f56ca1c9ac3eafbe10d097b7a49b82cc9084e8ee1cfdc28c11bf1d03e60a5c25
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_1_4
+  cis_id: 5.3.1.4
+  title: Ensure latest version of cracklib-runtime is installed
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.1.4_ensure_latest_version_of_cracklib_runtime_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 66223dc5649c825048ca8924084364a804051a4293da62d3818ad55700f12fde
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_2_1
+  cis_id: 5.3.2.1
+  title: Ensure pam_unix module is enabled
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.2.1_ensure_pam_unix_module_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f58a46ed083c455ed12346c8697220ac91a17bdb45091936d31012e1d291da47
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_2_2
+  cis_id: 5.3.2.2
+  title: Ensure pam_faillock module is enabled
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.2.2_ensure_pam_faillock_module_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 22de1ef5304b70f5ac4a61f632812493fc36b5bf216a1a33c2a52a357d9429f1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_2_3
+  cis_id: 5.3.2.3
+  title: Ensure pam_pwquality module is enabled
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.2.3_ensure_pam_pwquality_module_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 81e5c6798f07d55241f5d991a567d100e917d684cc06d24208eb827612826d39
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_2_4
+  cis_id: 5.3.2.4
+  title: Ensure pam_pwhistory module is enabled
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.2.4_ensure_pam_pwhistory_module_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6d35dc71f51c5c4dbe9df6ba1a466fc51197e9ad0e2aab81c7e56c2a3e1e0bbf
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_1_1
+  cis_id: 5.3.3.1.1
+  title: Ensure password failed attempts lockout is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.1.1_ensure_password_failed_attempts_lockout_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 29953c796e75c6a4bd2bd632be909b5282d7226cde2cd4cf71e87b819aedfdea
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_1_2
+  cis_id: 5.3.3.1.2
+  title: Ensure password unlock time is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.1.2_ensure_password_unlock_time_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cdf626561f5c9a894a15ce5c8098b74d761d2bc720d428d43dcf639aa06b410e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_1_3
+  cis_id: 5.3.3.1.3
+  title: Ensure password failed attempts lockout includes root account
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.1.3_ensure_password_failed_attempts_lockout_includes_root_accoun.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ddebd518d6be8d72a0c1cfee2eaabecacd8a7fb2cab86af985cbbca3abe49070
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_1
+  cis_id: 5.3.3.2.1
+  title: Ensure password number of changed characters is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.1_ensure_password_number_of_changed_characters_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c3ed69c2baef5dee0fa51eb0e62df74c7147b08d919697e8e694ec317c2dd7ac
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_2
+  cis_id: 5.3.3.2.2
+  title: Ensure password length is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.2_ensure_password_length_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ad1216dfa016e0a047f2347f9d84b88ae383c707bc735a4d5762fd51a07d48a6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_3
+  cis_id: 5.3.3.2.3
+  title: Ensure password complexity is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.3_ensure_password_complexity_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 71bddcccffa88571f76f9f941208bc22285bc6c7e5fc7af9eff77b529243d074
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_4
+  cis_id: 5.3.3.2.4
+  title: Ensure password same consecutive characters is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.4_ensure_password_same_consecutive_characters_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 07c74e75f6843bef70a581d71b4a3939e8d3d8b7dce3fd64d410b624dd940627
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_5
+  cis_id: 5.3.3.2.5
+  title: Ensure password maximum sequential characters is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.5_ensure_password_maximum_sequential_characters_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2ebf593c258791c1af93186e0d600bed2e2fe7839d636427b1206a3d57288744
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_6
+  cis_id: 5.3.3.2.6
+  title: Ensure password dictionary check is enabled
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.6_ensure_password_dictionary_check_is_enabled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e4eea7a85ec77538efa27b2af703d5c14d42f1007a7e1f11b174cc43655aacf6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_7
+  cis_id: 5.3.3.2.7
+  title: Ensure password quality checking is enforced
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.7_ensure_password_quality_checking_is_enforced.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: faac9ec64855e0b5cd8818d07d440853dad67f1cd6ad96c192b3f5f45189f3a9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_2_8
+  cis_id: 5.3.3.2.8
+  title: Ensure password quality is enforced for the root user
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.2.8_ensure_password_quality_is_enforced_for_the_root_user.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: bca1f888765669609abe424cd786b6accd3b360161fef443097a84d6c9f1619c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_3_1
+  cis_id: 5.3.3.3.1
+  title: Ensure password history remember is configured
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.3.1_ensure_password_history_remember_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b3f67022f2de2ff3ae1628cf691e5b3b22c2d6660fdcc660c88c50e521ed52f7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_3_2
+  cis_id: 5.3.3.3.2
+  title: Ensure password history is enforced for the root user
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.3.2_ensure_password_history_is_enforced_for_the_root_user.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1524b408c4fb09c4f18d24dc55b5af8c5d30acf4e5c25351662a708d230f87e8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_3_3
+  cis_id: 5.3.3.3.3
+  title: Ensure pam_pwhistory includes use_authtok
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.3.3_ensure_pam_pwhistory_includes_use_authtok.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 021c889c31a9ffcd28b8fc468f1a32234b54fea937bb0518b7df61dc2890ae9c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_1
+  cis_id: 5.3.3.4.1
+  title: Ensure pam_unix does not include nullok
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.4.1_ensure_pam_unix_does_not_include_nullok.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 89d01681f8d7f27f4a1e0692a94c643aead81ff3effcfc9254946f9e2dfe5bcd
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_2
+  cis_id: 5.3.3.4.2
+  title: Ensure pam_unix does not include remember
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.4.2_ensure_pam_unix_does_not_include_remember.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f8c2345a771daf568ce82e5db93e29df8194f7cdef36860015e0d8421ff2d697
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_3
+  cis_id: 5.3.3.4.3
+  title: Ensure pam_unix includes a strong password hashing algorithm
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.4.3_ensure_pam_unix_includes_a_strong_password_hashing_algorithm.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: c8d6d0068d9820d755628c47be1b5d56d4a081d15575a4634953989712832df0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_4
+  cis_id: 5.3.3.4.4
+  title: Ensure pam_unix includes use_authtok
+  section_id: '5'
+  subsection_id: '5.3'
+  file_path: rules/section_5/5.3.3.4.4_ensure_pam_unix_includes_use_authtok.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c9d813271e7cde7c39bf23ca67595f02b6d89c5b5c3b3de2865cc0750d0374b5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_1_1
+  cis_id: 5.4.1.1
+  title: Ensure password expiration is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.1.1_ensure_password_expiration_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 939e229b4e4db2181110fa11abee272bafe6a12de3e0e11ffa1139bbcaa9d2bf
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_1_2
+  cis_id: 5.4.1.2
+  title: Ensure minimum password days is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.1.2_ensure_minimum_password_days_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6dd960ead66ce4394dc46917d4fdec485963de04df3014c8462c4f71979c8603
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_1_3
+  cis_id: 5.4.1.3
+  title: Ensure password expiration warning days is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.1.3_ensure_password_expiration_warning_days_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d5bc01a0f691a67c4737cebe225c0d5a98989742a557fbd9cc4ab1c6aef02908
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_1_4
+  cis_id: 5.4.1.4
+  title: Ensure strong password hashing algorithm is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.1.4_ensure_strong_password_hashing_algorithm_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 3d4b69adf3921441bf8867972cdcb8b48c0bbf9e1869052ede91a5c3e03a79b5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_1_5
+  cis_id: 5.4.1.5
+  title: Ensure inactive password lock is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.1.5_ensure_inactive_password_lock_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ad18e6f20ca4697e2ed06089f99f90015081e3df7dc6bdc708f6753a85e60828
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_1_6
+  cis_id: 5.4.1.6
+  title: Ensure all users last password change date is in the past
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.1.6_ensure_all_users_last_password_change_date_is_in_the_past.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b233e1fced22ef0654e3cad9abecd3e4a109dc8d5c4ac889064efbf3b8c7d57a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_1
+  cis_id: 5.4.2.1
+  title: Ensure root is the only UID 0 account
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.1_ensure_root_is_the_only_uid_0_account.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 07bf083482065ea989cc063506d2bb6f3a79157ef1b0e2ab5cec35d3330396cd
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_2
+  cis_id: 5.4.2.2
+  title: Ensure root is the only GID 0 account
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.2_ensure_root_is_the_only_gid_0_account.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 50fbd3d8617544547c8b1567717c8f2149f63629852c6f6319a08ab9e420e754
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_3
+  cis_id: 5.4.2.3
+  title: Ensure group root is the only GID 0 group
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.3_ensure_group_root_is_the_only_gid_0_group.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: bce1c25c8d5743ed7128c75e2935eb7737afcb60994c12a5f70e3d17dcfbd928
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_4
+  cis_id: 5.4.2.4
+  title: Ensure root account access is controlled
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.4_ensure_root_account_access_is_controlled.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 891c456b66620a786c07fbe87894cca517e6091de42e2455fa77b02de80b5e83
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_5
+  cis_id: 5.4.2.5
+  title: Ensure root PATH Integrity
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.5_ensure_root_path_integrity.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 3bf0df69a01952df3a8f64a38ea60f09616773f2410c2721ecc5bf8f8a769ada
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_6
+  cis_id: 5.4.2.6
+  title: Ensure root user umask is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.6_ensure_root_user_umask_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6427631f6cc139e49ec1b175d088ba33c33d401683c7914074855b17b9d6c1d2
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_7
+  cis_id: 5.4.2.7
+  title: Ensure system accounts do not have a valid login shell
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.7_ensure_system_accounts_do_not_have_a_valid_login_shell.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: aaf47dd6d2dc6d4698c783b0e2456dfd82294984067a545279c7856f317cc508
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_8
+  cis_id: 5.4.2.8
+  title: Ensure accounts without a valid login shell are locked
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.2.8_ensure_accounts_without_a_valid_login_shell_are_locked.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: a611b4dec0a1d40762eafcc0d76abab76def7a6a9b7013cf4e7517f7e4c82600
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_1
+  cis_id: 5.4.3.1
+  title: Ensure nologin is not listed in /etc/shells
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.3.1_ensure_nologin_is_not_listed_in_etc_shells.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 95ad938ad96376e01de8e7b39d676a9b0553bab2c01662ac0411963f61845cb4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_2
+  cis_id: 5.4.3.2
+  title: Ensure default user shell timeout is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.3.2_ensure_default_user_shell_timeout_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b177fd639950c79469e7d4e72df20bae890394bee37a9c02c578552bd0cf2756
+- rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_3
+  cis_id: 5.4.3.3
+  title: Ensure default user umask is configured
+  section_id: '5'
+  subsection_id: '5.4'
+  file_path: rules/section_5/5.4.3.3_ensure_default_user_umask_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1beed3ce6a7d929a04755cc8392a46ecf9d0aa91bb95bba9ad69c5d3ed57481d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_1
+  cis_id: 6.1.1.1.1
+  title: Ensure journald service is active
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.1_ensure_journald_service_is_active.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2a077826025a6803c2d6b1ce3ecdae82c55f608818d8c2f312836dc3538cff15
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_2
+  cis_id: 6.1.1.1.2
+  title: Ensure systemd-journal-remote service is not in use
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.2_ensure_systemd_journal_remote_service_is_not_in_use.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: acc649d9cdce99035442f87c67cf6abbf6b6fe15d4bb80de21d032f6a6ffd799
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_3
+  cis_id: 6.1.1.1.3
+  title: Ensure journald is configured to send logs to rsyslog
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.3_ensure_journald_is_configured_to_send_logs_to_rsyslog.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 466cb4a45aa9189a767089c0740b03b1b15a81dc84ed62296c379def53ae03e2
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_4
+  cis_id: 6.1.1.1.4
+  title: Ensure journald log file access is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.4_ensure_journald_log_file_access_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d0a6127a5f4d5f2d31ae5ffb627bced55dccc23db1fc531b098d855042ddf30b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_5
+  cis_id: 6.1.1.1.5
+  title: Ensure journald log file rotation is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.5_ensure_journald_log_file_rotation_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d58b98bf28c115f8ead71c6c0d25e10a464361be6d3d45a190b864160a381e3e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_6
+  cis_id: 6.1.1.1.6
+  title: Ensure journald Storage is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.6_ensure_journald_storage_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: ef9dcfcd844b146152ecec1922c6f7f0853c17735ac32cf6241a3fa4c200c050
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_7
+  cis_id: 6.1.1.1.7
+  title: Ensure journald Compress is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.1.1.7_ensure_journald_compress_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 5e66660913006d6f6e6a264138e77ca6b848178a7072608c25698338eaa0f531
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_1
+  cis_id: 6.1.2.1
+  title: Ensure rsyslog is installed
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.1_ensure_rsyslog_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cc918d0d08ff6f181ba5568a17bbcfe083f3dda4fdf278cf193b621643e54938
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_2
+  cis_id: 6.1.2.2
+  title: Ensure rsyslog service is enabled and active
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.2_ensure_rsyslog_service_is_enabled_and_active.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 7d103ea29ff3fb14f615de57cd35d292ddd59224b3706d29928d09862337b3c0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_3
+  cis_id: 6.1.2.3
+  title: Ensure rsyslog log file creation mode is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.3_ensure_rsyslog_log_file_creation_mode_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 060ff6ea719f73a5f71fca0a5793cbb16c8482b43b390765213b503f13f9aa31
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_4
+  cis_id: 6.1.2.4
+  title: Ensure rsyslog logging is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.4_ensure_rsyslog_logging_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: df6b99966641fbf688fd86f6662cfae4d0e95e480e1f2732b3db932f9f4d7a63
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_5
+  cis_id: 6.1.2.5
+  title: Ensure rsyslog is configured to send logs to a remote log host
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.5_ensure_rsyslog_is_configured_to_send_logs_to_a_remote_log_ho.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 62e8f2bf2826dc3284a1eba6ba5479aae88eecce015ab450d90d6b4c2e76efc4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_6
+  cis_id: 6.1.2.6
+  title: Ensure rsyslog is not configured to receive logs from a remote client
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.6_ensure_rsyslog_is_not_configured_to_receive_logs_from_a_remo.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1999ce8ba9bb6152a0c0138d71a8a7a26ba5ce741da3bf9dbf00c8750b3390ee
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_7
+  cis_id: 6.1.2.7
+  title: Ensure logrotate is configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.7_ensure_logrotate_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c8b833fb602831ef0752571d6143c7e005395a6a4db2e40b9ac716f690893433
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_8
+  cis_id: 6.1.2.8
+  title: Ensure rsyslog-gnutls is installed
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.8_ensure_rsyslog_gnutls_is_installed.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: fe07a468fad7f4b640bd2fc212a8af09863119d621d7983479abe32fe573b2d8
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_9
+  cis_id: 6.1.2.9
+  title: Ensure rsyslog forwarding uses gtls
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.9_ensure_rsyslog_forwarding_uses_gtls.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 31293bfb311019660b7525eca6cd897de2a46453a9f787c229d7bf58269388ab
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_10
+  cis_id: 6.1.2.10
+  title: Ensure rsyslog CA certificates are configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.2.10_ensure_rsyslog_ca_certificates_are_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 63dc787d276b9ff10a54c015e5a6b0c18b61ceeb63b69527feba69496191e6fa
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_3_1
+  cis_id: 6.1.3.1
+  title: Ensure access to all logfiles has been configured
+  section_id: '6'
+  subsection_id: '6.1'
+  file_path: rules/section_6/6.1.3.1_ensure_access_to_all_logfiles_has_been_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8370e24a7b922cb8713f498595102a4d9af357c955b26c4430aec01d31b4e9cc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_1
+  cis_id: 6.2.1.1
+  title: Ensure auditd packages are installed
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.1.1_ensure_auditd_packages_are_installed.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d4240c475dc1658ff894bbaf935e0a15624661a22d2703f8bff20043226797ce
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_2
+  cis_id: 6.2.1.2
+  title: Ensure auditd service is enabled and active
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.1.2_ensure_auditd_service_is_enabled_and_active.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: a22e657c357f4965a0add26d0e713aa6762386b5e42db8c28e6e6c96080951a5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_3
+  cis_id: 6.2.1.3
+  title: Ensure auditing for processes that start prior to auditd is enabled
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.1.3_ensure_auditing_for_processes_that_start_prior_to_auditd_is.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 342013bd4ce2beafda58c1c4c3ec634997b8a8ac255320197711317827f240b0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_4
+  cis_id: 6.2.1.4
+  title: Ensure audit_backlog_limit is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.1.4_ensure_audit_backlog_limit_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5bbb08da4f18349d74cab9d61b75aee855923f8a584ec6c8e933d1ad5773cce4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_1
+  cis_id: 6.2.2.1
+  title: Ensure audit log storage size is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.2.1_ensure_audit_log_storage_size_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 7757284cd88ea3908f4f72cef028337cbc190cb85e60206d51e2044ff5646c8b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_2
+  cis_id: 6.2.2.2
+  title: Ensure audit logs are not automatically deleted
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.2.2_ensure_audit_logs_are_not_automatically_deleted.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: bd4e766382ca4ba2b77d0267fd0b0499ad6bf69a4d5809a49ae3fcc5183f7441
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_3
+  cis_id: 6.2.2.3
+  title: Ensure system is disabled when audit logs are full
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.2.3_ensure_system_is_disabled_when_audit_logs_are_full.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: f80da15a0e2af9b557245b1bf3fb2386e3e57b6704fc3d164c2a773936737284
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_4
+  cis_id: 6.2.2.4
+  title: Ensure system warns when audit logs are low on space
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.2.4_ensure_system_warns_when_audit_logs_are_low_on_space.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 5e5ad8745cd8aabbb2e11b25ead21fdb1f8c348d36d4716ae898a038174f6bbe
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_1
+  cis_id: 6.2.3.1
+  title: Ensure changes to system administration scope (sudoers) is collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.1_ensure_changes_to_system_administration_scope_sudoers_is_col.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: f37c30c792c1e14a0c61eb04063947a7a9b1700541f87a137478262b65d8ae76
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_2
+  cis_id: 6.2.3.2
+  title: Ensure actions as another user are always logged
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.2_ensure_actions_as_another_user_are_always_logged.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 4b43dd41e86f564d35ae41d57a28de19a3ab6e3f5dc9865d8cf5a9af5c96be4c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_3
+  cis_id: 6.2.3.3
+  title: Ensure events that modify the sudo log file are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.3_ensure_events_that_modify_the_sudo_log_file_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 25e22c5631931e54db4044a2f701233c8ae50474fc41b7e19734f0dd71beffaa
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_4
+  cis_id: 6.2.3.4
+  title: Ensure events that modify date and time information are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.4_ensure_events_that_modify_date_and_time_information_are_coll.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 67dc3e073d0c787f62999ee0821bc0b9d474736171e3289fc0ef2a9cd9a55aff
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_5
+  cis_id: 6.2.3.5
+  title: Ensure events that modify sethostname and setdomainname are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.5_ensure_events_that_modify_sethostname_and_setdomainname_are.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e08849d3289b936450e7c2cd6f9c28cb07a07da44009a5fc7201c621d6a43e6e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_6
+  cis_id: 6.2.3.6
+  title: Ensure events that modify /etc/issue and /etc/issue.net are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.6_ensure_events_that_modify_etc_issue_and_etc_issue_net_are_co.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c2ddd03d1cfc0243085374549f8d31456e6ad2a75d4899deaa1c085d566f9626
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_7
+  cis_id: 6.2.3.7
+  title: Ensure events that modify /etc/hosts and /etc/hostname are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.7_ensure_events_that_modify_etc_hosts_and_etc_hostname_are_col.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a8e9b52ac20bae70c0085bb7c274e4341dad9e2b41af7ebb6e885c0168fba299
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_8
+  cis_id: 6.2.3.8
+  title: Ensure events that modify /etc/network and /etc/networks are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.8_ensure_events_that_modify_etc_network_and_etc_networks_are_c.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 971fa2ece903c85a2b5ecc1e59ad6714f70bdb6dd1df3d4a4db9d0625e02951b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_9
+  cis_id: 6.2.3.9
+  title: Ensure events that modify /etc/netplan are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.9_ensure_events_that_modify_etc_netplan_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6954ad53ab602e059a7dc766536ac0f5ed5907340eb53498e92873a7c0473ae7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_10
+  cis_id: 6.2.3.10
+  title: Ensure use of privileged commands are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.10_ensure_use_of_privileged_commands_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: f60c44109c4c9153b958b1ee2b7ad77f60b74ca3731acb7205ae90e8bf282144
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_11
+  cis_id: 6.2.3.11
+  title: Ensure events that modify /etc/group information are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.11_ensure_events_that_modify_etc_group_information_are_collecte.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ac3ce7761376b218d8f0269fb908aa1f904f9e4aa0cf48b8209cfeb23289e4e0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_12
+  cis_id: 6.2.3.12
+  title: Ensure events that modify /etc/passwd information are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.12_ensure_events_that_modify_etc_passwd_information_are_collect.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a2a6a60d40fe7d4d0390b1312bbe0ed87036b49ad9c63d1aecc8932ff6e8ac0b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_13
+  cis_id: 6.2.3.13
+  title: Ensure events that modify /etc/shadow and /etc/gshadow are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.13_ensure_events_that_modify_etc_shadow_and_etc_gshadow_are_col.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e655c2eafbebdc6b07ea08779f77dd7b96be84e939dc8f8bd21f2d229a1df1d4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_14
+  cis_id: 6.2.3.14
+  title: Ensure events that modify /etc/security/opasswd are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.14_ensure_events_that_modify_etc_security_opasswd_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c57c4a6ccbd3b4be2a3ef43e96a16337490056971c89b49efb76e4f8181710e1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_15
+  cis_id: 6.2.3.15
+  title: Ensure events that modify /etc/nsswitch.conf file are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.15_ensure_events_that_modify_etc_nsswitch_conf_file_are_collect.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a3c4879dce2a97ffbdfc4cc4f42e851442676f9823db20be10fc763f373f6a37
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_16
+  cis_id: 6.2.3.16
+  title: Ensure events that modify /etc/pam.conf and /etc/pam.d/ information are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.16_ensure_events_that_modify_etc_pam_conf_and_etc_pam_d_informa.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 733ccf7db96f9d968ad7c2dcb6558b463c39dbae19e60c0d0f170ebf37e20a38
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_17
+  cis_id: 6.2.3.17
+  title: Ensure unsuccessful file access attempts are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.17_ensure_unsuccessful_file_access_attempts_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: fdeca84a50163835f8a2ab14125d78f5f86e6021ab8532fd64fa9f2f057e5b74
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_18
+  cis_id: 6.2.3.18
+  title: Ensure discretionary access control permission modification events are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.18_ensure_discretionary_access_control_permission_modification.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6f9c65565cdc7b911755e20b18985ef360e9397c78be8d3741b5acf6138ec218
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_19
+  cis_id: 6.2.3.19
+  title: Ensure successful file system mounts are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.19_ensure_successful_file_system_mounts_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 10b37407a5305c370acfeef74bfc7cd4cc7cfe70300f5cdcda37300fc3b68bc6
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_20
+  cis_id: 6.2.3.20
+  title: Ensure session initiation information is collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.20_ensure_session_initiation_information_is_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 6fa51a4f71402ce72c2f5da2be300ccaa7ead0d685310f513e4a2568341f15d3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_21
+  cis_id: 6.2.3.21
+  title: Ensure login and logout events are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.21_ensure_login_and_logout_events_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 45bbbfc3ff5499d79e53539a3692c4ed7686df524439f3935fc712b0e50f20e3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_22
+  cis_id: 6.2.3.22
+  title: Ensure file deletion events by users are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.22_ensure_file_deletion_events_by_users_are_collected.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b481a0ba63f61b124c39830dd2dad383da9bde8b2232b77891cbebe60384dea4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_23
+  cis_id: 6.2.3.23
+  title: Ensure events that modify the system's Mandatory Access Controls are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.23_ensure_events_that_modify_the_system_s_mandatory_access_cont.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 2c67b6d33348213d72efea9e9736d929900215c2b42eff5ea5d5a27ef5582ff9
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_24
+  cis_id: 6.2.3.24
+  title: Ensure successful and unsuccessful attempts to use the chcon command are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.24_ensure_successful_and_unsuccessful_attempts_to_use_the_chcon.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: e48dafd83bd0b1f95eb3f577196decf211d4a9e3b9fdc300c9a98d11c20a04e7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_25
+  cis_id: 6.2.3.25
+  title: Ensure successful and unsuccessful attempts to use the setfacl command are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.25_ensure_successful_and_unsuccessful_attempts_to_use_the_setfa.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 457313d41b4e1a8a5048d1d96f19e0cffbff65163b6fcfe7dcb31e112356b83f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_26
+  cis_id: 6.2.3.26
+  title: Ensure successful and unsuccessful attempts to use the chacl command are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.26_ensure_successful_and_unsuccessful_attempts_to_use_the_chacl.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cdaf063edf6cb735442d6b58ddf214b6ce8f160ed7ec1f7b24e10bd79ad2a7a3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_27
+  cis_id: 6.2.3.27
+  title: Ensure successful and unsuccessful attempts to use the usermod command are collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.27_ensure_successful_and_unsuccessful_attempts_to_use_the_userm.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1b631047d0ed27cb5d50cb81dd2fcaa4fd8fc05a9df506555f93a8928ddb98a5
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_28
+  cis_id: 6.2.3.28
+  title: Ensure kernel module loading unloading and modification is collected
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.28_ensure_kernel_module_loading_unloading_and_modification_is_c.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: b58818ef24b5dcc0610d470a75ac408b59bfe33488fe4dfbaa88ad7e8fdd6f5f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_29
+  cis_id: 6.2.3.29
+  title: Ensure the audit configuration is immutable
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.29_ensure_the_audit_configuration_is_immutable.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a3f010ee872817c5871b863a1f725a9ca33ba7e4d56263d98be3f4c19310a6dc
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_30
+  cis_id: 6.2.3.30
+  title: Ensure the running and on disk configuration is the same
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.3.30_ensure_the_running_and_on_disk_configuration_is_the_same.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a5cc2205fba6d69d1296d884082d0c4060678cb21a1b954e23a070bbc3011460
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_1
+  cis_id: 6.2.4.1
+  title: Ensure the audit log file directory mode is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.1_ensure_the_audit_log_file_directory_mode_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 40ba9860c088ae639b62974e25c2989b55766f66a5f69e4b3f4dbaa7c942f1af
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_2
+  cis_id: 6.2.4.2
+  title: Ensure audit log files mode is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.2_ensure_audit_log_files_mode_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c0913ed42c8ca9be7b84a92d68dc86ed812716ec988ed4edabec6bb81082a068
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_3
+  cis_id: 6.2.4.3
+  title: Ensure audit log files owner is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.3_ensure_audit_log_files_owner_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 275d094d5b5b903502c173ad94838d57516a9bf16e6fb22260b05f10c2cc103c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_4
+  cis_id: 6.2.4.4
+  title: Ensure audit log files group owner is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.4_ensure_audit_log_files_group_owner_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 9c13e1b3c10463cb77a863d746070c87c5c8772e59dac139727d26689957470f
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_5
+  cis_id: 6.2.4.5
+  title: Ensure audit configuration files mode is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.5_ensure_audit_configuration_files_mode_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 408000815e88945589b0946439a903e475a9610be66877e675c72db6076918cd
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_6
+  cis_id: 6.2.4.6
+  title: Ensure audit configuration files owner is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.6_ensure_audit_configuration_files_owner_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 76f56e9288d1521ea05de1fbad96e047a2d644a66dd8ebcb99485191fb631ae3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_7
+  cis_id: 6.2.4.7
+  title: Ensure audit configuration files group owner is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.7_ensure_audit_configuration_files_group_owner_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ef8526c5cfd93d3b1d64041a45871e3a220889930aba1b391fb08a78c0551380
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_8
+  cis_id: 6.2.4.8
+  title: Ensure audit tools mode is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.8_ensure_audit_tools_mode_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: dc2ad7087395a75f459032de64946332b92fc1d832a20de2dc60d761fddd0594
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_9
+  cis_id: 6.2.4.9
+  title: Ensure audit tools owner is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.9_ensure_audit_tools_owner_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: fc99d82619a4b5d71fbcf9529f4f794f41fb846936a1fcb1d10ca87a2a39215c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_4_10
+  cis_id: 6.2.4.10
+  title: Ensure audit tools group owner is configured
+  section_id: '6'
+  subsection_id: '6.2'
+  file_path: rules/section_6/6.2.4.10_ensure_audit_tools_group_owner_is_configured.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 363be0505c2c0e517c9ba62350edaf53c46cee6dcbf1c8424a72e35ba594df3b
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_1
+  cis_id: 6.3.1
+  title: Ensure AIDE is installed
+  section_id: '6'
+  subsection_id: '6.3'
+  file_path: rules/section_6/6.3.1_ensure_aide_is_installed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: dea5e9e24f4c40772aae38663630ecc8c340066f638f3183d0a65d4c2e88495c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_2
+  cis_id: 6.3.2
+  title: Ensure filesystem integrity is regularly checked
+  section_id: '6'
+  subsection_id: '6.3'
+  file_path: rules/section_6/6.3.2_ensure_filesystem_integrity_is_regularly_checked.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: SOURCE_CONFLICT
+  implementation_status: VALIDATED
+  sha256: 061d571f4ca0010fd4389e3de6cead0d08391b0dc63530770bdf77f87bc781fa
+- rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_3
+  cis_id: 6.3.3
+  title: Ensure cryptographic mechanisms are used to protect the integrity of audit tools
+  section_id: '6'
+  subsection_id: '6.3'
+  file_path: rules/section_6/6.3.3_ensure_cryptographic_mechanisms_are_used_to_protect_the_inte.yaml
+  profiles:
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d27439e5783aec47a95c845ff02cae215a79afb2fb1bf08b8896f0bbd57e1b9a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_1
+  cis_id: 7.1.1
+  title: Ensure access to /etc/passwd is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.1_ensure_access_to_etc_passwd_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 583b71d1949b7c574d2528a6835ac34e623fd44cf44fc898d92dd094882cf8a1
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_2
+  cis_id: 7.1.2
+  title: Ensure access to /etc/passwd- is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.2_ensure_access_to_etc_passwd_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8a4c3258f0b69e2b5aa32f0f7af51d2cd605e584c348b7b17881fc2f02f2c0eb
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_3
+  cis_id: 7.1.3
+  title: Ensure access to /etc/group is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.3_ensure_access_to_etc_group_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 30c9150940392624a2b92f4768ed40a30de7ddf43aad178460ff04dbe438692d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_4
+  cis_id: 7.1.4
+  title: Ensure access to /etc/group- is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.4_ensure_access_to_etc_group_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 326790c063f74bd6f08c30e0b6b7cb345fe9946021ff559713e1b46afcdd43a0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_5
+  cis_id: 7.1.5
+  title: Ensure access to /etc/shadow is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.5_ensure_access_to_etc_shadow_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 45c3b3eac520b6e779c4ec5aa5e261c719eb390a26f50cbd0ab35531f5fd1fcd
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_6
+  cis_id: 7.1.6
+  title: Ensure access to /etc/shadow- is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.6_ensure_access_to_etc_shadow_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 0b9d9a1d6f857a64f763868c741ebde145e57035d805a4c9e72c7c06bec416c4
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_7
+  cis_id: 7.1.7
+  title: Ensure access to /etc/gshadow is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.7_ensure_access_to_etc_gshadow_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: cb346c884196bc71abf86bd47d039405ed0560b72247d42e692367d674f62797
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_8
+  cis_id: 7.1.8
+  title: Ensure access to /etc/gshadow- is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.8_ensure_access_to_etc_gshadow_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 4757f7266a4b5a5e6d7c2a7235598c752edbc9782c0734da83e4ae4ee539037a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_9
+  cis_id: 7.1.9
+  title: Ensure access to /etc/shells is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.9_ensure_access_to_etc_shells_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 99457470b12d44f4c507185f611ad665fdc71a5bd9658901ab55eca69fc3c84e
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_10
+  cis_id: 7.1.10
+  title: Ensure access to /etc/security/opasswd is configured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.10_ensure_access_to_etc_security_opasswd_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 7fc8b769facee512621203eff806579ada760bd5426e8ed7261e57f2612cfcc7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_11
+  cis_id: 7.1.11
+  title: Ensure world writable files and directories are secured
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.11_ensure_world_writable_files_and_directories_are_secured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 8ba96b3186cb72d20009e80115c8efeacc3c75668f360b12790f9d6304fc8411
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_12
+  cis_id: 7.1.12
+  title: Ensure no files or directories without an owner and a group exist
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.12_ensure_no_files_or_directories_without_an_owner_and_a_group.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5d8349b2cf67671920fcbd7d1cfd748f41b3a023ebf7fd020b13eed26d6de666
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_13
+  cis_id: 7.1.13
+  title: Ensure SUID and SGID files are reviewed
+  section_id: '7'
+  subsection_id: '7.1'
+  file_path: rules/section_7/7.1.13_ensure_suid_and_sgid_files_are_reviewed.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Manual
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 273d368cffc83741ce3c3407d4b223c1427a9ebc3ce8294039d8eeb90594269d
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_1
+  cis_id: 7.2.1
+  title: Ensure accounts in /etc/passwd use shadowed passwords
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.1_ensure_accounts_in_etc_passwd_use_shadowed_passwords.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: a66c696db52b63d47273f60ead89249356554c29849d2768872c671b17608023
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_2
+  cis_id: 7.2.2
+  title: Ensure /etc/shadow password fields are not empty
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.2_ensure_etc_shadow_password_fields_are_not_empty.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 3f92c67b59cedacffd01e326639529ab584823aa18d6945c73fbdebc8da15fb3
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_3
+  cis_id: 7.2.3
+  title: Ensure all groups in /etc/passwd exist in /etc/group
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.3_ensure_all_groups_in_etc_passwd_exist_in_etc_group.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 843c630279e930c421604696b7353db2bb6f834cfe3ebbaafecf9e61f9260f9a
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_4
+  cis_id: 7.2.4
+  title: Ensure shadow group is empty
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.4_ensure_shadow_group_is_empty.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d683e9590a896de5454ae608b1e2a0e3228961c84337ae5da065c1d06cf1eb10
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_5
+  cis_id: 7.2.5
+  title: Ensure no duplicate UIDs exist
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.5_ensure_no_duplicate_uids_exist.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 5c4080ef9f403d849fdffff0fe170b9e7f70c6094cfcbc33298c918279121d9c
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_6
+  cis_id: 7.2.6
+  title: Ensure no duplicate GIDs exist
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.6_ensure_no_duplicate_gids_exist.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 92c43a797441715025a5705cd528d4706e0e8646c15892042334881e55a06257
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_7
+  cis_id: 7.2.7
+  title: Ensure no duplicate user names exist
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.7_ensure_no_duplicate_user_names_exist.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: ceacef35564e86169106f92f545fc24c26b411fae6a2e0c5dc7fcd823e5216f7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_8
+  cis_id: 7.2.8
+  title: Ensure no duplicate group names exist
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.8_ensure_no_duplicate_group_names_exist.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: c9f25cc7d865bea152de5421d874b1008680569149978ce139fcd2907b3f3eb0
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_9
+  cis_id: 7.2.9
+  title: Ensure local interactive user home directories are configured
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.9_ensure_local_interactive_user_home_directories_are_configure.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: d2ffac28f688906f933142a1f081bcb2e2366f4da1a3c9f642b79bf753e389d7
+- rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_10
+  cis_id: 7.2.10
+  title: Ensure local interactive user dot files access is configured
+  section_id: '7'
+  subsection_id: '7.2'
+  file_path: rules/section_7/7.2.10_ensure_local_interactive_user_dot_files_access_is_configured.yaml
+  profiles:
+  - level1-server
+  - level1-workstation
+  - level2-server
+  - level2-workstation
+  assessment_type: Automated
+  verification_status: REFERENCE_VERIFIED
+  implementation_status: VALIDATED
+  sha256: 1afdedd95d5fd48bde699c95ec01ac175ce523ccd28a7499848a277ab10ad8c3
+blockers:
+- blocker_id: CIS-WORKBENCH-AUTH-GATE
+  description: Official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF (CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf)
+    and Build Kit are behind CIS WorkBench login/membership gate; unauthenticated download returns HTTP 404.
+  impact: 'official_total_rules remains null and all 333 rules carry verification_status: REFERENCE_VERIFIED instead of OFFICIALLY_VERIFIED.'
+- blocker_id: NIST-800-53R5-TAG-DRIFT
+  description: 47 rules exhibit minor NIST 800-53 Rev 5 tag discrepancies between UBUNTU24-CIS and UBUNTU24-CIS-Audit (documented
+    in docs/SOURCE_CONFLICTS.md).
+  impact: Affects secondary NIST tag metadata only; CIS IDs, titles, profiles, and assessment types agree 100%.
+coverage_notes: 'Phase 1 manifest generated from pinned v2.0.0 reference repositories (333 rules: 318 Automated, 15 Manual).
+  Rule YAML files in rules/section_<N>/ are populated in Phase 4.'
+generated_at: '2026-12-17T18:47:35Z'

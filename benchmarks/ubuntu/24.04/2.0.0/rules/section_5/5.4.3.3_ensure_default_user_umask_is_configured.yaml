@@ -1,0 +1,219 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_3
+cis_id: 5.4.3.3
+title: Ensure default user umask is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.4'
+category: User Accounts and Environment
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- section-5
+- subsection-5.4
+- umask
+description: Verify that default user umask is configured to 027 or more restrictive (no permissive umask values) across /etc/profile,
+  /etc/profile.d/*.sh, /etc/bash.bashrc, and /etc/login.defs.
+rationale: A default umask of 027 ensures newly created files are not readable by others and not writable by group or others.
+security_objective: Enforce a default user umask of 027 or stricter.
+impact: Users sharing files across groups must explicitly adjust permissions where required.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.4.3.3
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.4.3/cis_5.4.3.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.4.3.x.yml#L62
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.4.3/cis_5.4.3.3.yml; UBUNTU24-CIS: tasks/section_5/cis_5.4.3.x.yml#L62'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Permissive default user umask allows newly
+  created user files to be group-writable or world-accessible.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Default shell startup files exist
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: default_umask
+  type: command_output
+  source: grep -i '^\s*umask' /etc/profile /etc/profile.d/*.sh /etc/bash.bashrc /etc/login.defs
+  description: Configured umask directives.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    umask_compliant:
+      type: boolean
+    permissive_umask_found:
+      type: boolean
+expected_state:
+  min_restrictive_umask: '027'
+  umask_compliant: true
+  permissive_umask_found: false
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_5433_ok
+  field: umask_compliant
+  operator: is_true
+  value: true
+  description: A umask of 027 or stricter is configured.
+- condition_id: c_5433_no_perm
+  field: permissive_umask_found
+  operator: is_false
+  value: true
+  description: No permissive umask (<027) overrides the setting.
+configuration_precedence:
+- /etc/profile.d/*.sh
+- /etc/bash.bashrc
+- /etc/profile
+- /etc/login.defs (UMASK)
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Default umask is 027 or stricter with no permissive umask overrides in profile scripts or /etc/login.defs.
+  fail_when: Default umask is missing or looser than 027 (such as 022 or 002).
+  not_applicable_when: Not applicable only if interactive shells and login.defs are absent.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to inspect shell startup scripts or /etc/login.defs.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: User shell umask
+    declared_config: /etc/profile.d/50-umask.sh, /etc/profile, /etc/bash.bashrc, /etc/login.defs
+    persistent_reboot: Persists across sessions and reboots
+    os_default: Ubuntu defaults to 022 in /etc/login.defs and /etc/profile
+    override_files:
+    - /etc/profile.d/*.sh
+    environment_conditions: []
+remediation_summary: Configure umask 027 in /etc/profile.d/50-umask.sh and update permissive umask lines in /etc/profile,
+  /etc/bash.bashrc, and /etc/login.defs.
+recommended_state:
+  umask: '027'
+remediation_type: configuration_change
+remediation_impact: Default permissions for new files become 0640 and directories 0750.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore umask in /etc/profile*, /etc/bash.bashrc, and /etc/login.defs.
+post_remediation_validation: Open a login shell and run umask; verify output is 0027 or stricter.
+test_cases:
+- case_id: tc_5_4_3_3_pass
+  name: 5.4.3.3_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_4_3_3_pass
+  evidence:
+    umask_compliant: true
+    permissive_umask_found: false
+- case_id: tc_5_4_3_3_fail
+  name: 5.4.3.3_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_4_3_3_fail
+  evidence:
+    umask_compliant: false
+    permissive_umask_found: true
+- case_id: tc_5_4_3_3_na
+  name: 5.4.3.3_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_4_3_3_na
+  evidence:
+    applicable: false
+- case_id: tc_5_4_3_3_error
+  name: 5.4.3.3_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_4_3_3_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_4_3_3_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_4_3_3_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_4_3_3_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_4_3_3_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.4.3.3 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

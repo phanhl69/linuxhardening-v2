@@ -1,0 +1,208 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_1
+cis_id: 5.4.2.1
+title: Ensure root is the only UID 0 account
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.4'
+category: User Accounts and Environment
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- accounts
+- audit
+- automated
+- section-5
+- subsection-5.4
+- users
+description: Verify that 'root' is the only account in /etc/passwd with UID 0.
+rationale: Multiple UID 0 accounts undermine accountability and create hidden backdoor superuser access.
+security_objective: Ensure no non-root account possesses UID 0.
+impact: Any unauthorized UID 0 account will be locked or reassigned.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.4.2.1
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.4.2/cis_5.4.2.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.4.2.x.yml#L28
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.4.2/cis_5.4.2.1.yml; UBUNTU24-CIS: tasks/section_5/cis_5.4.2.x.yml#L28'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Critical
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Critical; not an official CIS rating): Any non-root account with UID 0 has
+  unrestricted superuser privileges.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- /etc/passwd is present
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: user_group_attributes
+collector_type: user_account
+required_evidence:
+- evidence_id: uid0_accounts
+  type: command_output
+  source: 'awk -F: ''($3 == 0 && $1 != "root") { print $1 }'' /etc/passwd'
+  description: Non-root accounts with UID 0.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    non_root_uid0:
+      type: array
+      items:
+        type: string
+expected_state:
+  only_uid0_user: root
+  non_root_uid0: []
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: c_5421_u0
+  field: non_root_uid0
+  operator: equals
+  value: []
+  description: No account other than root has UID 0.
+configuration_precedence:
+- /etc/passwd
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: awk on /etc/passwd finds zero non-root accounts with UID 0.
+  fail_when: One or more accounts other than root have UID 0.
+  not_applicable_when: Not applicable only if /etc/passwd does not exist.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/passwd.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Kernel UID 0 privilege mapping
+    declared_config: /etc/passwd
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu ships only root with UID 0
+    override_files: []
+    environment_conditions: []
+remediation_summary: Remove or assign unique non-zero UIDs to any non-root account with UID 0.
+recommended_state:
+  non_root_uid0: []
+remediation_type: access_control
+remediation_impact: Processes or files owned by removed UID 0 aliases will need ownership review.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: false
+rollback_notes: Back up /etc/passwd and /etc/shadow before modifying accounts.
+post_remediation_validation: 'Run awk -F: ''($3 == 0) { print $1 }'' /etc/passwd and confirm only ''root'' is returned.'
+test_cases:
+- case_id: tc_5_4_2_1_pass
+  name: 5.4.2.1_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_4_2_1_pass
+  evidence:
+    non_root_uid0: []
+- case_id: tc_5_4_2_1_fail
+  name: 5.4.2.1_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_4_2_1_fail
+  evidence:
+    non_root_uid0:
+    - toor
+- case_id: tc_5_4_2_1_na
+  name: 5.4.2.1_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_4_2_1_na
+  evidence:
+    applicable: false
+- case_id: tc_5_4_2_1_error
+  name: 5.4.2.1_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_4_2_1_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_4_2_1_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_4_2_1_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_4_2_1_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_4_2_1_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.4.2.1 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

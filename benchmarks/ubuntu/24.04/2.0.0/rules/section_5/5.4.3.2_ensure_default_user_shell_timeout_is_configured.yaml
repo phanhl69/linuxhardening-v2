@@ -1,0 +1,238 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_2
+cis_id: 5.4.3.2
+title: Ensure default user shell timeout is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.4'
+category: User Accounts and Environment
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- section-5
+- shell
+- subsection-5.4
+description: Verify that default shell session timeout (TMOUT) is configured as readonly and exported with a value of 1 to
+  900 seconds in /etc/profile.d/*.sh, /etc/profile, or /etc/bash.bashrc.
+rationale: Automatically closing idle interactive shells reduces the window for unauthorized access to unattended consoles
+  or SSH terminals.
+security_objective: Enforce an automatic shell inactivity timeout of <= 900 seconds.
+impact: Idle interactive shells terminate after 15 minutes (900 seconds).
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.4.3.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.4.3/cis_5.4.3.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.4.3.x.yml#L22
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.4.3/cis_5.4.3.2.yml; UBUNTU24-CIS: tasks/section_5/cis_5.4.3.x.yml#L22'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Unbounded interactive shell sessions remain
+  open indefinitely on unattended terminals.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- bash
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Interactive POSIX/Bash shells are used
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: shell_tmout
+  type: command_output
+  source: grep TMOUT /etc/profile.d/*.sh /etc/profile /etc/bash.bashrc
+  description: TMOUT, readonly, and export directives.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    tmout_seconds:
+      type: integer
+    readonly:
+      type: boolean
+    exported:
+      type: boolean
+expected_state:
+  tmout_min: 1
+  tmout_max: 900
+  readonly: true
+  exported: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_5432_ge1
+  field: tmout_seconds
+  operator: gte
+  value: 1
+  description: TMOUT is >= 1 second.
+- condition_id: c_5432_le900
+  field: tmout_seconds
+  operator: lte
+  value: 900
+  description: TMOUT is <= 900 seconds.
+- condition_id: c_5432_ro
+  field: readonly
+  operator: is_true
+  value: true
+  description: TMOUT is declared readonly.
+- condition_id: c_5432_exp
+  field: exported
+  operator: is_true
+  value: true
+  description: TMOUT is exported.
+configuration_precedence:
+- /etc/bash.bashrc
+- /etc/profile.d/*.sh
+- /etc/profile
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: TMOUT is set between 1 and 900, marked readonly, and exported in shell startup configuration.
+  fail_when: TMOUT is missing, > 900, not readonly, or not exported.
+  not_applicable_when: Not applicable only if no interactive shells exist.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/profile* or /etc/bash.bashrc.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Interactive shell TMOUT variable
+    declared_config: /etc/profile.d/tmout.sh, /etc/profile, /etc/bash.bashrc
+    persistent_reboot: Persists across shell sessions and reboots
+    os_default: Ubuntu does not set TMOUT by default
+    override_files:
+    - /etc/profile.d/*.sh
+    environment_conditions: []
+remediation_summary: Configure 'readonly TMOUT=900; export TMOUT' in /etc/profile.d/tmout.sh (and remove conflicting TMOUT
+  entries).
+recommended_state:
+  file: /etc/profile.d/tmout.sh
+  TMOUT: 900
+  readonly: true
+  export: true
+remediation_type: configuration_change
+remediation_impact: Long-running idle interactive sessions will auto-logout after 900 seconds.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove or update /etc/profile.d/tmout.sh.
+post_remediation_validation: Open a login shell and check declare -p TMOUT.
+test_cases:
+- case_id: tc_5_4_3_2_pass
+  name: 5.4.3.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_4_3_2_pass
+  evidence:
+    tmout_seconds: 900
+    readonly: true
+    exported: true
+- case_id: tc_5_4_3_2_fail
+  name: 5.4.3.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_4_3_2_fail
+  evidence:
+    tmout_seconds: 0
+    readonly: false
+    exported: false
+- case_id: tc_5_4_3_2_na
+  name: 5.4.3.2_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_4_3_2_na
+  evidence:
+    applicable: false
+- case_id: tc_5_4_3_2_error
+  name: 5.4.3.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_4_3_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_4_3_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_4_3_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_4_3_2_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_4_3_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.4.3.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

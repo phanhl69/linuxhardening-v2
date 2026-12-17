@@ -1,0 +1,222 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_3
+cis_id: 6.1.2.3
+title: Ensure rsyslog log file creation mode is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- rsyslog
+- section-6
+- subsection-6.1
+description: Verify that $FileCreateMode in /etc/rsyslog.conf and /etc/rsyslog.d/*.conf is set to 0640 or more restrictive
+  (matching ^0[0246][024]0$) with no less restrictive directives.
+rationale: Restricting newly created log file modes prevents unauthorized local users from reading sensitive system and authentication
+  logs.
+security_objective: Ensure rsyslog creates log files with mode 0640 or stricter.
+impact: Newly created rsyslog files are readable only by root and the configured log group (e.g., adm).
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.3
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L58
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.3.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L58'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Loose $FileCreateMode in rsyslog allows
+  unprivileged local users to read newly created log files.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+required_services:
+- rsyslog
+required_capabilities: []
+applicability_conditions:
+- rsyslog is selected as the host syslog service (ubtu24cis_syslog_service == 'rsyslog')
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: rsyslog_not_selected
+  type: config
+  description: System uses systemd-journald exclusively instead of rsyslog.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: rsyslog_fcm
+  type: command_output
+  source: grep -Phs '^\h*\$FileCreateMode\h+' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+  description: $FileCreateMode values across rsyslog config files.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    file_create_modes:
+      type: array
+      items:
+        type: string
+    all_compliant:
+      type: boolean
+expected_state:
+  mode_regex: ^0[0246][024]0$
+  all_compliant: true
+evaluation_operator: is_true
+evaluation_conditions:
+- condition_id: c_6123_fcm
+  field: all_compliant
+  operator: is_true
+  value: true
+  description: At least one $FileCreateMode matches 0640 or stricter and none are looser.
+configuration_precedence:
+- /etc/rsyslog.d/*.conf (sorted drop-in files)
+- /etc/rsyslog.conf (primary configuration)
+- rsyslogd compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: $FileCreateMode is defined as 0640 (or stricter matching ^0[0246][024]0$) and no looser $FileCreateMode exists.
+  fail_when: $FileCreateMode is missing or looser than 0640 (e.g., 0644).
+  not_applicable_when: Host uses systemd-journald exclusively.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/rsyslog.conf or /etc/rsyslog.d/*.conf.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: rsyslogd file creation mode
+    declared_config: /etc/rsyslog.conf and /etc/rsyslog.d/*.conf
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu /etc/rsyslog.conf defaults to $FileCreateMode 0640
+    override_files:
+    - /etc/rsyslog.d/*.conf
+    environment_conditions:
+    - Conditional on ubtu24cis_syslog_service == rsyslog
+remediation_summary: Set '$FileCreateMode 0640' in /etc/rsyslog.conf or /etc/rsyslog.d/*.conf and restart rsyslog.
+recommended_state:
+  FileCreateMode: '0640'
+remediation_type: configuration_change
+remediation_impact: None for standard root/adm log access.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore $FileCreateMode in /etc/rsyslog* and restart rsyslog.
+post_remediation_validation: Run grep -Phs '^\h*\$FileCreateMode' /etc/rsyslog.conf /etc/rsyslog.d/*.conf.
+test_cases:
+- case_id: tc_6_1_2_3_pass
+  name: 6.1.2.3_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_1_2_3_pass
+  evidence:
+    file_create_modes:
+    - '0640'
+    all_compliant: true
+- case_id: tc_6_1_2_3_fail
+  name: 6.1.2.3_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_1_2_3_fail
+  evidence:
+    file_create_modes:
+    - '0644'
+    all_compliant: false
+- case_id: tc_6_1_2_3_na
+  name: 6.1.2.3_not_applicable_when_precondition_unmet
+  description: Host uses journald-only logging.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_3_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_3_error
+  name: 6.1.2.3_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_3_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_1_2_3_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_3_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_3_na
+  description: Host uses journald-only logging.
+error_fixtures:
+- fixture_id: fix_6_1_2_3_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.3 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

@@ -1,0 +1,204 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_2
+cis_id: 6.2.2.2
+title: Ensure audit logs are not automatically deleted
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- auditd
+- automated
+- section-6
+- subsection-6.2
+description: Verify that max_log_file_action in /etc/audit/auditd.conf is set to 'keep_logs'.
+rationale: Setting max_log_file_action = keep_logs rotates audit logs without deleting older archives, preserving audit history.
+security_objective: Prevent automatic deletion of rotated audit logs.
+impact: Audit logs accumulate on disk unless archived off-host or manually pruned; monitor /var/log/audit capacity.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.2.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.2/cis_6.2.2.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.2.x.yml#L22
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.2/cis_6.2.2.2.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.2.x.yml#L22'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Default rotate action overwrites older
+  audit logs once num_logs is reached, erasing forensic history.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+required_services:
+- auditd
+required_capabilities: []
+applicability_conditions:
+- Package auditd is installed
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_auditd
+  type: environment
+  description: System is a container without dedicated kernel audit namespace support.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: auditd_max_log_action
+  type: file_content
+  source: /etc/audit/auditd.conf
+  description: max_log_file_action parameter in /etc/audit/auditd.conf.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    max_log_file_action:
+      type: string
+expected_state:
+  max_log_file_action: keep_logs
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: c_6222_mla
+  field: max_log_file_action
+  operator: equals
+  value: keep_logs
+  description: max_log_file_action is 'keep_logs'.
+configuration_precedence:
+- /etc/audit/auditd.conf (audit daemon configuration)
+- auditd compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: max_log_file_action in /etc/audit/auditd.conf is set to keep_logs.
+  fail_when: max_log_file_action is set to rotate, suspend, ignore, or syslog.
+  not_applicable_when: Host is a container without kernel audit support.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/audit/auditd.conf.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Running auditd configuration
+    declared_config: /etc/audit/auditd.conf
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu auditd defaults to rotate
+    override_files: []
+    environment_conditions: []
+remediation_summary: Set 'max_log_file_action = keep_logs' in /etc/audit/auditd.conf and reload auditd.
+recommended_state:
+  max_log_file_action: keep_logs
+remediation_type: configuration_change
+remediation_impact: Requires disk monitoring/archiving for /var/log/audit.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore max_log_file_action in /etc/audit/auditd.conf.
+post_remediation_validation: Verify grep '^max_log_file_action' /etc/audit/auditd.conf.
+test_cases:
+- case_id: tc_6_2_2_2_pass
+  name: 6.2.2.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_2_2_2_pass
+  evidence:
+    max_log_file_action: keep_logs
+- case_id: tc_6_2_2_2_fail
+  name: 6.2.2.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_2_2_2_fail
+  evidence:
+    max_log_file_action: rotate
+- case_id: tc_6_2_2_2_na
+  name: 6.2.2.2_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_2_2_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_2_2_error
+  name: 6.2.2.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_2_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_2_2_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_2_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_2_2_2_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_2_2_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.2.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

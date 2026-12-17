@@ -1,0 +1,238 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_4_1_2
+cis_id: 2.4.1.2
+title: Ensure access to /etc/crontab is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.4'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- cron
+- file-permissions
+- NIST800-53R5_AC-3
+- NIST800-53R5_MP-2
+description: Checks that /etc/crontab is owned by root:root and has permissions no more permissive than 0600.
+rationale: Restricting read/write access on /etc/crontab prevents non-root users from inspecting privileged scheduled jobs
+  or tampering with root cron tasks.
+security_objective: Prevent unauthorized read or modification of /etc/crontab.
+impact: Non-root users will no longer be able to view or modify /etc/crontab.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.4.1.2
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.4/cis_2.4.1.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.4.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.4/cis_2.4.1.2.yml | UBUNTU24-CIS: tasks/section_2/cis_2.4.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): permissive permissions on cron definitions can
+  lead to privilege escalation or information disclosure.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- cron
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: cron_path_present
+  type: file
+  description: Applies when cron is installed and /etc/crontab exists.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: cron_not_installed
+  type: package
+  description: Not applicable if cron is not installed.
+audit_method: file_permissions
+collector_type: file_stat
+required_evidence:
+- evidence_id: cron_path_stat
+  type: file_metadata
+  source: stat -Lc '%a %U %G' /etc/crontab
+  description: Mode, owner, and group of /etc/crontab.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - exists
+  - owner
+  - group
+  - mode
+  properties:
+    exists:
+      type: boolean
+    owner:
+      type: string
+    group:
+      type: string
+    mode:
+      type: string
+expected_state:
+  path: /etc/crontab
+  type: file
+  exists: true
+  owner: root
+  group: root
+  max_mode: '0600'
+  mode_regex: ^0[0-7]00$
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: path_exists
+  field: exists
+  operator: is_true
+  value: true
+  description: /etc/crontab exists.
+- condition_id: owner_root
+  field: owner
+  operator: equals
+  value: root
+  description: Owner is root.
+- condition_id: group_root
+  field: group
+  operator: equals
+  value: root
+  description: Group is root.
+- condition_id: mode_restricted
+  field: mode
+  operator: mode_max_permissive
+  value: '0600'
+  description: Mode is 0600 or more restrictive.
+configuration_precedence:
+- /etc/crontab
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/crontab exists, is owned by root:root, and has mode 0600 or more restrictive.
+  fail_when: /etc/crontab is missing, owned by a non-root user/group, or grants any group/other permissions.
+  not_applicable_when: cron is not installed on the system.
+  manual_review_when: Only when reviewing custom ACLs on cron paths.
+  error_when: stat on /etc/crontab fails due to permission denied or collector error.
+  unknown_when: Metadata for /etc/crontab could not be collected.
+  state_layers:
+    effective_runtime: Filesystem stat metadata for /etc/crontab
+    declared_config: Ownership root:root and mode 0600 on /etc/crontab
+    persistent_reboot: Persisted in filesystem inode metadata
+    os_default: Ubuntu default permissions on /etc/crontab often allow group/world read
+    override_files: []
+    environment_conditions: []
+remediation_summary: Set ownership to root:root and permissions to 0600 (go-rwx) on /etc/crontab.
+recommended_state:
+  path: /etc/crontab
+  owner: root
+  group: root
+  mode: '0600'
+remediation_type: access_control
+remediation_impact: Blocks non-root read/write access to /etc/crontab.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore prior mode/ownership on /etc/crontab via chmod/chown.
+post_remediation_validation: Run stat -Lc '%a %U %G' /etc/crontab and verify root:root and <= 0600.
+test_cases:
+- case_id: tc_2_4_1_2_pass
+  name: Compliant state passes
+  description: /etc/crontab is owned by root:root with mode 0600.
+  expected_result: PASS
+  fixture_ref: pass_2_4_1_2
+- case_id: tc_2_4_1_2_fail
+  name: Non-compliant state fails
+  description: /etc/crontab has world-readable permissions (0644/0755).
+  expected_result: FAIL
+  fixture_ref: fail_2_4_1_2
+- case_id: tc_2_4_1_2_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: cron package is not installed.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_4_1_2
+- case_id: tc_2_4_1_2_error
+  name: Collector error returns ERROR
+  description: stat failed on /etc/crontab.
+  expected_result: ERROR
+  fixture_ref: err_2_4_1_2
+pass_fixtures:
+- fixture_id: pass_2_4_1_2
+  description: /etc/crontab is owned by root:root with mode 0600.
+  path: /etc/crontab
+fail_fixtures:
+- fixture_id: fail_2_4_1_2
+  description: /etc/crontab has world-readable permissions (0644/0755).
+  path: /etc/crontab
+not_applicable_fixtures:
+- fixture_id: na_2_4_1_2
+  description: cron package is not installed.
+error_fixtures:
+- fixture_id: err_2_4_1_2
+  description: stat failed on /etc/crontab.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

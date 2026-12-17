@@ -1,0 +1,239 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.3_3_1_18
+cis_id: 3.3.1.18
+title: Ensure net.ipv4.tcp_syncookies is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '3'
+subsection_id: '3.3'
+category: Network Configuration
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- network
+- sysctl
+- ipv4
+- net.ipv4.tcp_syncookies
+- NIST800-53R5_CM-1
+- NIST800-53R5_CM-2
+- NIST800-53R5_CM-6
+- NIST800-53R5_CM-7
+- NIST800-53R5_IA-5
+description: Checks that kernel network parameter net.ipv4.tcp_syncookies is set to 1 in runtime (/proc/sys) and persistently
+  in sysctl configuration without conflicting overrides.
+rationale: Enforcing net.ipv4.tcp_syncookies = 1 controls TCP SYN cookies protection against SYN flood attacks, mitigating
+  routing spoofing, redirect abuse, or denial-of-service risks.
+security_objective: Enforce net.ipv4.tcp_syncookies = 1 both at runtime and across reboots.
+impact: Enforces TCP SYN cookies protection against SYN flood attacks (net.ipv4.tcp_syncookies=1); minimal impact on standard
+  hosts.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 3.3.1.18
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_3/cis_3.3.1/cis_3.3.1.18.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_3/cis_3.3.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_3/cis_3.3.1/cis_3.3.1.18.yml | UBUNTU24-CIS: tasks/section_3/cis_3.3.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): misconfigured net.ipv4.tcp_syncookies exposes
+  network stack routing or packet-handling weaknesses.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_kernel
+  type: environment
+  description: Not applicable in unprivileged containers without sysctl namespace write access.
+audit_method: kernel_parameter
+collector_type: sysctl
+required_evidence:
+- evidence_id: runtime_sysctl
+  type: kernel_parameter
+  source: /proc/sys/net/ipv4/tcp_syncookies
+  description: Runtime value of net.ipv4.tcp_syncookies.
+  required: true
+- evidence_id: persistent_sysctl
+  type: command_output
+  source: /usr/lib/systemd/systemd-sysctl --cat-config and /etc/default/ufw IPT_SYSCTL
+  description: Last effective persistent definition for net.ipv4.tcp_syncookies.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - runtime_value
+  - persistent_value
+  properties:
+    runtime_value:
+      type: string
+    persistent_value:
+      type: string
+expected_state:
+  parameter: net.ipv4.tcp_syncookies
+  value: '1'
+  proc_path: /proc/sys/net/ipv4/tcp_syncookies
+  sysctl_file: /etc/sysctl.conf
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: runtime_matches
+  field: runtime_value
+  operator: equals
+  value: '1'
+  description: Runtime net.ipv4.tcp_syncookies equals 1.
+- condition_id: persistent_matches
+  field: persistent_value
+  operator: equals
+  value: '1'
+  description: Persistent sysctl configuration sets net.ipv4.tcp_syncookies to 1.
+configuration_precedence:
+- /proc/sys/net/ipv4/tcp_syncookies
+- /etc/sysctl.d/*.conf
+- /run/sysctl.d/*.conf
+- /usr/local/lib/sysctl.d/*.conf
+- /usr/lib/sysctl.d/*.conf
+- /lib/sysctl.d/*.conf
+- /etc/sysctl.conf
+- /etc/ufw/sysctl.conf (if IPT_SYSCTL set in /etc/default/ufw)
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both live runtime net.ipv4.tcp_syncookies (/proc/sys/net/ipv4/tcp_syncookies) and the final effective persistent
+    sysctl entry equal 1.
+  fail_when: Runtime net.ipv4.tcp_syncookies does not equal 1, no persistent sysctl entry sets net.ipv4.tcp_syncookies = 1,
+    or a later sysctl/ufw file overrides it.
+  not_applicable_when: Not applicable when host is an unprivileged container without sysctl access.
+  manual_review_when: Only when reviewing router or custom network gateway exceptions.
+  error_when: Reading /proc/sys/net/ipv4/tcp_syncookies or executing systemd-sysctl --cat-config fails.
+  unknown_when: Runtime or persistent value of net.ipv4.tcp_syncookies cannot be determined.
+  state_layers:
+    effective_runtime: /proc/sys/net/ipv4/tcp_syncookies
+    declared_config: /etc/sysctl.conf or /etc/sysctl.d/*.conf
+    persistent_reboot: systemd-sysctl applied at boot in lexical precedence order (plus UFW IPT_SYSCTL if enabled)
+    os_default: Ubuntu kernel / /usr/lib/sysctl.d/*.conf default
+    override_files:
+    - /etc/sysctl.d/*.conf
+    - /etc/ufw/sysctl.conf
+    environment_conditions:
+    - Router role or IPv6 disablement affects applicability where noted
+remediation_summary: Set 'net.ipv4.tcp_syncookies = 1' in /etc/sysctl.conf or /etc/sysctl.d/, comment out conflicting overrides,
+  and apply with sysctl -w and route flush.
+recommended_state:
+  net.ipv4.tcp_syncookies: '1'
+  sysctl_file: /etc/sysctl.conf
+remediation_type: kernel_sysctl
+remediation_impact: Modifies kernel net.ipv4.tcp_syncookies to 1; conflicting entries in /etc/sysctl.d or /etc/ufw/sysctl.conf
+  must be aligned.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Revert net.ipv4.tcp_syncookies in sysctl configuration and reload sysctl --system.
+post_remediation_validation: Verify sysctl net.ipv4.tcp_syncookies returns 1 and systemd-sysctl --cat-config ends with net.ipv4.tcp_syncookies
+  = 1.
+test_cases:
+- case_id: tc_3_3_1_18_pass
+  name: Compliant state passes
+  description: net.ipv4.tcp_syncookies is 1 in runtime and persistent sysctl config.
+  expected_result: PASS
+  fixture_ref: pass_3_3_1_18
+- case_id: tc_3_3_1_18_fail
+  name: Non-compliant state fails
+  description: net.ipv4.tcp_syncookies is non-compliant or overridden in /etc/ufw/sysctl.conf.
+  expected_result: FAIL
+  fixture_ref: fail_3_3_1_18
+- case_id: tc_3_3_1_18_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Not applicable when host is an unprivileged container without sysctl access.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_3_3_1_18
+- case_id: tc_3_3_1_18_error
+  name: Collector error returns ERROR
+  description: Failed to read /proc/sys/net/ipv4/tcp_syncookies.
+  expected_result: ERROR
+  fixture_ref: err_3_3_1_18
+pass_fixtures:
+- fixture_id: pass_3_3_1_18
+  description: net.ipv4.tcp_syncookies is 1 in runtime and persistent sysctl config.
+  path: /proc/sys/net/ipv4/tcp_syncookies
+fail_fixtures:
+- fixture_id: fail_3_3_1_18
+  description: net.ipv4.tcp_syncookies is non-compliant or overridden in /etc/ufw/sysctl.conf.
+  path: /proc/sys/net/ipv4/tcp_syncookies
+not_applicable_fixtures:
+- fixture_id: na_3_3_1_18
+  description: Not applicable when host is an unprivileged container without sysctl access.
+error_fixtures:
+- fixture_id: err_3_3_1_18
+  description: Failed to read /proc/sys/net/ipv4/tcp_syncookies.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

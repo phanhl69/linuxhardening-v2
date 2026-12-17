@@ -1,0 +1,233 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_10
+cis_id: 1.5.10
+title: Ensure core file size is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.5'
+category: Process Hardening
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- coredump
+- section-1
+- subsection-1.5
+- automated
+- nist-cm-6
+description: Ensure PAM security limits disable core dumps by configuring '* hard core 0' in /etc/security/limits.conf
+  or /etc/security/limits.d/* (e.g., /etc/security/limits.d/99_zero_core.conf) without higher or unlimited
+  overrides.
+rationale: Restricting hard core file size to 0 prevents user processes from writing memory contents containing
+  credentials or keys to disk on crashes.
+security_objective: Disable core dump creation via PAM resource limits.
+impact: Applications crashing will not write core dump files for post-mortem debugging.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.5/cis_1.5.10.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.5.10.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.5.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.5.10.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.5/cis_1.5.10.yml | UBUNTU24-CIS/tasks/section_1/cis_1.5.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): core dumps can leak
+  sensitive memory contents on disk.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- libpam-modules
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: configuration_value
+collector_type: file_content
+required_evidence:
+- evidence_id: pam_limits_core
+  type: file_content
+  source: /etc/security/limits.conf and /etc/security/limits.d/*
+  description: Grep for '* hard core' entries across PAM limits files.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    has_hard_core_zero:
+      type: boolean
+    has_nonzero_hard_core:
+      type: boolean
+expected_state:
+  files:
+  - /etc/security/limits.conf
+  - /etc/security/limits.d/99_zero_core.conf
+  required_line: '* hard core 0'
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: hard_core_zero
+  field: has_hard_core_zero
+  operator: is_true
+  value: true
+  description: '* hard core 0 must be present.'
+- condition_id: no_nonzero_core
+  field: has_nonzero_hard_core
+  operator: is_false
+  value: false
+  description: No active * hard core >0 or unlimited entry may exist.
+configuration_precedence:
+- /etc/security/limits.d/*.conf (sorted)
+- /etc/security/limits.conf
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: '''* hard core 0'' is defined in /etc/security/limits.conf or /etc/security/limits.d/* and
+    no non-zero/unlimited hard core limit is present.'
+  fail_when: '''* hard core 0'' is absent or overridden by a non-zero or unlimited hard core limit.'
+  not_applicable_when: Host is a container environment.
+  manual_review_when: Required only if debugging policies authorize core dumps for specific service accounts.
+  error_when: Limits files cannot be read.
+  unknown_when: Limits evidence is incomplete.
+  state_layers:
+    effective_runtime: ulimit -Hc for authenticated PAM sessions.
+    declared_config: /etc/security/limits.conf and /etc/security/limits.d/99_zero_core.conf.
+    persistent_reboot: Enforced by pam_limits.so on login.
+    os_default: Ubuntu defaults do not set * hard core 0.
+    override_files:
+    - /etc/security/limits.d/*
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Comment out non-zero '* hard core' entries and add '* hard core 0' to /etc/security/limits.d/99_zero_core.conf.
+recommended_state:
+  /etc/security/limits.d/99_zero_core.conf: '* hard core 0'
+remediation_type: configuration_change
+remediation_impact: Core dumps are suppressed for PAM sessions.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove /etc/security/limits.d/99_zero_core.conf and restore prior limits files.
+post_remediation_validation:
+- Check grep -Psi '^\s*\*\s+hard\s+core\b' /etc/security/limits.conf /etc/security/limits.d/*.
+test_cases:
+- case_id: tc_1_5_10_pass
+  name: 1.5.10 compliant configuration passes
+  description: '* hard core 0 is configured in /etc/security/limits.d/99_zero_core.conf or limits.conf
+    with no non-zero/unlimited overrides.'
+  expected_result: PASS
+  fixture_ref: fix_1_5_10_pass
+  evidence:
+    has_hard_core_zero: true
+    has_nonzero_hard_core: false
+- case_id: tc_1_5_10_fail
+  name: 1.5.10 non-compliant configuration fails
+  description: No * hard core 0 rule exists or a higher/unlimited core limit overrides it.
+  expected_result: FAIL
+  fixture_ref: fix_1_5_10_fail
+  evidence:
+    has_hard_core_zero: false
+    has_nonzero_hard_core: true
+- case_id: tc_1_5_10_na
+  name: 1.5.10 not applicable environment
+  description: Host is a container environment.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_5_10_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_5_10_error
+  name: 1.5.10 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_5_10_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_5_10_pass
+  description: '* hard core 0 is configured in /etc/security/limits.d/99_zero_core.conf or limits.conf
+    with no non-zero/unlimited overrides.'
+fail_fixtures:
+- fixture_id: fix_1_5_10_fail
+  description: No * hard core 0 rule exists or a higher/unlimited core limit overrides it.
+not_applicable_fixtures:
+- fixture_id: fix_1_5_10_na
+  description: Host is a container environment.
+error_fixtures:
+- fixture_id: fix_1_5_10_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.5/cis_1.5.10.yml).

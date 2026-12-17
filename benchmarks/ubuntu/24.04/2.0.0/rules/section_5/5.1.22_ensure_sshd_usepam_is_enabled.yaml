@@ -1,0 +1,212 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_22
+cis_id: 5.1.22
+title: Ensure sshd UsePAM is enabled
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.1'
+category: SSH Server Configuration
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- pam
+- section-5
+- sshd
+- subsection-5.1
+description: Verify that sshd UsePAM is set to 'yes'.
+rationale: Enabling PAM integrates SSH logins with system-wide account lockout, session, and password policy controls.
+security_objective: Enforce PAM authentication and account checks for SSH logins.
+impact: SSH logins will honor PAM account restrictions such as pam_faillock and account expiration.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.1.22
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.1/cis_5.1.22.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.1.x.yml#L619
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.1/cis_5.1.22.yml; UBUNTU24-CIS: tasks/section_5/cis_5.1.x.yml#L619'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High; not an official CIS rating): Disabling UsePAM bypasses PAM account restrictions
+  and lockout controls.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- openssh-server
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Package openssh-server is installed
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: openssh_absent
+  type: package
+  description: openssh-server is not installed or sshd is intentionally absent from the host.
+audit_method: configuration_value
+collector_type: sshd_config
+required_evidence:
+- evidence_id: sshd_t_usepam
+  type: command_output
+  source: sshd -T 2>/dev/null | grep -Ei '^(usepam) '
+  description: Effective runtime sshd UsePAM setting.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    usepam:
+      type: string
+expected_state:
+  usepam: 'yes'
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: c_5122_pam
+  field: usepam
+  operator: equals
+  value: 'yes'
+  description: Effective sshd UsePAM is 'yes'.
+configuration_precedence:
+- sshd -T (effective runtime daemon configuration)
+- /etc/ssh/sshd_config.d/*.conf (included drop-ins, first-match wins)
+- /etc/ssh/sshd_config (primary daemon config)
+- OpenSSH compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: sshd -T outputs 'usepam yes'.
+  fail_when: sshd -T outputs 'usepam no'.
+  not_applicable_when: openssh-server is not installed or sshd is intentionally absent from the host.
+  manual_review_when: Not applicable for automated sshd -T check.
+  error_when: sshd -T fails, times out, or returns unparseable output.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Effective sshd UsePAM reported by sshd -T
+    declared_config: UsePAM in /etc/ssh/sshd_config.d/00-cis-sshd.conf or /etc/ssh/sshd_config
+    persistent_reboot: Persists across daemon restarts and reboots via /etc/ssh/sshd_config*
+    os_default: OpenSSH upstream compiled defaults
+    override_files:
+    - /etc/ssh/sshd_config.d/*.conf
+    environment_conditions:
+    - openssh-server installed; sshd -T requires /run/sshd
+remediation_summary: Set 'UsePAM yes' in /etc/ssh/sshd_config.d/00-cis-sshd.conf and reload sshd.
+recommended_state:
+  UsePAM: 'yes'
+remediation_type: configuration_change
+remediation_impact: SSH logins will honor PAM account restrictions such as pam_faillock and account expiration.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Revert UsePAM in /etc/ssh/sshd_config.d/00-cis-sshd.conf and reload sshd.
+post_remediation_validation: Run sshd -t and inspect sshd -T | grep -i usepam.
+test_cases:
+- case_id: tc_5_1_22_pass
+  name: 5.1.22_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_1_22_pass
+  evidence:
+    usepam: 'yes'
+- case_id: tc_5_1_22_fail
+  name: 5.1.22_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_1_22_fail
+  evidence:
+    usepam: 'no'
+- case_id: tc_5_1_22_na
+  name: 5.1.22_not_applicable_when_precondition_unmet
+  description: openssh-server is not installed or sshd is intentionally absent from the host.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_1_22_na
+  evidence:
+    applicable: false
+- case_id: tc_5_1_22_error
+  name: 5.1.22_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_1_22_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_1_22_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_1_22_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_1_22_na
+  description: openssh-server is not installed or sshd is intentionally absent from the host.
+error_fixtures:
+- fixture_id: fix_5_1_22_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.1.22 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

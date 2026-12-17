@@ -1,0 +1,18 @@
+schema_version: "1.0.0"
+profile_id: "level-1-server"
+title: "Level 1 - Server"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+os_family: "linux"
+os_distribution: "ubuntu"
+os_version: "24.04"
+level: 1
+target_environment: "server"
+description: "Base practical server security controls."
+inherits_from: []
+included_rules: []
+excluded_rules: []
+verification_status: "REFERENCE_VERIFIED"
+created_at: "2026-01-10T00:00:00Z"
+updated_at: "2026-01-16T00:00:00Z"
+maintainer: "security-catalog-team"

@@ -1,0 +1,243 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_1_2_2_1
+cis_id: 1.1.2.2.1
+title: Ensure /dev/shm is tmpfs or a separate partition
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.1'
+category: Filesystems
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- audit
+- mounts
+- section-1
+- subsection-1.1
+- automated
+- nist-cm-7
+description: Verify that /dev/shm (Shared memory tmpfs used for inter-process communication.) is mounted
+  on tmpfs or a separate partition (tmpfs recommended/checked via filesystem=tmpfs) as reported by findmnt
+  -kn /dev/shm and persisted via /etc/fstab.
+rationale: Isolating /dev/shm on tmpfs or a separate partition prevents filesystem exhaustion in /dev/shm
+  from filling the root filesystem and enables dedicated security mount options (nodev, nosuid, noexec).
+security_objective: Isolate /dev/shm storage from the root filesystem.
+impact: Requires partitioning or tmpfs/systemd unit allocation for /dev/shm; migrating existing data on
+  populated systems requires maintenance downtime.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.1/cis_1.1.2.2.1.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.1.2.2.1.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.1.2.2.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.1.2.2.1.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.1/cis_1.1.2.2.1.yml | UBUNTU24-CIS/tasks/section_1/cis_1.1.2.2.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): reflects availability
+  and isolation risk if /dev/shm shares the root filesystem.'
+control_family: System and Information Integrity
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities:
+- mount_namespace
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: mount_configuration
+collector_type: mount_info
+required_evidence:
+- evidence_id: findmnt_entry
+  type: mount_state
+  source: findmnt -kn /dev/shm
+  description: Inspect active kernel mount table for dedicated /dev/shm mount.
+  required: true
+- evidence_id: fstab_or_unit
+  type: file_content
+  source: /etc/fstab
+  description: Verify persistent mount definition for /dev/shm.
+  required: false
+evidence_schema:
+  type: object
+  properties:
+    mountpoint:
+      type: string
+    mounted:
+      type: boolean
+    filesystem:
+      type: string
+expected_state:
+  mountpoint: /dev/shm
+  exists: true
+  allows_tmpfs: true
+  filesystem: tmpfs
+evaluation_operator: is_true
+evaluation_conditions:
+- condition_id: mount_exists
+  field: mounted
+  operator: is_true
+  value: true
+  description: findmnt -kn /dev/shm must return a dedicated mount entry.
+- condition_id: shm_is_tmpfs
+  field: filesystem
+  operator: equals
+  value: tmpfs
+  description: /dev/shm should use tmpfs.
+configuration_precedence:
+- /etc/fstab
+- /proc/self/mountinfo
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: findmnt -kn /dev/shm exits 0 with a dedicated mount entry of type tmpfs.
+  fail_when: /dev/shm is not a separate mount point (findmnt -kn /dev/shm returns exit status 1).
+  not_applicable_when: Host is a container environment managed externally.
+  manual_review_when: Required only when assessing non-standard storage topologies or documented partition
+    exceptions.
+  error_when: findmnt execution fails or mount table cannot be read.
+  unknown_when: Mount inspection returned inconclusive output.
+  state_layers:
+    effective_runtime: Active mount entry from findmnt -kn /dev/shm / /proc/self/mountinfo.
+    declared_config: /etc/fstab
+    persistent_reboot: Mount configuration persisted in /etc/fstab.
+    os_default: Default Ubuntu server installation may place all directories except /dev/shm on /.
+    override_files:
+    - /etc/fstab
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Provision and mount /dev/shm as tmpfs or a separate partition in /etc/fstab.
+recommended_state:
+  mountpoint: /dev/shm
+  type: tmpfs_or_partition
+remediation_type: filesystem_mount
+remediation_impact: Storage allocation and data migration required if /dev/shm currently resides on /.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore prior /etc/fstab (or systemd unit) and migrate data back if reverting /dev/shm
+  mount.
+post_remediation_validation:
+- Run findmnt -kn /dev/shm and verify dedicated mount exists.
+test_cases:
+- case_id: tc_1_1_2_2_1_pass
+  name: 1.1.2.2.1 compliant configuration passes
+  description: /dev/shm is configured as tmpfs or a separate partition and actively mounted.
+  expected_result: PASS
+  fixture_ref: fix_1_1_2_2_1_pass
+  evidence:
+    mountpoint: /dev/shm
+    mounted: true
+    filesystem: tmpfs
+- case_id: tc_1_1_2_2_1_fail
+  name: 1.1.2.2.1 non-compliant configuration fails
+  description: /dev/shm shares the parent/root filesystem with no dedicated mount entry.
+  expected_result: FAIL
+  fixture_ref: fix_1_1_2_2_1_fail
+  evidence:
+    mountpoint: /dev/shm
+    mounted: false
+- case_id: tc_1_1_2_2_1_na
+  name: 1.1.2.2.1 not applicable environment
+  description: Host is a container environment where mount points are orchestrated by the container runtime.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_1_2_2_1_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_1_2_2_1_error
+  name: 1.1.2.2.1 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_1_2_2_1_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_1_2_2_1_pass
+  description: /dev/shm is configured as tmpfs or a separate partition and actively mounted.
+fail_fixtures:
+- fixture_id: fix_1_1_2_2_1_fail
+  description: /dev/shm shares the parent/root filesystem with no dedicated mount entry.
+not_applicable_fixtures:
+- fixture_id: fix_1_1_2_2_1_na
+  description: Host is a container environment where mount points are orchestrated by the container runtime.
+error_fixtures:
+- fixture_id: fix_1_1_2_2_1_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.1/cis_1.1.2.2.1.yml).

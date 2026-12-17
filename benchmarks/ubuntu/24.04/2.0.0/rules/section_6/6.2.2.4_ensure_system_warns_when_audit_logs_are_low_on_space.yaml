@@ -1,0 +1,231 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_4
+cis_id: 6.2.2.4
+title: Ensure system warns when audit logs are low on space
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- auditd
+- automated
+- section-6
+- subsection-6.2
+description: Verify that /etc/audit/auditd.conf configures space_left_action to email, exec, single, or halt, and admin_space_left_action
+  to single or halt.
+rationale: Configuring proactive low-space warnings and critical-low containment prevents unmonitored exhaustion of audit
+  disk space.
+security_objective: Alert administrators on low audit disk space and contain critical disk exhaustion.
+impact: System enters single-user mode or halts if free space drops below admin_space_left.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.2.4
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.2/cis_6.2.2.4.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.2.x.yml#L63
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.2/cis_6.2.2.4.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.2.x.yml#L63'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Without low-space alerting and emergency
+  containment, audit logs can silently overflow.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+required_services:
+- auditd
+required_capabilities: []
+applicability_conditions:
+- Package auditd is installed
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_auditd
+  type: environment
+  description: System is a container without dedicated kernel audit namespace support.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: auditd_space_left
+  type: file_content
+  source: /etc/audit/auditd.conf
+  description: space_left_action and admin_space_left_action in /etc/audit/auditd.conf.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    space_left_action:
+      type: string
+    admin_space_left_action:
+      type: string
+expected_state:
+  space_left_action:
+  - email
+  - exec
+  - single
+  - halt
+  admin_space_left_action:
+  - single
+  - halt
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6224_sla
+  field: space_left_action
+  operator: in_set
+  value:
+  - email
+  - exec
+  - single
+  - halt
+  description: space_left_action is email, exec, single, or halt.
+- condition_id: c_6224_asla
+  field: admin_space_left_action
+  operator: in_set
+  value:
+  - single
+  - halt
+  description: admin_space_left_action is single or halt.
+configuration_precedence:
+- /etc/audit/auditd.conf (audit daemon configuration)
+- auditd compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: space_left_action is email|exec|single|halt and admin_space_left_action is single|halt in /etc/audit/auditd.conf.
+  fail_when: Either space_left_action or admin_space_left_action is set to a non-compliant value (e.g., syslog/suspend/ignore).
+  not_applicable_when: Host is a container without kernel audit support.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/audit/auditd.conf.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Running auditd configuration
+    declared_config: /etc/audit/auditd.conf
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu defaults to space_left_action=SYSLOG and admin_space_left_action=SUSPEND
+    override_files: []
+    environment_conditions: []
+remediation_summary: Set 'space_left_action = email' (or exec/single/halt) and 'admin_space_left_action = halt' (or single)
+  in /etc/audit/auditd.conf and reload auditd.
+recommended_state:
+  space_left_action: email
+  admin_space_left_action: halt
+remediation_type: configuration_change
+remediation_impact: High availability impact if admin_space_left threshold is breached; ensure action_mail_acct and capacity
+  monitoring are active.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore space_left_action and admin_space_left_action in /etc/audit/auditd.conf.
+post_remediation_validation: Verify grep -E '^(space_left_action|admin_space_left_action)' /etc/audit/auditd.conf.
+test_cases:
+- case_id: tc_6_2_2_4_pass
+  name: 6.2.2.4_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_2_2_4_pass
+  evidence:
+    space_left_action: email
+    admin_space_left_action: halt
+- case_id: tc_6_2_2_4_fail
+  name: 6.2.2.4_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_2_2_4_fail
+  evidence:
+    space_left_action: syslog
+    admin_space_left_action: suspend
+- case_id: tc_6_2_2_4_na
+  name: 6.2.2.4_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_2_4_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_2_4_error
+  name: 6.2.2.4_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_2_4_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_2_2_4_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_2_4_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_2_2_4_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_2_2_4_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.2.4 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

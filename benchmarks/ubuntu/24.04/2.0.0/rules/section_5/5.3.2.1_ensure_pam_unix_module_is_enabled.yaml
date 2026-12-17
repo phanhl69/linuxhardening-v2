@@ -1,0 +1,236 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_2_1
+cis_id: 5.3.2.1
+title: Ensure pam_unix module is enabled
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.3'
+category: Pluggable Authentication Modules
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- pam_auth_update
+- pam_unix
+- section-5
+- subsection-5.3
+description: Verify that pam_unix.so is enabled across /etc/pam.d/common-auth, common-account, common-password, common-session,
+  and common-session-noninteractive.
+rationale: pam_unix provides core local UNIX authentication, account expiration, password changes, and session auditing.
+security_objective: Ensure pam_unix.so is active across the required /etc/pam.d/common-* stacks.
+impact: Misconfiguring common-* PAM files can lock out all local and SSH authentication.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.3.2.1
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.3.2/cis_5.3.2.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.3.2.x.yml#L3
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.3.2/cis_5.3.2.1.yml; UBUNTU24-CIS: tasks/section_5/cis_5.3.2.x.yml#L3'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High; not an official CIS rating): Disabling or misconfiguring pam_unix.so
+  compromises host authentication enforcement.'
+control_family: Identification and Authentication
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- libpam-runtime
+- libpam-modules
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- PAM authentication is configured via /etc/pam.d/common-*
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: pam_pam_unix.so_files
+  type: file_content
+  source: /etc/pam.d/common-account, /etc/pam.d/common-session, /etc/pam.d/common-session-noninteractive, /etc/pam.d/common-auth,
+    /etc/pam.d/common-password
+  description: Verify pam_unix.so entries in /etc/pam.d/common-*.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    module_enabled:
+      type: boolean
+    matched_files:
+      type: array
+expected_state:
+  module: pam_unix.so
+  enabled: true
+  files:
+    common-account:
+    - ^account\s*\[success=\d new_authtok_reqd=done default=ignore\]\s*pam_unix.so
+    common-session:
+    - ^\s*session\s*required\s+pam_unix.so
+    common-session-noninteractive:
+    - ^\s*session\s+required\s+pam_unix.so
+    common-auth:
+    - ^\s*auth\s+\[success=\d default=.*\]\s+pam_unix.so
+    common-password:
+    - ^\s*password\s+\[success=\d default=.*\]\s+pam_unix.so
+evaluation_operator: is_true
+evaluation_conditions:
+- condition_id: c_5.3.2.1_en
+  field: module_enabled
+  operator: is_true
+  value: true
+  description: pam_unix.so is enabled in all required PAM stacks.
+configuration_precedence:
+- /etc/pam.d/common-* (effective generated PAM stacks)
+- /usr/share/pam-configs/* (pam-auth-update profile definitions)
+- PAM module compiled defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: All required PAM configuration files (/etc/pam.d/common-account, /etc/pam.d/common-session, /etc/pam.d/common-session-noninteractive,
+    /etc/pam.d/common-auth, /etc/pam.d/common-password) contain active pam_unix.so directives.
+  fail_when: One or more required PAM files lack pam_unix.so directives.
+  not_applicable_when: Not applicable only if PAM is replaced by an unsupported authentication subsystem.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/pam.d/common-* files.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: PAM stack evaluated at authentication/password/session time
+    declared_config: /etc/pam.d/common-* generated from /usr/share/pam-configs/*
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu default pam-auth-update profile set
+    override_files: &id001
+    - /usr/share/pam-configs/unix
+    environment_conditions:
+    - High disruption risk if PAM profiles are malformed
+remediation_summary: Enable the unix PAM profile via pam-auth-update --enable unix.
+recommended_state:
+  module: pam_unix.so
+  enabled: true
+  pam_configs: *id001
+remediation_type: configuration_change
+remediation_impact: Misconfiguring common-* PAM files can lock out all local and SSH authentication.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore backups of /etc/pam.d/common-* and /usr/share/pam-configs/*, then re-run pam-auth-update.
+post_remediation_validation: Inspect /etc/pam.d/common-account, /etc/pam.d/common-session, /etc/pam.d/common-session-noninteractive,
+  /etc/pam.d/common-auth, /etc/pam.d/common-password for pam_unix.so and test SSH/sudo login in a separate root session.
+test_cases:
+- case_id: tc_5_3_2_1_pass
+  name: 5.3.2.1_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_3_2_1_pass
+  evidence:
+    module_enabled: true
+    matched_files:
+    - /etc/pam.d/common-account
+    - /etc/pam.d/common-session
+    - /etc/pam.d/common-session-noninteractive
+    - /etc/pam.d/common-auth
+    - /etc/pam.d/common-password
+- case_id: tc_5_3_2_1_fail
+  name: 5.3.2.1_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_3_2_1_fail
+  evidence:
+    module_enabled: false
+    matched_files: []
+- case_id: tc_5_3_2_1_na
+  name: 5.3.2.1_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_3_2_1_na
+  evidence:
+    applicable: false
+- case_id: tc_5_3_2_1_error
+  name: 5.3.2.1_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_3_2_1_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_3_2_1_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_3_2_1_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_3_2_1_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_3_2_1_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.3.2.1 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

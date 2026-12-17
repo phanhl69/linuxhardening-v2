@@ -1,0 +1,230 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_2
+cis_id: 1.2.1.2
+title: Ensure weak dependencies are configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.2'
+category: Package Management
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- apt
+- section-1
+- subsection-1.2
+- automated
+- nist-si-2
+description: Ensure APT weak dependencies are disabled by setting APT::Install-Recommends "0"; and APT::Install-Suggests
+  "0"; (e.g., in /etc/apt/apt.conf.d/60-no-weak-dependencies).
+rationale: Preventing automatic installation of recommended and suggested packages minimizes unnecessary
+  software and attack surface.
+security_objective: Disable automatic installation of weak APT package dependencies.
+impact: Optional recommended packages will not be installed automatically unless explicitly requested.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.2.1/cis_1.2.1.2.yml
+  notes: 'MIT-licensed Syver audit specification for CIS 1.2.1.2. Source conflict flagged (nist_mismatch):
+    UBUNTU24-CIS tags NIST [''SI-2''] while UBUNTU24-CIS-Audit metadata lists NIST [''CM-7''].'
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.2.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.2.1.2.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.2.1/cis_1.2.1.2.yml | UBUNTU24-CIS/tasks/section_1/cis_1.2.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low, not an official CIS rating): reduces software footprint
+  without directly blocking primary controls.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- apt
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: configuration_value
+collector_type: command_runner
+required_evidence:
+- evidence_id: apt_config_dump
+  type: command_output
+  source: /usr/bin/apt-config dump | /usr/bin/grep "APT::Install-"
+  description: Inspect effective APT configuration for Install-Recommends and Install-Suggests.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    apt_install_recommends:
+      type: string
+    apt_install_suggests:
+      type: string
+expected_state:
+  config_file: /etc/apt/apt.conf.d/60-no-weak-dependencies
+  APT::Install-Recommends: '0'
+  APT::Install-Suggests: '0'
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: recommends_zero
+  field: apt_install_recommends
+  operator: equals
+  value: '0'
+  description: APT::Install-Recommends must equal "0".
+- condition_id: suggests_zero
+  field: apt_install_suggests
+  operator: equals
+  value: '0'
+  description: APT::Install-Suggests must equal "0".
+configuration_precedence:
+- /etc/apt/apt.conf.d/* (lexicographical)
+- /etc/apt/apt.conf
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: 'All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS. Source conflict flagged (nist_mismatch): UBUNTU24-CIS tags
+    NIST [''SI-2''] while UBUNTU24-CIS-Audit metadata lists NIST [''CM-7''].'
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: apt-config dump outputs APT::Install-Recommends "0"; and APT::Install-Suggests "0"; with
+    no enabled values.
+  fail_when: Either APT::Install-Recommends or APT::Install-Suggests is non-zero or unset.
+  not_applicable_when: Target host is a container environment.
+  manual_review_when: Required only if documented packages rely on weak dependencies.
+  error_when: apt-config command fails or returns unparseable output.
+  unknown_when: APT configuration values are missing.
+  state_layers:
+    effective_runtime: Effective configuration reported by /usr/bin/apt-config dump.
+    declared_config: /etc/apt/apt.conf.d/60-no-weak-dependencies.
+    persistent_reboot: Persisted in /etc/apt/apt.conf.d/.
+    os_default: Ubuntu defaults APT::Install-Recommends to true.
+    override_files:
+    - /etc/apt/apt.conf.d/*
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Create /etc/apt/apt.conf.d/60-no-weak-dependencies (mode 0644) setting APT::Install-Recommends
+  "0"; and APT::Install-Suggests "0";.
+recommended_state:
+  path: /etc/apt/apt.conf.d/60-no-weak-dependencies
+  APT::Install-Recommends: '0'
+  APT::Install-Suggests: '0'
+remediation_type: configuration_change
+remediation_impact: Low impact; explicitly install recommended packages if needed.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove /etc/apt/apt.conf.d/60-no-weak-dependencies.
+post_remediation_validation:
+- Run apt-config dump | grep APT::Install- and verify both are "0".
+test_cases:
+- case_id: tc_1_2_1_2_pass
+  name: 1.2.1.2 compliant configuration passes
+  description: apt-config dump shows APT::Install-Recommends "0"; and APT::Install-Suggests "0";.
+  expected_result: PASS
+  fixture_ref: fix_1_2_1_2_pass
+  evidence:
+    apt_install_recommends: '0'
+    apt_install_suggests: '0'
+- case_id: tc_1_2_1_2_fail
+  name: 1.2.1.2 non-compliant configuration fails
+  description: apt-config dump shows recommends or suggests enabled ("1"/"true").
+  expected_result: FAIL
+  fixture_ref: fix_1_2_1_2_fail
+  evidence:
+    apt_install_recommends: '1'
+    apt_install_suggests: '0'
+- case_id: tc_1_2_1_2_na
+  name: 1.2.1.2 not applicable environment
+  description: Host is a container environment.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_2_1_2_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_2_1_2_error
+  name: 1.2.1.2 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_2_1_2_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_2_1_2_pass
+  description: apt-config dump shows APT::Install-Recommends "0"; and APT::Install-Suggests "0";.
+fail_fixtures:
+- fixture_id: fix_1_2_1_2_fail
+  description: apt-config dump shows recommends or suggests enabled ("1"/"true").
+not_applicable_fixtures:
+- fixture_id: fix_1_2_1_2_na
+  description: Host is a container environment.
+error_fixtures:
+- fixture_id: fix_1_2_1_2_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.2.1/cis_1.2.1.2.yml).

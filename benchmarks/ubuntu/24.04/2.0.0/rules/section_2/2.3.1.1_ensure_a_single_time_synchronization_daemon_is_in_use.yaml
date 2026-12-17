@@ -1,0 +1,213 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_1_1
+cis_id: 2.3.1.1
+title: Ensure a single time synchronization daemon is in use
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.3'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- time-sync
+- chrony
+- systemd-timesyncd
+- ntp
+- NIST800-53R5_AU-12
+- NIST800-53R5_AU-3
+description: Checks that exactly one supported time synchronization daemon (either chrony or systemd-timesyncd) is installed
+  and in use, and competing daemons (such as ntp) are not concurrently installed.
+rationale: Accurate, synchronized system clocks are essential for log correlation, Kerberos/TLS certificate validation, and
+  audit trail integrity; multiple active sync daemons conflict over clock adjustment.
+security_objective: Ensure deterministic single-daemon time synchronization across the host.
+impact: Removing competing time sync packages prevents clock skew conflicts; select either chrony or systemd-timesyncd consistently.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.3.1.1
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.3/cis_2.3.1.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.3.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.3/cis_2.3.1.1.yml | UBUNTU24-CIS: tasks/section_2/cis_2.3.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): unsynchronized or conflicting clocks degrade audit
+  log forensics and cryptographic validity.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_shared_clock
+  type: environment
+  description: Unprivileged containers sharing the host kernel clock cannot manage time daemons.
+audit_method: package_state
+collector_type: dpkg_query
+required_evidence:
+- evidence_id: time_sync_packages
+  type: package_inventory
+  source: dpkg-query -W chrony systemd-timesyncd ntp
+  description: Installed status of chrony, systemd-timesyncd, and ntp.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - installed_time_daemons
+  properties:
+    installed_time_daemons:
+      type: array
+      items:
+        type: string
+expected_state:
+  allowed_single_daemon:
+  - chrony
+  - systemd-timesyncd
+  disallowed_daemon:
+  - ntp
+  installed_count: 1
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: single_time_daemon
+  field: installed_time_daemons_count
+  operator: equals
+  value: 1
+  description: Exactly one of chrony or systemd-timesyncd is installed, and ntp is absent.
+configuration_precedence:
+- dpkg package database
+- systemd unit enablement
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Exactly one of chrony or systemd-timesyncd is installed and ntp is not installed.
+  fail_when: Zero time synchronization daemons are installed, multiple daemons are installed concurrently, or ntp is installed.
+  not_applicable_when: System is a container sharing the host clock.
+  manual_review_when: Only when evaluating a custom enterprise time-sync mechanism (e.g., PTP).
+  error_when: Package inventory query fails or times out.
+  unknown_when: Time synchronization package status cannot be determined.
+  state_layers:
+    effective_runtime: Active time synchronization daemon
+    declared_config: Installed packages among chrony, systemd-timesyncd, ntp
+    persistent_reboot: Package installation state
+    os_default: Ubuntu 24.04 ships systemd-timesyncd by default unless replaced by chrony
+    override_files: []
+    environment_conditions:
+    - Containers generally skip host clock management
+remediation_summary: Install the chosen time synchronization package (chrony or systemd-timesyncd) and remove the others (including
+  ntp).
+recommended_state:
+  active_time_daemon: chrony (or systemd-timesyncd)
+  ntp: absent
+remediation_type: package_management
+remediation_impact: Switches host to a single time-sync package; configure authorized NTP servers immediately after.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Reinstall the previously used time synchronization daemon and restore its configuration.
+post_remediation_validation: Confirm dpkg-query shows exactly one of chrony or systemd-timesyncd installed.
+test_cases:
+- case_id: tc_2_3_1_1_pass
+  name: Compliant state passes
+  description: Only chrony is installed; systemd-timesyncd and ntp are absent.
+  expected_result: PASS
+  fixture_ref: pass_2_3_1_1
+- case_id: tc_2_3_1_1_fail
+  name: Non-compliant state fails
+  description: Both chrony and ntp are installed concurrently.
+  expected_result: FAIL
+  fixture_ref: fail_2_3_1_1
+- case_id: tc_2_3_1_1_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Target is a container sharing host kernel time.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_3_1_1
+- case_id: tc_2_3_1_1_error
+  name: Collector error returns ERROR
+  description: dpkg-query failed.
+  expected_result: ERROR
+  fixture_ref: err_2_3_1_1
+pass_fixtures:
+- fixture_id: pass_2_3_1_1
+  description: Only chrony is installed; systemd-timesyncd and ntp are absent.
+fail_fixtures:
+- fixture_id: fail_2_3_1_1
+  description: Both chrony and ntp are installed concurrently.
+not_applicable_fixtures:
+- fixture_id: na_2_3_1_1
+  description: Target is a container sharing host kernel time.
+error_fixtures:
+- fixture_id: err_2_3_1_1
+  description: dpkg-query failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

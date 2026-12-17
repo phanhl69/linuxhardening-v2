@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cis-catalog.local/schemas/benchmark.schema.json",
+  "title": "CIS Benchmark Metadata and Manifest Schema",
+  "description": "JSON Schema (Draft 2020-12) validating both benchmark metadata.yaml and benchmark manifest.yaml files.",
+  "oneOf": [
+    { "$ref": "#/$defs/benchmark_metadata" },
+    { "$ref": "#/$defs/benchmark_manifest" }
+  ],
+  "$defs": {
+    "os_distribution_enum": {
+      "type": "string",
+      "enum": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "rocky-linux",
+        "almalinux",
+        "amazon-linux",
+        "suse"
+      ]
+    },
+    "verification_status_enum": {
+      "type": "string",
+      "enum": [
+        "UNVERIFIED",
+        "REFERENCE_VERIFIED",
+        "OFFICIALLY_VERIFIED",
+        "SOURCE_CONFLICT",
+        "NEEDS_REVIEW"
+      ]
+    },
+    "implementation_status_enum": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "DEFINED",
+        "VALIDATED",
+        "TESTED",
+        "APPROVED",
+        "DEPRECATED"
+      ]
+    },
+    "benchmark_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "benchmark_id",
+        "benchmark_version",
+        "title",
+        "os_family",
+        "os_distribution",
+        "os_version",
+        "profiles",
+        "sections",
+        "source_verification",
+        "source_license",
+        "verification_status",
+        "created_at",
+        "updated_at",
+        "maintainer"
+      ],
+      "properties": {
+        "document_type": {
+          "type": "string",
+          "const": "benchmark_metadata"
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "benchmark_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*$"
+        },
+        "benchmark_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "os_family": {
+          "type": "string",
+          "enum": ["linux"]
+        },
+        "os_distribution": {
+          "$ref": "#/$defs/os_distribution_enum"
+        },
+        "os_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supported_architectures": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "release_date": {
+          "type": ["string", "null"]
+        },
+        "cis_official_url": {
+          "type": "string"
+        },
+        "source_license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_status": {
+          "$ref": "#/$defs/verification_status_enum"
+        },
+        "source_verification": {
+          "type": "object",
+          "required": ["primary_source_accessible", "notes"],
+          "properties": {
+            "primary_source_accessible": { "type": "boolean" },
+            "official_benchmark_verified": { "type": "boolean" },
+            "reference_sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "url"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "url": { "type": "string", "minLength": 1 },
+                  "version": { "type": "string" },
+                  "commit_sha": { "type": "string" },
+                  "license": { "type": "string" }
+                }
+              }
+            },
+            "notes": { "type": "string" }
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["section_id", "title"],
+            "properties": {
+              "section_id": { "type": "string", "pattern": "^\\d+$" },
+              "title": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" },
+              "subsections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["subsection_id", "title"],
+                  "properties": {
+                    "subsection_id": {
+                      "type": "string",
+                      "pattern": "^\\d+(?:\\.\\d+)+$"
+                    },
+                    "title": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "source_references": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string", "minLength": 1 },
+              {
+                "type": "object",
+                "required": ["title"],
+                "properties": {
+                  "title": { "type": "string", "minLength": 1 },
+                  "url": { "type": "string" },
+                  "version": { "type": "string" },
+                  "commit_sha": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "maintainer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "benchmark_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "benchmark_id",
+        "benchmark_version",
+        "os_family",
+        "os_distribution",
+        "os_version",
+        "manifest_status",
+        "verification_status",
+        "official_total_rules",
+        "catalog_total_rules",
+        "sections",
+        "rules",
+        "generated_at"
+      ],
+      "properties": {
+        "document_type": {
+          "type": "string",
+          "const": "benchmark_manifest"
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "benchmark_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*$"
+        },
+        "benchmark_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "os_family": {
+          "type": "string",
+          "enum": ["linux"]
+        },
+        "os_distribution": {
+          "$ref": "#/$defs/os_distribution_enum"
+        },
+        "os_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_status": {
+          "type": "string",
+          "enum": ["COMPLETE", "PARTIAL", "DRAFT", "UNVERIFIED"]
+        },
+        "verification_status": {
+          "$ref": "#/$defs/verification_status_enum"
+        },
+        "official_total_rules": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Verified official rule count, or null if not yet verified against the official CIS document."
+        },
+        "catalog_total_rules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "profiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "section_id",
+              "title",
+              "official_rule_count",
+              "catalog_rule_count"
+            ],
+            "properties": {
+              "section_id": { "type": "string", "pattern": "^\\d+$" },
+              "title": { "type": "string", "minLength": 1 },
+              "official_rule_count": {
+                "type": ["integer", "null"],
+                "minimum": 0
+              },
+              "catalog_rule_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_uid",
+              "cis_id",
+              "title",
+              "section_id",
+              "subsection_id",
+              "file_path",
+              "profiles",
+              "assessment_type",
+              "verification_status",
+              "implementation_status"
+            ],
+            "properties": {
+              "rule_uid": {
+                "type": "string",
+                "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$"
+              },
+              "cis_id": {
+                "type": "string",
+                "pattern": "^\\d+(?:\\.\\d+)+$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "section_id": {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              "subsection_id": {
+                "type": "string",
+                "pattern": "^\\d+(?:\\.\\d+)+$"
+              },
+              "file_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "profiles": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                }
+              },
+              "assessment_type": {
+                "type": "string",
+                "enum": ["Automated", "Manual", "Hybrid"]
+              },
+              "verification_status": {
+                "$ref": "#/$defs/verification_status_enum"
+              },
+              "implementation_status": {
+                "$ref": "#/$defs/implementation_status_enum"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string", "minLength": 1 },
+              {
+                "type": "object",
+                "required": ["description"],
+                "properties": {
+                  "blocker_id": { "type": "string" },
+                  "description": { "type": "string", "minLength": 1 },
+                  "impact": { "type": "string" }
+                }
+              }
+            ]
+          }
+        },
+        "coverage_notes": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

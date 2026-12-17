@@ -1,0 +1,238 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_7_7
+cis_id: 1.7.7
+title: Ensure Xwayland is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.7'
+category: GNOME Display Manager
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- gnome
+- section-1
+- subsection-1.7
+- automated
+- nist-cm-7
+description: Ensure /etc/gdm3/custom.conf configures WaylandEnable=false under [daemon] when GDM is installed
+  (per CIS Ubuntu 24.04 v2.0.0 Xwayland/Wayland configuration).
+rationale: Explicitly configuring WaylandEnable=false in /etc/gdm3/custom.conf enforces consistent Xorg
+  display server behavior for environments requiring X11 security/tooling controls.
+security_objective: Configure WaylandEnable=false in /etc/gdm3/custom.conf.
+impact: GDM uses Xorg rather than Wayland/Xwayland for graphical sessions.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.7/cis_1.7.7.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.7.7.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.7.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.7.7.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.7/cis_1.7.7.yml | UBUNTU24-CIS/tasks/section_1/cis_1.7.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low, not an official CIS rating): Level 2 GDM display-server
+  configuration control.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- gdm3
+required_services: []
+required_capabilities:
+- gnome_desktop
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+- condition_id: gdm3_installed
+  type: package
+  description: GNOME Display Manager (gdm3) must be installed.
+  target: packages.gdm3.installed
+  operator: is_true
+  expected: true
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+- condition_id: na_no_gdm3
+  type: package
+  description: Not applicable when GNOME Display Manager (gdm3) is not installed / host has no desktop
+    environment (ubtu24cis_desktop_required=false).
+  target: packages.gdm3.installed
+  operator: is_false
+  expected: false
+audit_method: configuration_value
+collector_type: file_content
+required_evidence:
+- evidence_id: gdm_custom_conf
+  type: file_content
+  source: /etc/gdm3/custom.conf
+  description: Verify WaylandEnable=false is set and WaylandEnable=true is absent.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    exists:
+      type: boolean
+    wayland_enable:
+      type: string
+expected_state:
+  path: /etc/gdm3/custom.conf
+  WaylandEnable: 'false'
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: gdm_conf_exists
+  field: exists
+  operator: is_true
+  value: true
+  description: /etc/gdm3/custom.conf must exist.
+- condition_id: wayland_false
+  field: wayland_enable
+  operator: equals
+  value: 'false'
+  description: WaylandEnable must be set to false.
+configuration_precedence:
+- /etc/gdm3/custom.conf
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/gdm3/custom.conf exists and contains WaylandEnable=false (and no active WaylandEnable=true).
+  fail_when: /etc/gdm3/custom.conf is missing, has WaylandEnable=true, or lacks WaylandEnable=false.
+  not_applicable_when: gdm3 is not installed or host is a container.
+  manual_review_when: Required if Wayland is intentionally required by site desktop policy.
+  error_when: /etc/gdm3/custom.conf cannot be read.
+  unknown_when: WaylandEnable setting is inconclusive.
+  state_layers:
+    effective_runtime: GDM session backend on gdm3 restart.
+    declared_config: /etc/gdm3/custom.conf.
+    persistent_reboot: Persisted in /etc/gdm3/custom.conf.
+    os_default: 'Ubuntu 24.04 desktop comments out #WaylandEnable=false by default.'
+    override_files:
+    - /etc/gdm3/custom.conf
+    environment_conditions:
+    - gdm3 installed
+    - not system_is_container
+remediation_summary: Set WaylandEnable=false under [daemon] in /etc/gdm3/custom.conf and restart gdm3.
+recommended_state:
+  path: /etc/gdm3/custom.conf
+  WaylandEnable: 'false'
+remediation_type: configuration_change
+remediation_impact: Graphical sessions switch from Wayland to Xorg upon gdm3 restart.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Re-comment WaylandEnable=false in /etc/gdm3/custom.conf and restart gdm3.
+post_remediation_validation:
+- Verify grep '^WaylandEnable=false' /etc/gdm3/custom.conf returns a match.
+test_cases:
+- case_id: tc_1_7_7_pass
+  name: 1.7.7 compliant configuration passes
+  description: /etc/gdm3/custom.conf sets WaylandEnable=false.
+  expected_result: PASS
+  fixture_ref: fix_1_7_7_pass
+  evidence:
+    exists: true
+    wayland_enable: 'false'
+- case_id: tc_1_7_7_fail
+  name: 1.7.7 non-compliant configuration fails
+  description: /etc/gdm3/custom.conf sets WaylandEnable=true or omits WaylandEnable=false.
+  expected_result: FAIL
+  fixture_ref: fix_1_7_7_fail
+  evidence:
+    exists: true
+    wayland_enable: 'true'
+- case_id: tc_1_7_7_na
+  name: 1.7.7 not applicable environment
+  description: gdm3 is not installed or host is a container.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_7_7_na
+  evidence:
+    gdm3_installed: false
+- case_id: tc_1_7_7_error
+  name: 1.7.7 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_7_7_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_7_7_pass
+  description: /etc/gdm3/custom.conf sets WaylandEnable=false.
+fail_fixtures:
+- fixture_id: fix_1_7_7_fail
+  description: /etc/gdm3/custom.conf sets WaylandEnable=true or omits WaylandEnable=false.
+not_applicable_fixtures:
+- fixture_id: fix_1_7_7_na
+  description: gdm3 is not installed or host is a container.
+error_fixtures:
+- fixture_id: fix_1_7_7_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.7/cis_1.7.7.yml).

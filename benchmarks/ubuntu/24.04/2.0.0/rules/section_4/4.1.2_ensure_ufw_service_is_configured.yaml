@@ -1,0 +1,272 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.4_1_2
+cis_id: 4.1.2
+title: Ensure ufw service is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '4'
+subsection_id: '4.1'
+category: Host-Based Firewall
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- ufw
+- section-4
+- subsection-4.1
+- automated
+- nist-sc-7
+description: 'Ensure the ufw service is unmasked, enabled, and active at runtime, /etc/ufw/ufw.conf contains
+  ENABLED=yes, and ufw status reports ''Status: active''.'
+rationale: Enabling the UFW daemon and boot configuration ensures host firewall rules load automatically
+  at startup and actively filter traffic.
+security_objective: Ensure UFW firewall protection is enabled at boot and running.
+impact: Activating UFW without allowing management ports (such as OpenSSH 22/tcp) can sever remote administrative
+  access.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_4/cis_4.1/cis_4.1.2.yml
+  notes: MIT-licensed Syver audit specification for CIS 4.1.2.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_4/cis_4.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 4.1.2.
+source_location: UBUNTU24-CIS-Audit/section_4/cis_4.1/cis_4.1.2.yml | UBUNTU24-CIS/tasks/section_4/cis_4.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High, not an official CIS rating): an inactive firewall
+  provides zero packet filtering.'
+control_family: System and Communications Protection
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- ufw
+required_services: []
+required_capabilities:
+- netfilter
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies:
+- cis.ubuntu.24.04.v2_0_0.4_1_1
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: service_state
+collector_type: service_manager
+required_evidence:
+- evidence_id: ufw_systemd
+  type: service_state
+  source: systemctl is-enabled ufw && systemctl is-active ufw
+  description: Check ufw systemd service enabled and running state.
+  required: true
+- evidence_id: ufw_conf_file
+  type: file_content
+  source: /etc/ufw/ufw.conf
+  description: Check ENABLED=yes in /etc/ufw/ufw.conf.
+  required: true
+- evidence_id: ufw_status_cmd
+  type: command_output
+  source: ufw status
+  description: 'Verify ufw status outputs ''Status: active''.'
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    service_running:
+      type: boolean
+    service_enabled:
+      type: boolean
+    ufw_conf_enabled:
+      type: string
+    ufw_status:
+      type: string
+expected_state:
+  service: ufw
+  running: true
+  enabled: true
+  ufw_conf_enabled: 'yes'
+  ufw_status: active
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: ufw_running
+  field: service_running
+  operator: is_true
+  value: true
+  description: ufw service must be running.
+- condition_id: ufw_enabled
+  field: service_enabled
+  operator: is_true
+  value: true
+  description: ufw service must be enabled.
+- condition_id: ufw_boot_yes
+  field: ufw_conf_enabled
+  operator: equals
+  value: 'yes'
+  description: /etc/ufw/ufw.conf must set ENABLED=yes.
+- condition_id: ufw_active
+  field: ufw_status
+  operator: equals
+  value: active
+  description: ufw status must report active.
+configuration_precedence:
+- /etc/ufw/ufw.conf
+- systemd unit ufw.service
+- ufw status
+privilege_requirements: sudo
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: 'ufw service is enabled and active, /etc/ufw/ufw.conf has ENABLED=yes, and ufw status reports
+    ''Status: active''.'
+  fail_when: ufw service is disabled/inactive, ENABLED=no in /etc/ufw/ufw.conf, or ufw status is inactive.
+  not_applicable_when: Host is a container environment.
+  manual_review_when: Required only if host firewalling is delegated externally or managed via raw nftables.
+  error_when: systemctl or ufw status execution fails.
+  unknown_when: ufw status or systemd state is unavailable.
+  state_layers:
+    effective_runtime: Active netfilter rules and ufw status.
+    declared_config: /etc/ufw/ufw.conf (ENABLED=yes).
+    persistent_reboot: ufw.service enabled in systemd and ENABLED=yes in /etc/ufw/ufw.conf.
+    os_default: Ubuntu disables ufw by default until enabled.
+    override_files:
+    - /etc/ufw/ufw.conf
+    - /etc/default/ufw
+    environment_conditions:
+    - not system_is_container
+    - ufw installed
+remediation_summary: Allow required SSH access (ufw allow OpenSSH), unmask/enable/start ufw.service, and
+  enable UFW (ufw --force enable).
+recommended_state:
+  service: ufw
+  enabled: true
+  active: true
+  /etc/ufw/ufw.conf: ENABLED=yes
+remediation_type: firewall
+remediation_impact: Remote access ports not explicitly permitted will be blocked once default deny is
+  active.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Run ufw disable if an emergency firewall rollback is needed.
+post_remediation_validation:
+- Run ufw status verbose and systemctl is-enabled ufw.
+test_cases:
+- case_id: tc_4_1_2_pass
+  name: 4.1.2 compliant configuration passes
+  description: ufw systemd service is enabled and active, /etc/ufw/ufw.conf has ENABLED=yes, and ufw status
+    reports active.
+  expected_result: PASS
+  fixture_ref: fix_4_1_2_pass
+  evidence:
+    service_running: true
+    service_enabled: true
+    ufw_conf_enabled: 'yes'
+    ufw_status: active
+- case_id: tc_4_1_2_fail
+  name: 4.1.2 non-compliant configuration fails
+  description: ufw service is masked/disabled/inactive or /etc/ufw/ufw.conf has ENABLED=no.
+  expected_result: FAIL
+  fixture_ref: fix_4_1_2_fail
+  evidence:
+    service_running: false
+    service_enabled: false
+    ufw_conf_enabled: 'no'
+    ufw_status: inactive
+- case_id: tc_4_1_2_na
+  name: 4.1.2 not applicable environment
+  description: Host is a container environment.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_4_1_2_na
+  evidence:
+    system_is_container: true
+- case_id: tc_4_1_2_error
+  name: 4.1.2 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_4_1_2_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_4_1_2_pass
+  description: ufw systemd service is enabled and active, /etc/ufw/ufw.conf has ENABLED=yes, and ufw status
+    reports active.
+fail_fixtures:
+- fixture_id: fix_4_1_2_fail
+  description: ufw service is masked/disabled/inactive or /etc/ufw/ufw.conf has ENABLED=no.
+not_applicable_fixtures:
+- fixture_id: fix_4_1_2_na
+  description: Host is a container environment.
+error_fixtures:
+- fixture_id: fix_4_1_2_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_4/cis_4.1/cis_4.1.2.yml).

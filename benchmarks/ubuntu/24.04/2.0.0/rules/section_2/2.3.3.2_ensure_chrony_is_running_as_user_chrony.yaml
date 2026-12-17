@@ -1,0 +1,211 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_3_2
+cis_id: 2.3.3.2
+title: Ensure chrony is running as user _chrony
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.3'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- time-sync
+- chrony
+- least-privilege
+- NIST800-53R5_AU-8
+description: Checks that chrony is configured to drop privileges and run as the unprivileged _chrony user via 'user _chrony'
+  in /etc/chrony/chrony.conf.
+rationale: Running chronyd as the unprivileged _chrony account limits potential impact if a flaw in the NTP daemon is exploited.
+security_objective: Enforce least-privilege execution of the chrony daemon.
+impact: Chrony configuration directories and files must remain readable by the _chrony group/user.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.3.3.2
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.3/cis_2.3.3.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.3.3.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.3/cis_2.3.3.2.yml | UBUNTU24-CIS: tasks/section_2/cis_2.3.3.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): running network-facing daemons as root increases
+  privilege-escalation impact.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- chrony
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: chrony_selected
+  type: package
+  description: Applies when chrony is installed and selected.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: timesyncd_in_use
+  type: package
+  description: Not applicable when systemd-timesyncd is used instead of chrony.
+audit_method: configuration_value
+collector_type: file_content
+required_evidence:
+- evidence_id: chrony_user_directive
+  type: file_content
+  source: /etc/chrony/chrony.conf
+  description: Verify 'user _chrony' directive in /etc/chrony/chrony.conf.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - chrony_user
+  properties:
+    chrony_user:
+      type: string
+expected_state:
+  path: /etc/chrony/chrony.conf
+  user_directive: _chrony
+  regex: ^user _chrony
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: user_is_chrony
+  field: chrony_user
+  operator: equals
+  value: _chrony
+  description: /etc/chrony/chrony.conf specifies 'user _chrony'.
+configuration_precedence:
+- /etc/chrony/chrony.conf
+- /etc/default/chrony
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/chrony/chrony.conf includes 'user _chrony' and chronyd runs under _chrony.
+  fail_when: '''user _chrony'' is absent or overridden to root/another user.'
+  not_applicable_when: systemd-timesyncd is used instead of chrony.
+  manual_review_when: Only when inspecting custom systemd unit User= overrides.
+  error_when: /etc/chrony/chrony.conf cannot be read.
+  unknown_when: Chrony user configuration cannot be determined.
+  state_layers:
+    effective_runtime: ps -ef | grep chronyd effective UID
+    declared_config: /etc/chrony/chrony.conf ('user _chrony')
+    persistent_reboot: /etc/chrony/chrony.conf
+    os_default: Ubuntu chrony package configures user _chrony by default
+    override_files:
+    - /etc/chrony/conf.d/*.conf
+    environment_conditions:
+    - Applicable only when chrony is selected
+remediation_summary: Ensure 'user _chrony' is set in /etc/chrony/chrony.conf and restart chrony.
+recommended_state:
+  path: /etc/chrony/chrony.conf
+  line: user _chrony
+remediation_type: configuration_change
+remediation_impact: Drops chronyd daemon privileges to _chrony after binding sockets.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore previous user directive in /etc/chrony/chrony.conf.
+post_remediation_validation: Verify grep '^user _chrony' /etc/chrony/chrony.conf and ps -eo user,comm | grep chronyd.
+test_cases:
+- case_id: tc_2_3_3_2_pass
+  name: Compliant state passes
+  description: /etc/chrony/chrony.conf contains 'user _chrony'.
+  expected_result: PASS
+  fixture_ref: pass_2_3_3_2
+- case_id: tc_2_3_3_2_fail
+  name: Non-compliant state fails
+  description: /etc/chrony/chrony.conf is missing 'user _chrony' or specifies root.
+  expected_result: FAIL
+  fixture_ref: fail_2_3_3_2
+- case_id: tc_2_3_3_2_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: systemd-timesyncd is used instead of chrony.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_3_3_2
+- case_id: tc_2_3_3_2_error
+  name: Collector error returns ERROR
+  description: Unable to read /etc/chrony/chrony.conf.
+  expected_result: ERROR
+  fixture_ref: err_2_3_3_2
+pass_fixtures:
+- fixture_id: pass_2_3_3_2
+  description: /etc/chrony/chrony.conf contains 'user _chrony'.
+  path: /etc/chrony/chrony.conf
+fail_fixtures:
+- fixture_id: fail_2_3_3_2
+  description: /etc/chrony/chrony.conf is missing 'user _chrony' or specifies root.
+  path: /etc/chrony/chrony.conf
+not_applicable_fixtures:
+- fixture_id: na_2_3_3_2
+  description: systemd-timesyncd is used instead of chrony.
+error_fixtures:
+- fixture_id: err_2_3_3_2
+  description: Unable to read /etc/chrony/chrony.conf.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

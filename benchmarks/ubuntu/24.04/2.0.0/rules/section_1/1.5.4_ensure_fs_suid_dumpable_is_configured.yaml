@@ -1,0 +1,239 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_5_4
+cis_id: 1.5.4
+title: Ensure fs.suid_dumpable is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.5'
+category: Process Hardening
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- coredump
+- section-1
+- subsection-1.5
+- automated
+- nist-cm-6
+description: Ensure sysctl parameter fs.suid_dumpable is set to 0 both in the live kernel and persistently
+  in /etc/sysctl.conf or /etc/sysctl.d/*.conf (e.g., /etc/sysctl.d/98_cis_kernel.conf).
+rationale: Prevent setuid/privileged processes from generating core dumps.
+security_objective: Enforce fs.suid_dumpable = 0 in kernel runtime and persistent sysctl config.
+impact: Minimal operational impact on standard Ubuntu workloads.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.5/cis_1.5.4.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.5.4.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.5.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.5.4.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.5/cis_1.5.4.yml | UBUNTU24-CIS/tasks/section_1/cis_1.5.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High, not an official CIS rating): reflects process memory/kernel
+  information disclosure or TOCTOU exploitation risk.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities:
+- sysctl
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: kernel_parameter
+collector_type: sysctl
+required_evidence:
+- evidence_id: sysctl_live
+  type: sysctl_value
+  source: sysctl fs.suid_dumpable
+  description: Inspect active kernel value for fs.suid_dumpable.
+  required: true
+- evidence_id: sysctl_conf
+  type: file_content
+  source: /etc/sysctl.conf and /etc/sysctl.d/*.conf
+  description: Inspect persisted configuration lines for fs.suid_dumpable.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    runtime_value:
+      type: string
+    configured_value:
+      type: string
+expected_state:
+  parameter: fs.suid_dumpable
+  allowed_values:
+  - '0'
+  recommended_value: '0'
+  sysctl_file: /etc/sysctl.d/98_cis_kernel.conf
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: live_ok
+  field: runtime_value
+  operator: equals
+  value: '0'
+  description: Live fs.suid_dumpable must match ['0'].
+- condition_id: conf_ok
+  field: configured_value
+  operator: equals
+  value: '0'
+  description: Persisted fs.suid_dumpable must match ['0'].
+configuration_precedence:
+- /etc/sysctl.d/*.conf
+- /run/sysctl.d/*.conf
+- /usr/lib/sysctl.d/*.conf
+- /etc/sysctl.conf
+- /proc/sys/fs/suid_dumpable
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Live fs.suid_dumpable and persisted sysctl configuration both equal 0.
+  fail_when: Live fs.suid_dumpable or persisted sysctl configuration is missing or outside ['0'].
+  not_applicable_when: Host is a container environment.
+  manual_review_when: Required only if custom kernel excludes this sysctl interface.
+  error_when: sysctl query or /etc/sysctl.d inspection fails.
+  unknown_when: Runtime or persisted parameter value is unavailable.
+  state_layers:
+    effective_runtime: /proc/sys/fs/suid_dumpable
+    declared_config: /etc/sysctl.d/98_cis_kernel.conf
+    persistent_reboot: Loaded at boot by systemd-sysctl.service.
+    os_default: Ubuntu 24.04 defaults vary by parameter; explicit sysctl drop-in ensures enforcement.
+    override_files:
+    - /etc/sysctl.conf
+    - /etc/sysctl.d/*.conf
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Configure fs.suid_dumpable = 0 in /etc/sysctl.d/98_cis_kernel.conf and apply with
+  sysctl -w fs.suid_dumpable=0.
+recommended_state:
+  fs.suid_dumpable: '0'
+remediation_type: kernel_sysctl
+remediation_impact: Minimal impact for standard server and workstation workloads.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove or adjust fs.suid_dumpable in /etc/sysctl.d/98_cis_kernel.conf and run sysctl --system.
+post_remediation_validation:
+- Run sysctl fs.suid_dumpable and verify output matches ['0'].
+test_cases:
+- case_id: tc_1_5_4_pass
+  name: 1.5.4 compliant configuration passes
+  description: fs.suid_dumpable is 0 in live kernel and persisted sysctl configuration.
+  expected_result: PASS
+  fixture_ref: fix_1_5_4_pass
+  evidence:
+    runtime_value: '0'
+    configured_value: '0'
+- case_id: tc_1_5_4_fail
+  name: 1.5.4 non-compliant configuration fails
+  description: fs.suid_dumpable is not set to ['0'] or has conflicting sysctl config.
+  expected_result: FAIL
+  fixture_ref: fix_1_5_4_fail
+  evidence:
+    runtime_value: '1'
+    configured_value: '1'
+- case_id: tc_1_5_4_na
+  name: 1.5.4 not applicable environment
+  description: Host is a container environment without independent sysctl kernel tuning.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_5_4_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_5_4_error
+  name: 1.5.4 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_5_4_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_5_4_pass
+  description: fs.suid_dumpable is 0 in live kernel and persisted sysctl configuration.
+fail_fixtures:
+- fixture_id: fix_1_5_4_fail
+  description: fs.suid_dumpable is not set to ['0'] or has conflicting sysctl config.
+not_applicable_fixtures:
+- fixture_id: fix_1_5_4_na
+  description: Host is a container environment without independent sysctl kernel tuning.
+error_fixtures:
+- fixture_id: fix_1_5_4_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.5/cis_1.5.4.yml).

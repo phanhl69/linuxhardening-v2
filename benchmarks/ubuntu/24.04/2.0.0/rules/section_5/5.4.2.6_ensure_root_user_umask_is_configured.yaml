@@ -1,0 +1,209 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_6
+cis_id: 5.4.2.6
+title: Ensure root user umask is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.4'
+category: User Accounts and Environment
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- section-5
+- shadow_suite
+- subsection-5.4
+description: Verify that root's umask in /root/.profile and /root/.bashrc is 0027 or more restrictive (no permissive umask
+  lines).
+rationale: Restricting root's default file creation mask prevents accidental exposure of sensitive files created during administration.
+security_objective: Ensure root creates files with mode 0640/0750 or more restrictive by default.
+impact: Newly created files by root will not grant world permissions (or group write).
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.4.2.6
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.4.2/cis_5.4.2.6.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.4.2.x.yml#L254
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.4.2/cis_5.4.2.6.yml; UBUNTU24-CIS: tasks/section_5/cis_5.4.2.x.yml#L254'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): A permissive root umask can cause newly
+  created administrative files to be readable or writable by non-root users.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- /root/.profile or /root/.bashrc exists
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: root_umask
+  type: command_output
+  source: grep -Psi '^\h*umask\h+...' /root/.profile /root/.bashrc
+  description: Permissive umask settings in /root/.profile and /root/.bashrc.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    permissive_umask_found:
+      type: boolean
+expected_state:
+  max_permissive_umask: '0027'
+  permissive_umask_found: false
+evaluation_operator: is_false
+evaluation_conditions:
+- condition_id: c_5426_um
+  field: permissive_umask_found
+  operator: is_false
+  value: true
+  description: No umask looser than 0027 is set in /root/.profile or /root/.bashrc.
+configuration_precedence:
+- /root/.bashrc
+- /root/.profile
+- /etc/profile
+- /etc/login.defs
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: No umask looser than 0027 is present in /root/.profile or /root/.bashrc.
+  fail_when: A umask looser than 0027 (such as 0022) is present in /root/.profile or /root/.bashrc.
+  not_applicable_when: Not applicable only if root home directory files are absent and global umask applies.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /root/.profile or /root/.bashrc.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Root interactive shell umask
+    declared_config: /root/.profile and /root/.bashrc
+    persistent_reboot: Persists across root logins
+    os_default: Ubuntu /root/.profile often defaults to umask 022
+    override_files:
+    - /root/.bashrc
+    - /root/.profile
+    environment_conditions: []
+remediation_summary: Set 'umask 0027' (or remove looser umask lines) in /root/.profile and /root/.bashrc.
+recommended_state:
+  umask: '0027'
+remediation_type: configuration_change
+remediation_impact: Files installed/created manually by root without explicit chmod inherit 0640/0750.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore umask in /root/.profile and /root/.bashrc.
+post_remediation_validation: Verify grep -i umask /root/.profile /root/.bashrc.
+test_cases:
+- case_id: tc_5_4_2_6_pass
+  name: 5.4.2.6_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_4_2_6_pass
+  evidence:
+    permissive_umask_found: false
+- case_id: tc_5_4_2_6_fail
+  name: 5.4.2.6_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_4_2_6_fail
+  evidence:
+    permissive_umask_found: true
+- case_id: tc_5_4_2_6_na
+  name: 5.4.2.6_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_4_2_6_na
+  evidence:
+    applicable: false
+- case_id: tc_5_4_2_6_error
+  name: 5.4.2.6_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_4_2_6_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_4_2_6_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_4_2_6_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_4_2_6_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_4_2_6_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.4.2.6 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

@@ -1,0 +1,219 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_3_1
+cis_id: 2.3.3.1
+title: Ensure chrony is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.3'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- time-sync
+- chrony
+- NIST800-53R5_AU-12
+- NIST800-53R5_AU-3
+description: Checks that chrony is configured with authorized pool or server time sources in /etc/chrony/chrony.conf or /etc/chrony/sources.d/*.sources.
+rationale: Configuring explicit, authorized NTP servers/pools ensures reliable time synchronization from trusted sources.
+security_objective: Ensure chrony synchronizes only with approved NTP servers or pools.
+impact: Chrony will synchronize time using the specified server/pool entries.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.3.3.1
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.3/cis_2.3.3.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.3.3.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.3/cis_2.3.3.1.yml | UBUNTU24-CIS: tasks/section_2/cis_2.3.3.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): unconfigured or untrusted NTP sources degrade
+  log and cryptographic integrity.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- chrony
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: chrony_selected
+  type: package
+  description: Applies when chrony is the selected time synchronization daemon.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: timesyncd_in_use
+  type: package
+  description: Not applicable when systemd-timesyncd is used instead of chrony.
+audit_method: configuration_value
+collector_type: file_content
+required_evidence:
+- evidence_id: chrony_sources
+  type: file_content
+  source: /etc/chrony/chrony.conf and /etc/chrony/sources.d/*.sources
+  description: pool and server directives in chrony configuration.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - pool_or_server_directives
+  properties:
+    pool_or_server_directives:
+      type: array
+      items:
+        type: string
+expected_state:
+  chrony_conf: /etc/chrony/chrony.conf
+  sourcedir: /etc/chrony/sources.d
+  sources_files:
+  - /etc/chrony/sources.d/pool.sources
+  - /etc/chrony/sources.d/server.sources
+  directive_patterns:
+  - ^pool\s+\S+
+  - ^server\s+\S+
+evaluation_operator: not_equals
+evaluation_conditions:
+- condition_id: chrony_sources_present
+  field: pool_or_server_directives
+  operator: not_equals
+  value: []
+  description: At least one authorized pool or server directive is configured.
+configuration_precedence:
+- /etc/chrony/chrony.conf
+- /etc/chrony/sources.d/*.sources
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Chrony defines authorized pool or server time sources via /etc/chrony/chrony.conf or /etc/chrony/sources.d/*.sources.
+  fail_when: No valid pool or server directives are configured for chrony.
+  not_applicable_when: systemd-timesyncd is used instead of chrony.
+  manual_review_when: Only when reviewing site-specific authorized NTP server addresses.
+  error_when: Chrony configuration files are unreadable or malformed.
+  unknown_when: Chrony installation or configuration state cannot be determined.
+  state_layers:
+    effective_runtime: chronyc sources
+    declared_config: /etc/chrony/chrony.conf and /etc/chrony/sources.d/*.sources
+    persistent_reboot: Chrony configuration files loaded at service start
+    os_default: Default Ubuntu chrony.conf references Ubuntu NTP pools
+    override_files:
+    - /etc/chrony/sources.d/pool.sources
+    - /etc/chrony/sources.d/server.sources
+    environment_conditions:
+    - Applicable only when chrony is selected
+remediation_summary: Configure authorized pool/server entries in /etc/chrony/sources.d/ and include 'sourcedir /etc/chrony/sources.d'
+  in /etc/chrony/chrony.conf.
+recommended_state:
+  chrony_conf_sourcedir: /etc/chrony/sources.d
+  sources_configured: true
+remediation_type: configuration_change
+remediation_impact: Directs chronyd to synchronize with organizational time servers.
+change_risk: Low
+approval_required: false
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore previous /etc/chrony/chrony.conf and sources.d files and restart chrony.
+post_remediation_validation: Run chronyc sources and confirm configured servers are reachable.
+test_cases:
+- case_id: tc_2_3_3_1_pass
+  name: Compliant state passes
+  description: pool.sources and server.sources define authorized NTP sources.
+  expected_result: PASS
+  fixture_ref: pass_2_3_3_1
+- case_id: tc_2_3_3_1_fail
+  name: Non-compliant state fails
+  description: No pool or server entries exist in chrony configuration.
+  expected_result: FAIL
+  fixture_ref: fail_2_3_3_1
+- case_id: tc_2_3_3_1_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: systemd-timesyncd is used instead of chrony.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_3_3_1
+- case_id: tc_2_3_3_1_error
+  name: Collector error returns ERROR
+  description: Unable to read /etc/chrony/chrony.conf.
+  expected_result: ERROR
+  fixture_ref: err_2_3_3_1
+pass_fixtures:
+- fixture_id: pass_2_3_3_1
+  description: pool.sources and server.sources define authorized NTP sources.
+  path: /etc/chrony/chrony.conf
+fail_fixtures:
+- fixture_id: fail_2_3_3_1
+  description: No pool or server entries exist in chrony configuration.
+  path: /etc/chrony/chrony.conf
+not_applicable_fixtures:
+- fixture_id: na_2_3_3_1
+  description: systemd-timesyncd is used instead of chrony.
+error_fixtures:
+- fixture_id: err_2_3_3_1
+  description: Unable to read /etc/chrony/chrony.conf.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

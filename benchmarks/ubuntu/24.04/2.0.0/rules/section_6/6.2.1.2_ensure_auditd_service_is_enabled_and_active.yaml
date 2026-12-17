@@ -1,0 +1,216 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_2
+cis_id: 6.2.1.2
+title: Ensure auditd service is enabled and active
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- auditd
+- automated
+- section-6
+- subsection-6.2
+description: Verify that the auditd service is enabled and actively running.
+rationale: An active auditd service drains kernel audit buffers to /var/log/audit/audit.log and applies on-disk rules at boot.
+security_objective: Ensure auditd.service is enabled and running.
+impact: Audit log generation consumes disk I/O and storage in /var/log/audit.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.1.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.1/cis_6.2.1.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.1.x.yml#L36
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.1/cis_6.2.1.2.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.1.x.yml#L36'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High; not an official CIS rating): If auditd is disabled or stopped, configured
+  audit rules are not persisted to audit logs.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Package auditd is installed
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_auditd
+  type: environment
+  description: System is a container without dedicated kernel audit namespace support.
+audit_method: service_state
+collector_type: systemd_unit
+required_evidence:
+- evidence_id: svc_auditd
+  type: service_status
+  source: systemctl is-active auditd && systemctl is-enabled auditd
+  description: Active and enabled state of auditd.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    running:
+      type: boolean
+    enabled:
+      type: boolean
+expected_state:
+  unit: auditd
+  running: true
+  enabled: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6212_run
+  field: running
+  operator: is_true
+  value: true
+  description: auditd service is running.
+- condition_id: c_6212_en
+  field: enabled
+  operator: is_true
+  value: true
+  description: auditd service is enabled.
+configuration_precedence:
+- /etc/systemd/system/
+- /lib/systemd/system/auditd.service
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: auditd service is active and enabled.
+  fail_when: auditd service is stopped, disabled, or masked.
+  not_applicable_when: Host is a container without kernel audit support.
+  manual_review_when: Not applicable for automated check.
+  error_when: systemctl failed or timed out.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: systemd unit active state
+    declared_config: systemd unit enablement
+    persistent_reboot: Persists across reboots
+    os_default: Enabled when auditd package is installed
+    override_files: []
+    environment_conditions: []
+remediation_summary: Unmask, enable, and start auditd via systemctl enable --now auditd.
+recommended_state:
+  unit: auditd
+  running: true
+  enabled: true
+remediation_type: service_management
+remediation_impact: Starts audit event collection.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Disable/stop auditd if required.
+post_remediation_validation: Run systemctl status auditd.
+test_cases:
+- case_id: tc_6_2_1_2_pass
+  name: 6.2.1.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_2_1_2_pass
+  evidence:
+    running: true
+    enabled: true
+- case_id: tc_6_2_1_2_fail
+  name: 6.2.1.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_2_1_2_fail
+  evidence:
+    running: false
+    enabled: false
+- case_id: tc_6_2_1_2_na
+  name: 6.2.1.2_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_1_2_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_1_2_error
+  name: 6.2.1.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_1_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_2_1_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_1_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_2_1_2_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_2_1_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.1.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

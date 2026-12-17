@@ -1,0 +1,229 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.7_1_13
+cis_id: 7.1.13
+title: Ensure SUID and SGID files are reviewed
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '7'
+subsection_id: '7.1'
+category: System Maintenance
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- system-maintenance
+- suid
+- sgid
+- manual
+- dpkg-verify
+- NIST800-53R5_AC-3
+- NIST800-53R5_CM-1
+- NIST800-53R5_CM-2
+- NIST800-53R5_CM-6
+- NIST800-53R5_CM-7
+- NIST800-53R5_IA-5
+- NIST800-53R5_MP-2
+description: Requires enumerating all SUID and SGID executable files on local mounts, verifying package ownership and checksum
+  integrity (dpkg -S / dpkg -V), and manually confirming that every SUID/SGID binary is authorized.
+rationale: Unauthorized or modified SUID/SGID executables allow local unprivileged users to elevate privileges to root or
+  privileged groups.
+security_objective: Ensure only authorized, unmodified SUID and SGID binaries exist on the host.
+impact: Removing SUID/SGID bits from required system tools (e.g., sudo, passwd, mount) can break normal administration.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 7.1.13
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_7/cis_7.1/cis_7.1.13.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_7/cis_7.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_7/cis_7.1/cis_7.1.13.yml | UBUNTU24-CIS: tasks/section_7/cis_7.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): rogue or tampered SUID/SGID binaries provide immediate
+  local privilege escalation paths.'
+control_family: System Integrity
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: nosuid_mounts_excluded
+  type: filesystem
+  description: Mounts with nosuid/noexec or virtual/remote filesystems are excluded from executable SUID checks.
+audit_method: manual_verification
+collector_type: manual_filesystem_scan
+required_evidence:
+- evidence_id: suid_sgid_list
+  type: command_output
+  source: find <local_mounts> -xdev -type f ( -perm -4000 -o -perm -2000 )
+  description: Inventory of SUID/SGID binaries.
+  required: true
+- evidence_id: dpkg_integrity
+  type: command_output
+  source: dpkg -S and dpkg -V for each discovered binary
+  description: Package ownership and MD5 integrity verification.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - suid_sgid_files
+  - unpackaged_or_modified_files
+  properties:
+    suid_sgid_files:
+      type: array
+      items:
+        type: string
+    unpackaged_or_modified_files:
+      type: array
+      items:
+        type: string
+expected_state:
+  unreviewed_suid_sgid_files: []
+  unpackaged_suid_sgid_files: []
+  package_checksum_mismatches: []
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: suid_sgid_reviewed
+  field: suid_sgid_files
+  operator: manual
+  value: approved
+  description: Reviewer verifies every SUID/SGID binary is package-verified and authorized.
+configuration_precedence:
+- Local executable mounts (not nosuid/noexec)
+- dpkg database
+privilege_requirements: read_only_root
+timeout: 300
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements:
+  required: true
+  instructions: List all SUID (-4000) and SGID (-2000) files on local mounts without nosuid, verify each against dpkg -S /
+    dpkg -V, and confirm all binaries are authorized.
+  evidence_to_collect:
+  - Full list of SUID/SGID files from find
+  - dpkg -S and dpkg -V verification results
+  - Approved SUID/SGID baseline
+  review_criteria:
+  - No unauthorized or unpackaged SUID/SGID binaries exist
+  - All packaged SUID/SGID binaries pass dpkg -V integrity verification
+  reviewer_role: System Administrator / Security Analyst
+evaluation_logic:
+  pass_when: All SUID/SGID binaries pass integrity verification and are explicitly authorized by human review.
+  fail_when: An unauthorized, unpackaged, or modified SUID/SGID binary is present.
+  not_applicable_when: Files reside only on nosuid/noexec or excluded virtual/remote mounts.
+  manual_review_when: Always requires manual sign-off against the authorized SUID/SGID baseline.
+  error_when: Filesystem scan or dpkg verification fails or times out.
+  unknown_when: SUID/SGID inventory or baseline approval is unavailable.
+  state_layers:
+    effective_runtime: SUID/SGID mode bits on local filesystem executables
+    declared_config: dpkg package manifests and site SUID/SGID whitelist
+    persistent_reboot: Persisted in filesystem inodes
+    os_default: Standard Ubuntu packages include known SUID/SGID tools (e.g., sudo, su, passwd)
+    override_files: []
+    environment_conditions:
+    - Excludes nosuid/noexec mounts and virtual filesystems
+remediation_summary: Investigate unexpected or modified SUID/SGID files; remove rogue binaries or strip SUID/SGID bits (chmod
+  u-s / g-s) where unauthorized.
+recommended_state: Only authorized, integrity-verified SUID/SGID executables present.
+remediation_type: manual
+remediation_impact: Removing SUID/SGID bits from standard tools can break user privilege workflows; verify before altering.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Reinstall owning package via apt --reinstall or restore permissions if needed.
+post_remediation_validation: Re-run SUID/SGID scan and dpkg -V checks and record review sign-off.
+test_cases:
+- case_id: tc_7_1_13_manual_review
+  name: Manual review required without prior sign-off
+  description: Verify manual review state triggers MANUAL_REVIEW for 7.1.13.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: pass_7_1_13
+- case_id: tc_7_1_13_fail
+  name: Non-compliant state identified during review
+  description: Unpackaged SUID binary /usr/local/bin/helper found.
+  expected_result: FAIL
+  fixture_ref: fail_7_1_13
+- case_id: tc_7_1_13_error
+  name: Evidence collection error
+  description: find scan timed out.
+  expected_result: ERROR
+  fixture_ref: err_7_1_13
+pass_fixtures:
+- fixture_id: pass_7_1_13
+  description: All SUID/SGID binaries match dpkg -V and approved baseline.
+fail_fixtures:
+- fixture_id: fail_7_1_13
+  description: Unpackaged SUID binary /usr/local/bin/helper found.
+not_applicable_fixtures:
+- fixture_id: na_7_1_13
+  description: Mount is mounted with nosuid and noexec.
+error_fixtures:
+- fixture_id: err_7_1_13
+  description: find scan timed out.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

@@ -1,0 +1,224 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_4
+cis_id: 7.2.4
+title: Ensure shadow group is empty
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '7'
+subsection_id: '7.2'
+category: System Maintenance
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- system-maintenance
+- groups
+- shadow
+- access-control
+- NIST800-53R5_IA-5
+description: Checks that the 'shadow' group in /etc/group has no members and that no user in /etc/passwd has the shadow group's
+  GID as their primary group.
+rationale: Any user belonging to the shadow group can read /etc/shadow, exposing all local password hashes to offline cracking.
+security_objective: Prevent unauthorized read access to /etc/shadow via group membership.
+impact: Applications requiring shadow-group read access (e.g., unix_chkpwd uses SGID binary) continue working via SGID helpers
+  rather than user group membership.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 7.2.4
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_7/cis_7.2/cis_7.2.4.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_7/cis_7.2.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_7/cis_7.2/cis_7.2.4.yml | UBUNTU24-CIS: tasks/section_7/cis_7.2.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): members of the shadow group can read /etc/shadow
+  password hashes.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: none_standard
+  type: policy
+  description: Standard Ubuntu systems define the shadow group in /etc/group.
+audit_method: user_group_attributes
+collector_type: file_content
+required_evidence:
+- evidence_id: shadow_group_members
+  type: file_content
+  source: /etc/group (shadow line)
+  description: Supplementary members of the shadow group.
+  required: true
+- evidence_id: shadow_primary_users
+  type: command_output
+  source: 'awk -F: -v g="$(getent group shadow | cut -d: -f3)" ''(g != "" && $4 == g) {print $1}'' /etc/passwd'
+  description: Users whose primary GID equals the shadow GID.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - shadow_members
+  - shadow_primary_users
+  properties:
+    shadow_members:
+      type: array
+      items:
+        type: string
+    shadow_primary_users:
+      type: array
+      items:
+        type: string
+expected_state:
+  shadow_members: []
+  shadow_primary_users: []
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: no_shadow_members
+  field: shadow_members
+  operator: equals
+  value: []
+  description: shadow group in /etc/group has no members.
+- condition_id: no_shadow_primary_gid
+  field: shadow_primary_users
+  operator: equals
+  value: []
+  description: No user has shadow as primary group.
+configuration_precedence:
+- /etc/group
+- /etc/passwd
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: The shadow group in /etc/group has no listed members and no user in /etc/passwd uses the shadow GID as primary
+    group.
+  fail_when: One or more users are members of shadow in /etc/group or have shadow as their primary GID in /etc/passwd.
+  not_applicable_when: Not applicable conditions do not exist on standard Linux hosts.
+  manual_review_when: Only when investigating a custom PAM/authentication helper using shadow group.
+  error_when: Reading /etc/group or /etc/passwd fails.
+  unknown_when: shadow group membership cannot be determined.
+  state_layers:
+    effective_runtime: getent group shadow and /etc/passwd primary GID lookup
+    declared_config: /etc/group shadow entry (^shadow:x:\d+:$)
+    persistent_reboot: Persisted in /etc/group and /etc/passwd
+    os_default: Ubuntu creates shadow group empty by default
+    override_files: []
+    environment_conditions: []
+remediation_summary: Remove all members from the shadow group in /etc/group and change primary GID via usermod -g for any
+  affected users.
+recommended_state:
+  shadow_members: []
+  shadow_primary_users: []
+remediation_type: access_control
+remediation_impact: Revokes direct /etc/shadow read access from non-root users.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore backed-up /etc/group or user primary GID if required.
+post_remediation_validation: Confirm /etc/group shadow line ends with ':' and no /etc/passwd user uses shadow GID.
+test_cases:
+- case_id: tc_7_2_4_pass
+  name: Compliant state passes
+  description: shadow group has no members and no user has shadow primary GID.
+  expected_result: PASS
+  fixture_ref: pass_7_2_4
+- case_id: tc_7_2_4_fail
+  name: Non-compliant state fails
+  description: User 'scanner' is listed in shadow:x:42:scanner.
+  expected_result: FAIL
+  fixture_ref: fail_7_2_4
+- case_id: tc_7_2_4_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Non-standard system without shadow group.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_7_2_4
+- case_id: tc_7_2_4_error
+  name: Collector error returns ERROR
+  description: Failed to query /etc/group.
+  expected_result: ERROR
+  fixture_ref: err_7_2_4
+pass_fixtures:
+- fixture_id: pass_7_2_4
+  description: shadow group has no members and no user has shadow primary GID.
+  path: /etc/group
+fail_fixtures:
+- fixture_id: fail_7_2_4
+  description: User 'scanner' is listed in shadow:x:42:scanner.
+  path: /etc/group
+not_applicable_fixtures:
+- fixture_id: na_7_2_4
+  description: Non-standard system without shadow group.
+error_fixtures:
+- fixture_id: err_7_2_4
+  description: Failed to query /etc/group.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

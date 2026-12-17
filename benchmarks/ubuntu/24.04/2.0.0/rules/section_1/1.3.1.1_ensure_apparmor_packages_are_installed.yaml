@@ -1,0 +1,227 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_3_1_1
+cis_id: 1.3.1.1
+title: Ensure apparmor packages are installed
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.3'
+category: Mandatory Access Control
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- apparmor
+- section-1
+- subsection-1.3
+- automated
+- nist-ac-3
+description: Ensure the apparmor and apparmor-utils packages are installed on the system.
+rationale: AppArmor provides mandatory access control (MAC) confinement for applications; apparmor-utils
+  supplies profile management utilities such as aa-enforce and apparmor_status.
+security_objective: Ensure AppArmor kernel LSM tooling and profiles are installed.
+impact: Minimal impact; packages are lightweight and standard on Ubuntu.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.3.1/cis_1.3.1.1.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.3.1.1.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.3.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.3.1.1.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.3.1/cis_1.3.1.1.yml | UBUNTU24-CIS/tasks/section_1/cis_1.3.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High, not an official CIS rating): without AppArmor packages,
+  MAC confinement cannot be managed.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: package_state
+collector_type: package_manager
+required_evidence:
+- evidence_id: dpkg_apparmor
+  type: package_query
+  source: dpkg-query -s apparmor apparmor-utils
+  description: Confirm apparmor and apparmor-utils are installed.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    apparmor_installed:
+      type: boolean
+    apparmor_utils_installed:
+      type: boolean
+expected_state:
+  packages:
+  - apparmor
+  - apparmor-utils
+  installed: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: pkg_apparmor
+  field: apparmor_installed
+  operator: is_true
+  value: true
+  description: apparmor must be installed.
+- condition_id: pkg_apparmor_utils
+  field: apparmor_utils_installed
+  operator: is_true
+  value: true
+  description: apparmor-utils must be installed.
+configuration_precedence:
+- /var/lib/dpkg/status
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both apparmor and apparmor-utils are installed.
+  fail_when: Either apparmor or apparmor-utils is not installed.
+  not_applicable_when: Target host is a container environment.
+  manual_review_when: Required only if an alternative approved MAC framework (e.g., SELinux) replaces
+    AppArmor.
+  error_when: dpkg/apt package query fails.
+  unknown_when: Package installation status cannot be determined.
+  state_layers:
+    effective_runtime: Installed package status from dpkg-query.
+    declared_config: /var/lib/dpkg/status.
+    persistent_reboot: Installed packages persist across reboots.
+    os_default: apparmor is preinstalled on Ubuntu 24.04; apparmor-utils may need installation.
+    override_files: []
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Install apparmor and apparmor-utils via apt install apparmor apparmor-utils.
+recommended_state:
+  apparmor: installed
+  apparmor-utils: installed
+remediation_type: package_management
+remediation_impact: Minimal operational impact.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove apparmor-utils if unneeded (do not remove apparmor on hardened hosts).
+post_remediation_validation:
+- Verify dpkg-query -s apparmor apparmor-utils shows install ok installed.
+test_cases:
+- case_id: tc_1_3_1_1_pass
+  name: 1.3.1.1 compliant configuration passes
+  description: Both apparmor and apparmor-utils packages are installed.
+  expected_result: PASS
+  fixture_ref: fix_1_3_1_1_pass
+  evidence:
+    apparmor_installed: true
+    apparmor_utils_installed: true
+- case_id: tc_1_3_1_1_fail
+  name: 1.3.1.1 non-compliant configuration fails
+  description: apparmor or apparmor-utils is missing.
+  expected_result: FAIL
+  fixture_ref: fix_1_3_1_1_fail
+  evidence:
+    apparmor_installed: true
+    apparmor_utils_installed: false
+- case_id: tc_1_3_1_1_na
+  name: 1.3.1.1 not applicable environment
+  description: Host is a container environment.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_3_1_1_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_3_1_1_error
+  name: 1.3.1.1 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_3_1_1_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_3_1_1_pass
+  description: Both apparmor and apparmor-utils packages are installed.
+fail_fixtures:
+- fixture_id: fix_1_3_1_1_fail
+  description: apparmor or apparmor-utils is missing.
+not_applicable_fixtures:
+- fixture_id: fix_1_3_1_1_na
+  description: Host is a container environment.
+error_fixtures:
+- fixture_id: fix_1_3_1_1_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.3.1/cis_1.3.1.1.yml).

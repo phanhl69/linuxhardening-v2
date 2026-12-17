@@ -1,0 +1,221 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_2
+cis_id: 6.1.2.2
+title: Ensure rsyslog service is enabled and active
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- rsyslog
+- section-6
+- subsection-6.1
+description: Verify that the rsyslog service is enabled and actively running when rsyslog is used.
+rationale: An active rsyslog daemon ensures continuous syslog recording and forwarding.
+security_objective: Ensure rsyslog.service is enabled and running.
+impact: None when rsyslog is the chosen logging service.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L38
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.2.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L38'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): An inactive or disabled rsyslog daemon
+  stops writing and forwarding syslog events.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- rsyslog is selected as the host syslog service (ubtu24cis_syslog_service == 'rsyslog')
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: rsyslog_not_selected
+  type: config
+  description: System uses systemd-journald exclusively instead of rsyslog.
+audit_method: service_state
+collector_type: systemd_unit
+required_evidence:
+- evidence_id: svc_rsyslog
+  type: service_status
+  source: systemctl is-active rsyslog && systemctl is-enabled rsyslog
+  description: Running and enabled state of rsyslog.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    running:
+      type: boolean
+    enabled:
+      type: boolean
+expected_state:
+  unit: rsyslog
+  running: true
+  enabled: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_6122_run
+  field: running
+  operator: is_true
+  value: true
+  description: rsyslog service is running.
+- condition_id: c_6122_en
+  field: enabled
+  operator: is_true
+  value: true
+  description: rsyslog service is enabled.
+configuration_precedence:
+- /etc/systemd/system/
+- /lib/systemd/system/rsyslog.service
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: rsyslog service is active and enabled.
+  fail_when: rsyslog service is stopped, disabled, or masked.
+  not_applicable_when: Host uses systemd-journald exclusively.
+  manual_review_when: Not applicable for automated check.
+  error_when: systemctl failed or timed out.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: systemd unit active state
+    declared_config: systemd unit enablement
+    persistent_reboot: Persists across reboots
+    os_default: Enabled upon rsyslog package installation
+    override_files: []
+    environment_conditions:
+    - Conditional on ubtu24cis_syslog_service == rsyslog
+remediation_summary: Unmask, enable, and start rsyslog via systemctl enable --now rsyslog.
+recommended_state:
+  unit: rsyslog
+  enabled: true
+  running: true
+remediation_type: service_management
+remediation_impact: Starts syslog collection daemon.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Disable/stop rsyslog if switching back to journald-only mode.
+post_remediation_validation: Run systemctl status rsyslog.
+test_cases:
+- case_id: tc_6_1_2_2_pass
+  name: 6.1.2.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_1_2_2_pass
+  evidence:
+    running: true
+    enabled: true
+- case_id: tc_6_1_2_2_fail
+  name: 6.1.2.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_1_2_2_fail
+  evidence:
+    running: false
+    enabled: false
+- case_id: tc_6_1_2_2_na
+  name: 6.1.2.2_not_applicable_when_precondition_unmet
+  description: Host uses journald-only logging.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_2_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_2_error
+  name: 6.1.2.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_1_2_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_2_na
+  description: Host uses journald-only logging.
+error_fixtures:
+- fixture_id: fix_6_1_2_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

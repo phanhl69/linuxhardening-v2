@@ -1,0 +1,199 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_1
+cis_id: 5.4.3.1
+title: Ensure nologin is not listed in /etc/shells
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.4'
+category: User Accounts and Environment
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- automated
+- section-5
+- shells
+- subsection-5.4
+description: Verify that nologin (e.g., /usr/sbin/nologin or /sbin/nologin) is not listed as an active entry in /etc/shells.
+rationale: PAM modules (such as pam_shells) consult /etc/shells to determine whether an account is permitted to log in; listing
+  nologin defeats that check.
+security_objective: Ensure /etc/shells excludes nologin.
+impact: Accounts assigned nologin will be rejected by services enforcing pam_shells.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.4.3.1
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.4.3/cis_5.4.3.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.4.3.x.yml#L3
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.4.3/cis_5.4.3.1.yml; UBUNTU24-CIS: tasks/section_5/cis_5.4.3.x.yml#L3'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low; not an official CIS rating): Listing nologin in /etc/shells causes services
+  like pam_shells to treat nologin as a valid shell.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- /etc/shells exists
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: etc_shells_nologin
+  type: file_content
+  source: /etc/shells
+  description: Lines in /etc/shells matching /nologin.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    nologin_in_shells:
+      type: boolean
+expected_state:
+  nologin_listed: false
+evaluation_operator: is_false
+evaluation_conditions:
+- condition_id: c_5431_nl
+  field: nologin_in_shells
+  operator: is_false
+  value: true
+  description: No uncommented /nologin line exists in /etc/shells.
+configuration_precedence:
+- /etc/shells
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: /etc/shells contains no uncommented */nologin entry.
+  fail_when: /etc/shells lists */nologin as a valid shell.
+  not_applicable_when: Not applicable only if /etc/shells does not exist.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/shells.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: pam_shells / getusershell() reads /etc/shells
+    declared_config: /etc/shells
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu /etc/shells excludes nologin by default
+    override_files: []
+    environment_conditions: []
+remediation_summary: Remove or comment out any */nologin line in /etc/shells.
+recommended_state:
+  nologin_listed: false
+remediation_type: configuration_change
+remediation_impact: None for standard services.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /etc/shells from backup.
+post_remediation_validation: Verify grep -E '/nologin' /etc/shells returns empty.
+test_cases:
+- case_id: tc_5_4_3_1_pass
+  name: 5.4.3.1_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_4_3_1_pass
+  evidence:
+    nologin_in_shells: false
+- case_id: tc_5_4_3_1_fail
+  name: 5.4.3.1_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_4_3_1_fail
+  evidence:
+    nologin_in_shells: true
+- case_id: tc_5_4_3_1_na
+  name: 5.4.3.1_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_4_3_1_na
+  evidence:
+    applicable: false
+- case_id: tc_5_4_3_1_error
+  name: 5.4.3.1_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_4_3_1_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_4_3_1_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_4_3_1_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_4_3_1_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_4_3_1_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.4.3.1 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

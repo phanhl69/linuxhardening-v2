@@ -1,0 +1,252 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_3_1_3
+cis_id: 1.3.1.3
+title: Ensure all AppArmor Profiles are enforcing
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.3'
+category: Mandatory Access Control
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- apparmor
+- scored
+- section-1
+- subsection-1.3
+- automated
+- nist-ac-3
+description: Ensure all loaded AppArmor profiles in /etc/apparmor.d are in enforcing mode with zero profiles
+  in complain mode and zero unconfined processes that have a defined profile.
+rationale: Complain mode logs policy violations without blocking them; enforcing mode actively prevents
+  confined processes from performing unauthorized actions.
+security_objective: Enforce all loaded AppArmor MAC profiles rather than running in complain-only mode.
+impact: Applications with incomplete AppArmor profiles may be blocked in enforcing mode.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.3.1/cis_1.3.1.3.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.3.1.3.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.3.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.3.1.3.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.3.1/cis_1.3.1.3.yml | UBUNTU24-CIS/tasks/section_1/cis_1.3.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): Level 2 hardening
+  ensuring confinement is actively enforced.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- apparmor
+- apparmor-utils
+required_services:
+- apparmor
+required_capabilities:
+- apparmor_lsm
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies:
+- cis.ubuntu.24.04.v2_0_0.1_3_1_1
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+- condition_id: na_apparmor_disabled_flag
+  type: policy
+  description: Not applicable if AppArmor is explicitly disabled by host policy (ubtu24cis_apparmor_disable=true).
+  target: policy.ubtu24cis_apparmor_disable
+  operator: is_true
+  expected: true
+audit_method: command_output_declarative
+collector_type: command_runner
+required_evidence:
+- evidence_id: apparmor_status_summary
+  type: command_output
+  source: apparmor_status
+  description: Inspect counts of loaded profiles, complain-mode profiles, and unconfined processes with
+    profiles.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    loaded_profiles:
+      type: integer
+    complain_profiles:
+      type: integer
+    unconfined_with_profile:
+      type: integer
+expected_state:
+  loaded_profiles_min: 1
+  complain_profiles: 0
+  unconfined_with_profile: 0
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: profiles_loaded
+  field: loaded_profiles
+  operator: gte
+  value: 1
+  description: At least one AppArmor profile must be loaded.
+- condition_id: zero_complain
+  field: complain_profiles
+  operator: equals
+  value: 0
+  description: Zero profiles may be in complain mode.
+- condition_id: zero_unconfined
+  field: unconfined_with_profile
+  operator: equals
+  value: 0
+  description: Zero processes with a defined profile may be unconfined.
+configuration_precedence:
+- /etc/apparmor.d/*
+- /sys/kernel/security/apparmor/profiles
+privilege_requirements: sudo
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: apparmor_status reports >0 loaded profiles, 0 profiles in complain mode, and 0 processes
+    unconfined with a profile defined.
+  fail_when: No profiles are loaded, any profile is in complain mode, or any profiled process is unconfined.
+  not_applicable_when: Host is a container environment or AppArmor is intentionally disabled.
+  manual_review_when: Required if third-party workloads require temporary complain mode exemptions.
+  error_when: apparmor_status fails or cannot be executed with sufficient privileges.
+  unknown_when: apparmor_status output format cannot be parsed.
+  state_layers:
+    effective_runtime: Kernel AppArmor securityfs via apparmor_status.
+    declared_config: /etc/apparmor.d/* profiles.
+    persistent_reboot: apparmor.service loads /etc/apparmor.d profiles at boot.
+    os_default: Some profiles in Ubuntu 24.04 may default to complain mode.
+    override_files:
+    - /etc/apparmor.d/local/*
+    - /etc/apparmor.d/disable/*
+    environment_conditions:
+    - not system_is_container
+    - apparmor installed
+remediation_summary: Run aa-enforce /etc/apparmor.d/* and restart confined processes if needed.
+recommended_state:
+  all_profiles: enforce
+  complain_profiles: 0
+  unconfined_with_profile: 0
+remediation_type: access_control
+remediation_impact: Stricter enforcement may block undocumented operations by confined daemons.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Switch specific affected profiles back with aa-complain <profile>.
+post_remediation_validation:
+- Run apparmor_status and confirm 0 complain profiles and 0 unconfined profiled processes.
+test_cases:
+- case_id: tc_1_3_1_3_pass
+  name: 1.3.1.3 compliant configuration passes
+  description: apparmor_status shows >=1 loaded profiles, 0 in complain mode, and 0 unconfined processes
+    with defined profiles.
+  expected_result: PASS
+  fixture_ref: fix_1_3_1_3_pass
+  evidence:
+    loaded_profiles: 45
+    complain_profiles: 0
+    unconfined_with_profile: 0
+- case_id: tc_1_3_1_3_fail
+  name: 1.3.1.3 non-compliant configuration fails
+  description: One or more AppArmor profiles are in complain mode or processes remain unconfined.
+  expected_result: FAIL
+  fixture_ref: fix_1_3_1_3_fail
+  evidence:
+    loaded_profiles: 45
+    complain_profiles: 2
+    unconfined_with_profile: 1
+- case_id: tc_1_3_1_3_na
+  name: 1.3.1.3 not applicable environment
+  description: Host is a container or AppArmor is explicitly disabled (ubtu24cis_apparmor_disable=true).
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_1_3_1_3_na
+  evidence:
+    system_is_container: true
+- case_id: tc_1_3_1_3_error
+  name: 1.3.1.3 collector failure yields ERROR
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+  expected_result: ERROR
+  fixture_ref: fix_1_3_1_3_error
+  evidence:
+    collector_error: missing_or_unreadable_evidence
+pass_fixtures:
+- fixture_id: fix_1_3_1_3_pass
+  description: apparmor_status shows >=1 loaded profiles, 0 in complain mode, and 0 unconfined processes
+    with defined profiles.
+fail_fixtures:
+- fixture_id: fix_1_3_1_3_fail
+  description: One or more AppArmor profiles are in complain mode or processes remain unconfined.
+not_applicable_fixtures:
+- fixture_id: fix_1_3_1_3_na
+  description: Host is a container or AppArmor is explicitly disabled (ubtu24cis_apparmor_disable=true).
+error_fixtures:
+- fixture_id: fix_1_3_1_3_error
+  description: Collector fails due to missing evidence, permission denied, or command timeout.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.3.1/cis_1.3.1.3.yml).

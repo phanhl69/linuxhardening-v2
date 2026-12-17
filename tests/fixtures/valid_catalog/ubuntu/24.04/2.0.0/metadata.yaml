@@ -1,0 +1,37 @@
+schema_version: "1.0.0"
+document_type: "benchmark_metadata"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+title: "CIS Ubuntu Linux 24.04 LTS Benchmark (Synthetic Test Fixture)"
+os_family: "linux"
+os_distribution: "ubuntu"
+os_version: "24.04"
+release_date: "2024-08-01"
+cis_official_url: "https://www.cisecurity.org/benchmark/ubuntu_linux"
+source_license: "Project-Authored Metadata (MIT)"
+source_verification:
+  primary_source_accessible: false
+  official_benchmark_verified: false
+  reference_sources:
+    - name: "Ubuntu Security Documentation"
+      url: "https://documentation.ubuntu.com/security/"
+      version: "2.0.0"
+  notes: "Synthetic test fixture for unit and schema tests."
+profiles:
+  - "level-1-server"
+  - "level-2-server"
+sections:
+  - section_id: "1"
+    title: "Initial Setup"
+    subsections:
+      - subsection_id: "1.1.1"
+        title: "Configure filesystem kernel modules"
+  - section_id: "2"
+    title: "Services"
+    subsections:
+      - subsection_id: "2.1"
+        title: "Configure Server Services"
+verification_status: "REFERENCE_VERIFIED"
+created_at: "2026-01-10T00:00:00Z"
+updated_at: "2026-01-16T00:00:00Z"
+maintainer: "security-catalog-team"

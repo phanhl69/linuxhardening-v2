@@ -1,0 +1,220 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_3_2_2
+cis_id: 2.3.2.2
+title: Ensure systemd-timesyncd is enabled and running
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.3'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- time-sync
+- systemd-timesyncd
+- NIST800-53R5_AU-7
+- NIST800-53R5_AU-8
+description: Checks that systemd-timesyncd.service is enabled and running when systemd-timesyncd is the selected time synchronization
+  daemon.
+rationale: An installed but stopped or disabled time daemon fails to maintain continuous clock synchronization.
+security_objective: Keep systemd-timesyncd continuously enabled and active.
+impact: Enables systemd-timesyncd.service and masks competing chrony/ntp units if present.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.3.2.2
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.3/cis_2.3.2.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.3.2.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.3/cis_2.3.2.2.yml | UBUNTU24-CIS: tasks/section_2/cis_2.3.2.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): disabled time synchronization causes progressive
+  clock drift.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- systemd-timesyncd
+required_services:
+- systemd-timesyncd
+required_capabilities: []
+applicability_conditions:
+- condition_id: timesyncd_selected
+  type: package
+  description: Applies when systemd-timesyncd is selected for time synchronization.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: chrony_in_use
+  type: package
+  description: Not applicable when chrony is used instead of systemd-timesyncd.
+audit_method: service_state
+collector_type: systemd_service
+required_evidence:
+- evidence_id: timesyncd_service_state
+  type: service_state
+  source: systemctl is-enabled systemd-timesyncd && systemctl is-active systemd-timesyncd
+  description: Enabled and running status of systemd-timesyncd.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - enabled
+  - running
+  properties:
+    enabled:
+      type: boolean
+    running:
+      type: boolean
+expected_state:
+  service: systemd-timesyncd
+  enabled: true
+  running: true
+  masked: false
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: timesyncd_enabled
+  field: enabled
+  operator: is_true
+  value: true
+  description: systemd-timesyncd is enabled.
+- condition_id: timesyncd_running
+  field: running
+  operator: is_true
+  value: true
+  description: systemd-timesyncd is active.
+configuration_precedence:
+- systemd runtime state
+- systemd unit enablement
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: systemd-timesyncd is both enabled and running.
+  fail_when: systemd-timesyncd is disabled, masked, or inactive.
+  not_applicable_when: chrony is the selected time synchronization daemon.
+  manual_review_when: Only when reviewing non-standard systemd preset overrides.
+  error_when: systemctl query fails or times out.
+  unknown_when: systemd-timesyncd service status is unavailable.
+  state_layers:
+    effective_runtime: systemctl is-active systemd-timesyncd
+    declared_config: systemctl is-enabled systemd-timesyncd
+    persistent_reboot: sysinit.target.wants symlink
+    os_default: Enabled by default on Ubuntu 24.04 when installed
+    override_files:
+    - /etc/systemd/system/systemd-timesyncd.service.d/
+    environment_conditions:
+    - Applicable only when systemd-timesyncd is selected
+remediation_summary: Unmask, enable, and start systemd-timesyncd.service.
+recommended_state:
+  service: systemd-timesyncd
+  enabled: true
+  state: started
+remediation_type: service_management
+remediation_impact: Starts continuous NTP time synchronization via systemd-timesyncd.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Stop and disable systemd-timesyncd if switching to chrony.
+post_remediation_validation: Run systemctl status systemd-timesyncd and verify active (running) and enabled.
+test_cases:
+- case_id: tc_2_3_2_2_pass
+  name: Compliant state passes
+  description: systemd-timesyncd is enabled and active.
+  expected_result: PASS
+  fixture_ref: pass_2_3_2_2
+- case_id: tc_2_3_2_2_fail
+  name: Non-compliant state fails
+  description: systemd-timesyncd is disabled or stopped.
+  expected_result: FAIL
+  fixture_ref: fail_2_3_2_2
+- case_id: tc_2_3_2_2_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: chrony is used instead of systemd-timesyncd.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_3_2_2
+- case_id: tc_2_3_2_2_error
+  name: Collector error returns ERROR
+  description: systemctl command failed.
+  expected_result: ERROR
+  fixture_ref: err_2_3_2_2
+pass_fixtures:
+- fixture_id: pass_2_3_2_2
+  description: systemd-timesyncd is enabled and active.
+fail_fixtures:
+- fixture_id: fail_2_3_2_2
+  description: systemd-timesyncd is disabled or stopped.
+not_applicable_fixtures:
+- fixture_id: na_2_3_2_2
+  description: chrony is used instead of systemd-timesyncd.
+error_fixtures:
+- fixture_id: err_2_3_2_2
+  description: systemctl command failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

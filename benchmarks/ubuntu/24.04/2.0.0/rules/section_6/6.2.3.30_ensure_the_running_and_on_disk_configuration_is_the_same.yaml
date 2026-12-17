@@ -1,0 +1,216 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_30
+cis_id: 6.2.3.30
+title: Ensure the running and on disk configuration is the same
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.2'
+category: System Auditing
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- audit
+- auditd
+- manual
+- scored
+- section-6
+- subsection-6.2
+description: Manually verify using 'augenrules --check' that the running audit configuration matches the merged on-disk rules
+  in /etc/audit/rules.d/*.rules.
+rationale: Comparing on-disk and loaded rules ensures all configured audit rules are actually enforced in the kernel (and
+  flags when a reboot is needed due to -e 2).
+security_objective: Confirm synchronization between on-disk audit rules and active kernel rules.
+impact: None for verification; applying pending rules when -e 2 is active requires a reboot.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.2.3.30
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.2.3/cis_6.2.3.30.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.2.3.x.yml#L400
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.3/cis_6.2.3.30.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.3.x.yml#L400'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Drift between on-disk rules.d and active
+  kernel audit rules causes unapplied security rules or unexpected audit gaps.'
+control_family: Audit and Accountability
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- auditd
+required_services:
+- auditd
+required_capabilities: []
+applicability_conditions:
+- Package auditd is installed
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_no_auditd
+  type: environment
+  description: System is a container without dedicated kernel audit namespace support.
+audit_method: manual_verification
+collector_type: manual
+required_evidence:
+- evidence_id: augenrules_check
+  type: command_output
+  source: augenrules --check
+  description: Output of augenrules --check comparing rules.d to /etc/audit/audit.rules.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    augenrules_output:
+      type: string
+expected_state:
+  augenrules_status: No change
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: c_62330_man
+  field: augenrules_sync
+  operator: manual
+  value: true
+  description: Reviewer confirms augenrules --check reports 'No change' and running kernel rules match.
+configuration_precedence:
+- auditctl -l (active kernel audit rule table)
+- /etc/audit/audit.rules (generated active rule file)
+- /etc/audit/rules.d/*.rules (source drop-in rules merged by augenrules)
+privilege_requirements: root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Run 'augenrules --check' and compare loaded kernel audit rules ('auditctl -l') against '/etc/audit/rules.d/*.rules'.
+    Confirm 'No change' and schedule a reboot if immutable mode (-e 2) prevented live loading.
+  evidence_to_collect:
+  - augenrules --check
+  - auditctl -s
+  - auditctl -l
+  review_criteria:
+  - 'augenrules --check outputs ''/usr/sbin/augenrules: No change''.'
+  - auditctl -l reflects all rules in /etc/audit/rules.d/*.rules.
+  reviewer_role: System Security Administrator
+evaluation_logic:
+  pass_when: Reviewer confirms augenrules --check reports 'No change' and kernel audit rules match on-disk rules.
+  fail_when: augenrules --check reports pending changes or kernel rules diverge from rules.d.
+  not_applicable_when: Host is a container without kernel audit support.
+  manual_review_when: Manual verification required per CIS classification.
+  error_when: augenrules --check failed or permission denied.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Kernel audit rule table vs /etc/audit/audit.rules
+    declared_config: /etc/audit/rules.d/*.rules
+    persistent_reboot: Synchronized at boot or via augenrules --load
+    os_default: Ubuntu auditd service runs augenrules on start
+    override_files:
+    - /etc/audit/rules.d/*.rules
+    environment_conditions:
+    - If -e 2 is active, augenrules --load fails until reboot
+remediation_summary: Run 'augenrules --load' to merge and load /etc/audit/rules.d/*.rules (reboot if immutable mode -e 2 is
+  active).
+recommended_state:
+  augenrules_status: No change
+remediation_type: configuration_change
+remediation_impact: Reboot required if -e 2 is already active in kernel.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: true
+rollback_supported: true
+rollback_notes: Restore /etc/audit/rules.d/*.rules and re-run augenrules --load.
+post_remediation_validation: Run augenrules --check and confirm 'No change'.
+test_cases:
+- case_id: tc_6_2_3_30_manual
+  name: 6.2.3.30_requires_manual_review
+  description: Verify augenrules --check reports No change and active rules match.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: fix_6_2_3_30_manual
+  evidence:
+    collected_for_review: true
+- case_id: tc_6_2_3_30_na
+  name: 6.2.3.30_not_applicable_when_precondition_unmet
+  description: Control does not apply when target subsystem is not in scope.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_2_3_30_na
+  evidence:
+    applicable: false
+- case_id: tc_6_2_3_30_error
+  name: 6.2.3.30_error_on_collection_failure
+  description: Collector failure prevents capturing inspection evidence.
+  expected_result: ERROR
+  fixture_ref: fix_6_2_3_30_error
+  evidence:
+    collector_error: command_failed
+pass_fixtures:
+- fixture_id: fix_6_2_3_30_pass
+  description: Reviewer-verified policy-compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_2_3_30_fail
+  description: Reviewer-identified policy gap
+not_applicable_fixtures:
+- fixture_id: fix_6_2_3_30_na
+  description: Target subsystem not applicable
+error_fixtures:
+- fixture_id: fix_6_2_3_30_error
+  description: Evidence collection error
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.2.3.30 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

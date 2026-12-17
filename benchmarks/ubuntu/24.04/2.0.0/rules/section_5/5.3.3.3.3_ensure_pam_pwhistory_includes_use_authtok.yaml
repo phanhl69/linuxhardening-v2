@@ -1,0 +1,225 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_3_3
+cis_id: 5.3.3.3.3
+title: Ensure pam_pwhistory includes use_authtok
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.3'
+category: Pluggable Authentication Modules
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- pam
+- section-5
+- subsection-5.3
+description: Verify that pam_pwhistory.so in /etc/pam.d/common-password and /usr/share/pam-configs/* includes use_authtok.
+rationale: use_authtok ensures pam_pwhistory validates the password already collected and vetted by earlier PAM password modules
+  rather than prompting separately.
+security_objective: Pass the stacked authentication token cleanly to pam_pwhistory.so.
+impact: Prevents duplicate password prompts or inconsistent password validation in the PAM stack.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.3.3.3.3
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.3.3.3/cis_5.3.3.3.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.3.3.3.x.yml#L66
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.3.3.3/cis_5.3.3.3.3.yml; UBUNTU24-CIS: tasks/section_5/cis_5.3.3.3.x.yml#L66'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Weak password history enforcement allows
+  rapid password reuse.'
+control_family: Identification and Authentication
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- libpam-modules
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- PAM pam_pwhistory.so is active in /etc/pam.d/common-password
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: pam_pwhistory_absent
+  type: config
+  description: Local password history enforcement via PAM is managed externally.
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: common_password
+  type: file_content
+  source: /etc/pam.d/common-password
+  description: pam_pwhistory.so line containing use_authtok.
+  required: true
+- evidence_id: pam_configs_pwhistory
+  type: file_content
+  source: /usr/share/pam-configs/*
+  description: pam-auth-update pwhistory profile includes use_authtok.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    use_authtok:
+      type: boolean
+    pam_configs_missing_use_authtok:
+      type: boolean
+expected_state:
+  use_authtok: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_53333_ua
+  field: use_authtok
+  operator: is_true
+  value: true
+  description: pam_pwhistory.so includes use_authtok.
+- condition_id: c_53333_pc
+  field: pam_configs_missing_use_authtok
+  operator: is_false
+  value: true
+  description: pam-configs pwhistory profile includes use_authtok.
+configuration_precedence:
+- /etc/pam.d/common-* (effective generated PAM stacks)
+- /usr/share/pam-configs/* (pam-auth-update profile definitions)
+- PAM module compiled defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: pam_pwhistory.so includes use_authtok in both /etc/pam.d/common-password and /usr/share/pam-configs/*.
+  fail_when: use_authtok is missing from pam_pwhistory.so configuration.
+  not_applicable_when: System does not use local PAM password management.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/pam.d/common-password or /usr/share/pam-configs/*.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: PAM Password stack in /etc/pam.d/common-password
+    declared_config: /usr/share/pam-configs/pwhistory and /etc/pam.d/common-password
+    persistent_reboot: Persists across reboots via pam-auth-update generated PAM files
+    os_default: Ubuntu default /etc/pam.d/common-password without pwhistory options
+    override_files:
+    - /usr/share/pam-configs/*
+    environment_conditions:
+    - pam-auth-update regenerates /etc/pam.d/common-password
+remediation_summary: Add use_authtok to pam_pwhistory.so in /usr/share/pam-configs/pwhistory and run pam-auth-update.
+recommended_state:
+  pam_pwhistory: use_authtok
+remediation_type: configuration_change
+remediation_impact: Prevents duplicate password prompts or inconsistent password validation in the PAM stack.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /usr/share/pam-configs/pwhistory and /etc/pam.d/common-password, then run pam-auth-update --package.
+post_remediation_validation: Verify pam_pwhistory.so includes use_authtok in /etc/pam.d/common-password and /usr/share/pam-configs/.
+test_cases:
+- case_id: tc_5_3_3_3_3_pass
+  name: 5.3.3.3.3_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_3_3_3_3_pass
+  evidence:
+    use_authtok: true
+    pam_configs_missing_use_authtok: false
+- case_id: tc_5_3_3_3_3_fail
+  name: 5.3.3.3.3_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_3_3_3_3_fail
+  evidence:
+    use_authtok: false
+    pam_configs_missing_use_authtok: true
+- case_id: tc_5_3_3_3_3_na
+  name: 5.3.3.3.3_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_3_3_3_3_na
+  evidence:
+    applicable: false
+- case_id: tc_5_3_3_3_3_error
+  name: 5.3.3.3.3_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_3_3_3_3_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_3_3_3_3_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_3_3_3_3_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_3_3_3_3_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_3_3_3_3_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.3.3.3.3 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

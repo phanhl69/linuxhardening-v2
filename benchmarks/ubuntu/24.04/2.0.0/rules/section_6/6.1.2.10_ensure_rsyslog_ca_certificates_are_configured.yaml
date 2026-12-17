@@ -1,0 +1,216 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_10
+cis_id: 6.1.2.10
+title: Ensure rsyslog CA certificates are configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level2-server
+- level2-workstation
+tags:
+- manual
+- rsyslog
+- section-6
+- subsection-6.1
+description: Manually verify that rsyslog configures DefaultNetstreamDriverCAFile (e.g., global(DefaultNetstreamDriverCAFile="/etc/ssl/certs/ca-certificates.crt"))
+  in /etc/rsyslog.d/40-forward.conf or /etc/rsyslog.conf.
+rationale: Specifying the trusted CA certificate file allows rsyslog to cryptographically authenticate the remote log server
+  certificate.
+security_objective: Configure trusted CA certificates for TLS rsyslog forwarding.
+impact: Connections to remote syslog servers with untrusted certificates will fail.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.10
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.10.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L295
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.10.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L295'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Without a configured CA certificate bundle,
+  TLS peer authentication cannot verify the remote syslog server.'
+control_family: Audit and Accountability
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+- rsyslog-gnutls
+- ca-certificates
+required_services:
+- rsyslog
+required_capabilities: []
+applicability_conditions:
+- rsyslog is selected as the host syslog service (ubtu24cis_syslog_service == 'rsyslog')
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: rsyslog_not_selected
+  type: config
+  description: System uses systemd-journald exclusively instead of rsyslog.
+audit_method: manual_verification
+collector_type: manual
+required_evidence:
+- evidence_id: rsyslog_ca_file
+  type: file_content
+  source: /etc/rsyslog.d/40-forward.conf, /etc/rsyslog.conf
+  description: global(DefaultNetstreamDriverCAFile=...) directive and target CA file readability.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    ca_file_configured:
+      type: boolean
+    ca_file_path:
+      type: string
+expected_state:
+  DefaultNetstreamDriverCAFile: /etc/ssl/certs/ca-certificates.crt
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: c_61210_man
+  field: rsyslog_ca_cert
+  operator: manual
+  value: true
+  description: Reviewer confirms DefaultNetstreamDriverCAFile points to the approved CA bundle.
+configuration_precedence:
+- /etc/rsyslog.d/*.conf (sorted drop-in files)
+- /etc/rsyslog.conf (primary configuration)
+- rsyslogd compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Inspect /etc/rsyslog.d/40-forward.conf and /etc/rsyslog.conf for global(DefaultNetstreamDriverCAFile=...)
+    and verify the referenced CA certificate file exists and trusts the remote syslog server CA.
+  evidence_to_collect:
+  - grep -rn 'DefaultNetstreamDriverCAFile' /etc/rsyslog.conf /etc/rsyslog.d/
+  - stat /etc/ssl/certs/ca-certificates.crt
+  review_criteria:
+  - DefaultNetstreamDriverCAFile is configured and points to an existing readable CA certificate bundle.
+  - The CA bundle matches the PKI issuing the remote syslog server certificate.
+  reviewer_role: System Security Administrator
+evaluation_logic:
+  pass_when: Reviewer confirms DefaultNetstreamDriverCAFile is configured with a valid CA bundle for the remote log server.
+  fail_when: DefaultNetstreamDriverCAFile is missing or points to an invalid/missing CA file.
+  not_applicable_when: Host uses systemd-journald exclusively.
+  manual_review_when: Manual verification required per CIS classification.
+  error_when: Failed to read /etc/rsyslog*.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: rsyslogd TLS CA trust store
+    declared_config: /etc/rsyslog.d/40-forward.conf
+    persistent_reboot: Persists across reboots
+    os_default: Not configured by default
+    override_files:
+    - /etc/rsyslog.d/*.conf
+    environment_conditions: []
+remediation_summary: Add global(DefaultNetstreamDriverCAFile="/etc/ssl/certs/ca-certificates.crt") to /etc/rsyslog.d/40-forward.conf
+  and restart rsyslog.
+recommended_state:
+  DefaultNetstreamDriverCAFile: /etc/ssl/certs/ca-certificates.crt
+remediation_type: configuration_change
+remediation_impact: Enables CA verification for rsyslog TLS forwarding.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /etc/rsyslog.d/40-forward.conf and restart rsyslog.
+post_remediation_validation: Run rsyslogd -N1 and test TLS connection to remote syslog server.
+test_cases:
+- case_id: tc_6_1_2_10_manual
+  name: 6.1.2.10_requires_manual_review
+  description: Verify DefaultNetstreamDriverCAFile and CA trust chain.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: fix_6_1_2_10_manual
+  evidence:
+    collected_for_review: true
+- case_id: tc_6_1_2_10_na
+  name: 6.1.2.10_not_applicable_when_precondition_unmet
+  description: Control does not apply when target subsystem is not in scope.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_10_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_10_error
+  name: 6.1.2.10_error_on_collection_failure
+  description: Collector failure prevents capturing inspection evidence.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_10_error
+  evidence:
+    collector_error: command_failed
+pass_fixtures:
+- fixture_id: fix_6_1_2_10_pass
+  description: Reviewer-verified policy-compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_10_fail
+  description: Reviewer-identified policy gap
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_10_na
+  description: Target subsystem not applicable
+error_fixtures:
+- fixture_id: fix_6_1_2_10_error
+  description: Evidence collection error
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.10 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

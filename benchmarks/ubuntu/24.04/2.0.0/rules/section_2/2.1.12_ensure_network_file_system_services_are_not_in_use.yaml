@@ -1,0 +1,232 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_12
+cis_id: 2.1.12
+title: Ensure network file system services are not in use
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.1'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- server-services
+- nfs
+- NIST800-53R5_CM-6
+- NIST800-53R5_CM-7
+description: Checks that NFS server packages (nfs-kernel-server) are not installed, or if required as a dependency, the associated
+  systemd units (nfs-server.service) are stopped, disabled, and masked.
+rationale: Unused server daemons such as NFS server expose listening sockets, increase the local and network attack surface,
+  and introduce unnecessary patching burden.
+security_objective: Eliminate unnecessary network or daemon exposure from NFS server.
+impact: This host will no longer export NFS filesystems to remote clients.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.1.12
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.1/cis_2.1.12.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.1/cis_2.1.12.yml | UBUNTU24-CIS: tasks/section_2/cis_2.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): unrequired NFS exports and RPC services expose
+  filesystem shares over the network.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: server_or_workstation_policy
+  type: policy
+  description: Applies when the target host does not explicitly require this server role.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: service_business_exception
+  type: policy
+  description: Host is an authorized NFS server server per documented site policy.
+audit_method: composite_logic
+collector_type: package_and_systemd
+required_evidence:
+- evidence_id: dpkg_packages
+  type: package_inventory
+  source: dpkg-query -W for nfs-kernel-server
+  description: 'Installation state of packages: nfs-kernel-server.'
+  required: true
+- evidence_id: systemd_units
+  type: service_state
+  source: systemctl is-enabled / is-active for nfs-server.service
+  description: 'Mask and runtime status of systemd units: nfs-server.service.'
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - packages
+  - services
+  properties:
+    packages:
+      type: object
+    services:
+      type: object
+expected_state:
+  packages_absent:
+  - nfs-kernel-server
+  alternative_masked_units:
+  - nfs-server.service
+  service_active: false
+  service_enabled: false
+  service_masked: true
+evaluation_operator: or
+evaluation_conditions:
+- condition_id: packages_not_installed
+  field: packages.installed
+  operator: equals
+  value: false
+  description: All target packages (nfs-kernel-server) are absent.
+- condition_id: units_masked_and_stopped
+  field: services.masked
+  operator: is_true
+  value: true
+  description: If packages remain installed as dependencies, nfs-server.service are masked and stopped.
+configuration_precedence:
+- dpkg package database
+- /etc/systemd/system/*.service (mask symlinks to /dev/null)
+- /lib/systemd/system/*.service
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: None of [nfs-kernel-server] are installed, OR all present units [nfs-server.service] are stopped and masked.
+  fail_when: Any package in [nfs-kernel-server] is installed and any unit in [nfs-server.service] is unmasked, enabled, or
+    active.
+  not_applicable_when: Host is explicitly designated as an authorized NFS server server.
+  manual_review_when: Only when evaluating a site-specific policy waiver requiring the service.
+  error_when: Package manager query or systemd unit inspection fails, times out, or returns unparseable output.
+  unknown_when: Neither package inventory nor systemd unit status could be conclusively determined.
+  state_layers:
+    effective_runtime: systemd active/sub-state for nfs-server.service
+    declared_config: dpkg package status for nfs-kernel-server and systemd unit mask symlinks
+    persistent_reboot: Masked systemd units (/etc/systemd/system/*.service -> /dev/null) or purged packages
+    os_default: Packages are not installed in minimal Ubuntu 24.04 server installs unless added
+    override_files:
+    - /etc/systemd/system/
+    environment_conditions:
+    - Package dependency retention may require unit masking instead of removal
+remediation_summary: Remove nfs-kernel-server packages via apt, or stop, disable, and mask nfs-server.service if retained
+  as a dependency.
+recommended_state:
+  packages:
+    nfs-kernel-server: absent
+  masked_units_if_present:
+  - nfs-server.service
+remediation_type: package_removal
+remediation_impact: This host will no longer export NFS filesystems to remote clients.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Reinstall nfs-kernel-server via apt or unmask and enable nfs-server.service.
+post_remediation_validation: Run dpkg-query -W nfs-kernel-server and systemctl is-enabled nfs-server.service to confirm removal
+  or masked state.
+test_cases:
+- case_id: tc_2_1_12_pass
+  name: Compliant state passes
+  description: Packages ['nfs-kernel-server'] are absent (or units ['nfs-server.service'] are masked and inactive).
+  expected_result: PASS
+  fixture_ref: pass_2_1_12
+- case_id: tc_2_1_12_fail
+  name: Non-compliant state fails
+  description: Package nfs-kernel-server is installed and nfs-server.service is active/unmasked.
+  expected_result: FAIL
+  fixture_ref: fail_2_1_12
+- case_id: tc_2_1_12_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Host is designated as an authorized NFS server server.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_1_12
+- case_id: tc_2_1_12_error
+  name: Collector error returns ERROR
+  description: dpkg-query or systemctl failed with a collector error.
+  expected_result: ERROR
+  fixture_ref: err_2_1_12
+pass_fixtures:
+- fixture_id: pass_2_1_12
+  description: Packages ['nfs-kernel-server'] are absent (or units ['nfs-server.service'] are masked and inactive).
+fail_fixtures:
+- fixture_id: fail_2_1_12
+  description: Package nfs-kernel-server is installed and nfs-server.service is active/unmasked.
+not_applicable_fixtures:
+- fixture_id: na_2_1_12
+  description: Host is designated as an authorized NFS server server.
+error_fixtures:
+- fixture_id: err_2_1_12
+  description: dpkg-query or systemctl failed with a collector error.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

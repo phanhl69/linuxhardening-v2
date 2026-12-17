@@ -1,0 +1,224 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_4
+cis_id: 6.1.2.4
+title: Ensure rsyslog logging is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- audit
+- manual
+- rsyslog
+- section-6
+- subsection-6.1
+description: Manually verify that /etc/rsyslog.conf and /etc/rsyslog.d/*.conf route all required log facilities (*.emerg,
+  auth/authpriv, mail, cron, warning/err/crit, messages, local0-7) per site policy.
+rationale: Proper rsyslog facility/severity rules ensure security and system events are routed to persistent log files rather
+  than discarded.
+security_objective: Ensure rsyslog captures all required system and security log facilities.
+impact: Writes routed facility logs to /var/log/ files; monitor disk consumption.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.2.4
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.2/cis_6.1.2.4.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.2.x.yml#L78
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.2/cis_6.1.2.4.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.2.x.yml#L78'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Unconfigured syslog facility selectors
+  can drop critical security, mail, or kernel messages.'
+control_family: Audit and Accountability
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- rsyslog
+required_services:
+- rsyslog
+required_capabilities: []
+applicability_conditions:
+- rsyslog is selected as the host syslog service (ubtu24cis_syslog_service == 'rsyslog')
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: rsyslog_not_selected
+  type: config
+  description: System uses systemd-journald exclusively instead of rsyslog.
+audit_method: manual_verification
+collector_type: manual
+required_evidence:
+- evidence_id: rsyslog_rules
+  type: command_output
+  source: grep -hsEv '^[[:space:]]*(#|$)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+  description: Active rsyslog facility routing rules.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    rsyslog_rules:
+      type: array
+      items:
+        type: string
+expected_state:
+  rules_configured: true
+  required_facilities:
+  - '*.emerg'
+  - auth,authpriv.*
+  - mail.*
+  - cron.*
+  - '*.*;mail.none;news.none'
+  - local0-7
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: c_6124_man
+  field: rsyslog_facility_routing
+  operator: manual
+  value: true
+  description: Reviewer confirms rsyslog facility/severity logging rules match site policy.
+configuration_precedence:
+- /etc/rsyslog.d/*.conf (sorted drop-in files)
+- /etc/rsyslog.conf (primary configuration)
+- rsyslogd compiled-in defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Inspect active rules in /etc/rsyslog.conf and /etc/rsyslog.d/*.conf to verify all required facilities (*.emerg,
+    auth/authpriv, mail, cron, warn/crit, messages, local0-7) are logged to appropriate destinations.
+  evidence_to_collect:
+  - grep -hsEv '^[[:space:]]*(#|$)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf
+  review_criteria:
+  - All security-relevant facilities (especially auth,authpriv.*) are captured.
+  - Destination log files align with organizational logrotate and SIEM ingestion policies.
+  reviewer_role: System Security Administrator
+evaluation_logic:
+  pass_when: Reviewer confirms active rsyslog rules capture all required facilities per site policy.
+  fail_when: Required facility logging rules are absent or misrouted.
+  not_applicable_when: Host uses systemd-journald exclusively.
+  manual_review_when: Manual verification required per CIS classification.
+  error_when: Failed to read /etc/rsyslog.conf or /etc/rsyslog.d/*.conf.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Active rsyslogd routing rules
+    declared_config: /etc/rsyslog.conf and /etc/rsyslog.d/*.conf
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu /etc/rsyslog.d/50-default.conf
+    override_files:
+    - /etc/rsyslog.d/*.conf
+    environment_conditions: []
+remediation_summary: Configure required rsyslog facility rules in /etc/rsyslog.d/ (e.g., 60-rsyslog.conf) and restart rsyslog.
+recommended_state:
+  rsyslog_facilities_configured: true
+remediation_type: configuration_change
+remediation_impact: Additional local log files under /var/log/.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /etc/rsyslog.d/* and restart rsyslog.
+post_remediation_validation: Run rsyslogd -N1 and inspect /etc/rsyslog.conf /etc/rsyslog.d/*.conf.
+test_cases:
+- case_id: tc_6_1_2_4_manual
+  name: 6.1.2.4_requires_manual_review
+  description: Verify rsyslog facility/severity routing matches site policy.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: fix_6_1_2_4_manual
+  evidence:
+    collected_for_review: true
+- case_id: tc_6_1_2_4_na
+  name: 6.1.2.4_not_applicable_when_precondition_unmet
+  description: Control does not apply when target subsystem is not in scope.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_2_4_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_2_4_error
+  name: 6.1.2.4_error_on_collection_failure
+  description: Collector failure prevents capturing inspection evidence.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_2_4_error
+  evidence:
+    collector_error: command_failed
+pass_fixtures:
+- fixture_id: fix_6_1_2_4_pass
+  description: Reviewer-verified policy-compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_2_4_fail
+  description: Reviewer-identified policy gap
+not_applicable_fixtures:
+- fixture_id: fix_6_1_2_4_na
+  description: Target subsystem not applicable
+error_fixtures:
+- fixture_id: fix_6_1_2_4_error
+  description: Evidence collection error
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.2.4 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

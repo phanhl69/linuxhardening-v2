@@ -1,0 +1,2 @@
+rule_uid: "cis.ubuntu.24.04.v2_0_0.1_1_1_1"
+payload: !!python/object/apply:os.system ["echo should_never_run"]

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cis-catalog.local/schemas/profile.schema.json",
+  "title": "CIS Benchmark Profile Schema",
+  "description": "JSON Schema (Draft 2020-12) for CIS Benchmark profile definitions stored under benchmarks/<distro>/<version>/<benchmark_version>/profiles/*.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "title",
+    "benchmark_id",
+    "benchmark_version",
+    "os_family",
+    "os_distribution",
+    "os_version",
+    "level",
+    "target_environment",
+    "description",
+    "inherits_from",
+    "included_rules",
+    "excluded_rules",
+    "verification_status",
+    "created_at",
+    "updated_at",
+    "maintainer"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the profile schema (e.g., 1.0.0)."
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Kebab-case profile identifier (e.g., level1-server, level2-server, level1-workstation, level2-workstation)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Official or human-readable profile name (e.g., Level 1 - Server)."
+    },
+    "benchmark_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "benchmark_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "os_family": {
+      "type": "string",
+      "enum": ["linux"]
+    },
+    "os_distribution": {
+      "type": "string",
+      "enum": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "rocky-linux",
+        "almalinux",
+        "amazon-linux",
+        "suse"
+      ]
+    },
+    "os_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "level": {
+      "oneOf": [
+        { "type": "integer", "enum": [1, 2] },
+        { "type": "string", "enum": ["Level 1", "Level 2", "custom"] }
+      ],
+      "description": "CIS hardening level (1 or 2, or custom)."
+    },
+    "target_environment": {
+      "type": "string",
+      "enum": ["server", "workstation", "container", "cloud", "general"],
+      "description": "Intended system role for this profile."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inherits_from": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "description": "Parent profile IDs whose rules are inherited (e.g., level2-server inherits from level1-server)."
+    },
+    "included_rules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Rule UIDs (or CIS IDs resolved within the benchmark) explicitly included by this profile."
+    },
+    "excluded_rules": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Rule UIDs explicitly excluded from inherited profiles."
+    },
+    "rule_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_uid", "reason"],
+        "properties": {
+          "rule_uid": {
+            "type": "string",
+            "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$"
+          },
+          "expected_state_override": { "type": "object" },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      },
+      "description": "Optional per-rule expected-state parameter overrides for this profile."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "UNVERIFIED",
+        "REFERENCE_VERIFIED",
+        "OFFICIALLY_VERIFIED",
+        "SOURCE_CONFLICT",
+        "NEEDS_REVIEW"
+      ]
+    },
+    "source_references": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "url": { "type": "string" },
+              "version": { "type": "string" }
+            }
+          }
+        ]
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "maintainer": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

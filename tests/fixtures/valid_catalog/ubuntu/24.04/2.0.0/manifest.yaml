@@ -1,0 +1,55 @@
+schema_version: "1.0.0"
+document_type: "benchmark_manifest"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+os_family: "linux"
+os_distribution: "ubuntu"
+os_version: "24.04"
+manifest_status: "PARTIAL"
+verification_status: "REFERENCE_VERIFIED"
+official_total_rules: null
+catalog_total_rules: 3
+generated_at: "2026-01-16T00:00:00Z"
+profiles:
+  - "level-1-server"
+  - "level-2-server"
+sections:
+  - section_id: "1"
+    title: "Initial Setup"
+    official_rule_count: null
+    catalog_rule_count: 2
+  - section_id: "2"
+    title: "Services"
+    official_rule_count: null
+    catalog_rule_count: 1
+rules:
+  - rule_uid: "cis.ubuntu.24.04.v2_0_0.1_1_1_1"
+    cis_id: "1.1.1.1"
+    title: "Ensure cramfs kernel module is not available"
+    section_id: "1"
+    subsection_id: "1.1.1"
+    file_path: "rules/section_1/1_1_1_1.yaml"
+    assessment_type: "Automated"
+    profiles: ["level-1-server", "level-2-server"]
+    verification_status: "REFERENCE_VERIFIED"
+    implementation_status: "APPROVED"
+  - rule_uid: "cis.ubuntu.24.04.v2_0_0.1_1_1_2"
+    cis_id: "1.1.1.2"
+    title: "Ensure freevxfs kernel module is not available"
+    section_id: "1"
+    subsection_id: "1.1.1"
+    file_path: "rules/section_1/1_1_1_2.yaml"
+    assessment_type: "Automated"
+    profiles: ["level-2-server"]
+    verification_status: "REFERENCE_VERIFIED"
+    implementation_status: "TESTED"
+  - rule_uid: "cis.ubuntu.24.04.v2_0_0.2_1_1"
+    cis_id: "2.1.1"
+    title: "Ensure time synchronization is reviewed and configured"
+    section_id: "2"
+    subsection_id: "2.1"
+    file_path: "rules/section_2/2_1_1.yaml"
+    assessment_type: "Manual"
+    profiles: ["level-1-server", "level-2-server"]
+    verification_status: "OFFICIALLY_VERIFIED"
+    implementation_status: "APPROVED"

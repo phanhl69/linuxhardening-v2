@@ -1,0 +1,216 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.3_1_2
+cis_id: 3.1.2
+title: Ensure wireless interfaces are not available
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '3'
+subsection_id: '3.1'
+category: Network Configuration
+profiles:
+- level1-server
+- level2-server
+tags:
+- network
+- wireless
+- wifi
+- modprobe
+- NIST800-53R5_CM-7
+description: Checks that no wireless network interfaces are active or available in /sys/class/net/*/wireless and any wireless
+  driver modules are disabled.
+rationale: Active wireless interfaces on servers or wired-only endpoints risk unauthorized bridging, rogue access point connections,
+  and firewall bypass.
+security_objective: Disable and block wireless network interface drivers.
+impact: Wi-Fi connectivity will be unavailable on the host.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 3.1.2
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_3/cis_3.1/cis_3.1.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_3/cis_3.1.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_3/cis_3.1/cis_3.1.2.yml | UBUNTU24-CIS: tasks/section_3/cis_3.1.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): unmonitored wireless interfaces bypass wired network
+  segmentation.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level2-server
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: non_container
+  type: environment
+  description: Applies on bare-metal/VM hosts with hardware/sysfs network devices.
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: container_or_authorized_wifi
+  type: environment
+  description: Not applicable inside containers or on workstations authorized to use wireless networking.
+audit_method: kernel_module
+collector_type: sysfs_and_modprobe
+required_evidence:
+- evidence_id: sysfs_wireless
+  type: filesystem_glob
+  source: /sys/class/net/*/wireless
+  description: Presence of wireless interface directories in sysfs.
+  required: true
+- evidence_id: modprobe_wireless
+  type: command_output
+  source: modprobe --showconfig
+  description: install /bin/false and blacklist entries for discovered wireless driver modules.
+  required: false
+evidence_schema:
+  type: object
+  required:
+  - wireless_interfaces
+  properties:
+    wireless_interfaces:
+      type: array
+      items:
+        type: string
+expected_state:
+  wireless_interfaces: []
+  sysfs_glob: /sys/class/net/*/wireless
+  expected_count: 0
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: no_wireless_ifaces
+  field: wireless_interfaces
+  operator: equals
+  value: []
+  description: No /sys/class/net/*/wireless directories exist.
+configuration_precedence:
+- /sys/class/net/*/wireless
+- /etc/modprobe.d/*.conf
+- /etc/modprobe.d/blacklist.conf
+privilege_requirements: unprivileged
+timeout: 15
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: No wireless directories exist under /sys/class/net/*/wireless (and any present wireless drivers are blacklisted/disabled).
+  fail_when: One or more wireless interfaces exist under /sys/class/net/*/wireless.
+  not_applicable_when: System is a container or an authorized wireless-enabled workstation.
+  manual_review_when: Only when reviewing an authorized wireless interface exception.
+  error_when: Inspection of /sys/class/net fails or times out.
+  unknown_when: Wireless interface state cannot be determined.
+  state_layers:
+    effective_runtime: /sys/class/net/*/wireless
+    declared_config: /etc/modprobe.d/<driver>.conf and /etc/modprobe.d/blacklist.conf
+    persistent_reboot: modprobe.d install /bin/false and blacklist directives
+    os_default: Wireless kernel modules auto-load when hardware is detected
+    override_files:
+    - /etc/modprobe.d/blacklist.conf
+    environment_conditions:
+    - Server L1 / Workstation L2 applicability
+remediation_summary: Identify wireless driver modules under /sys/class/net/*/wireless, add 'install <module> /bin/false' and
+  'blacklist <module>' in /etc/modprobe.d/, and reboot/unload.
+recommended_state:
+  wireless_interfaces: []
+  modprobe_disabled: true
+remediation_type: kernel_module_disable
+remediation_impact: Disables all Wi-Fi network adapters on the host.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: true
+rollback_supported: true
+rollback_notes: Remove wireless module entries from /etc/modprobe.d/ and reload the driver.
+post_remediation_validation: Verify /sys/class/net/*/wireless returns no matches.
+test_cases:
+- case_id: tc_3_1_2_pass
+  name: Compliant state passes
+  description: No /sys/class/net/*/wireless directories exist.
+  expected_result: PASS
+  fixture_ref: pass_3_1_2
+- case_id: tc_3_1_2_fail
+  name: Non-compliant state fails
+  description: /sys/class/net/wlan0/wireless is present.
+  expected_result: FAIL
+  fixture_ref: fail_3_1_2
+- case_id: tc_3_1_2_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: System is a container without physical network hardware.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_3_1_2
+- case_id: tc_3_1_2_error
+  name: Collector error returns ERROR
+  description: Failed to inspect /sys/class/net.
+  expected_result: ERROR
+  fixture_ref: err_3_1_2
+pass_fixtures:
+- fixture_id: pass_3_1_2
+  description: No /sys/class/net/*/wireless directories exist.
+  path: /sys/class/net/*/wireless
+fail_fixtures:
+- fixture_id: fail_3_1_2
+  description: /sys/class/net/wlan0/wireless is present.
+  path: /sys/class/net/*/wireless
+not_applicable_fixtures:
+- fixture_id: na_3_1_2
+  description: System is a container without physical network hardware.
+error_fixtures:
+- fixture_id: err_3_1_2
+  description: Failed to inspect /sys/class/net.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

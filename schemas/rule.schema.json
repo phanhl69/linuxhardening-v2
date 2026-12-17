@@ -1,0 +1,1044 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cis-catalog.local/schemas/rule.schema.json",
+  "title": "CIS Benchmark Master Rule Schema",
+  "description": "JSON Schema (Draft 2020-12) for a single rule in the CIS Benchmark Master Rule Catalog, covering all Section 6.1-6.9 field groups and Section 7 independent status models.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rule_uid",
+    "cis_id",
+    "title",
+    "benchmark_id",
+    "benchmark_version",
+    "os_family",
+    "os_distribution",
+    "os_version",
+    "section_id",
+    "subsection_id",
+    "category",
+    "profiles",
+    "tags",
+    "description",
+    "rationale",
+    "security_objective",
+    "impact",
+    "references",
+    "source_location",
+    "source_version",
+    "source_license",
+    "content_origin",
+    "assessment_type",
+    "severity",
+    "severity_source",
+    "severity_rationale",
+    "control_family",
+    "automation_supported",
+    "verification_status",
+    "implementation_status",
+    "supported_operating_systems",
+    "supported_os_versions",
+    "supported_profiles",
+    "required_packages",
+    "required_services",
+    "required_capabilities",
+    "applicability_conditions",
+    "dependencies",
+    "conflicts",
+    "not_applicable_conditions",
+    "audit_method",
+    "collector_type",
+    "required_evidence",
+    "evidence_schema",
+    "expected_state",
+    "evaluation_operator",
+    "evaluation_conditions",
+    "configuration_precedence",
+    "privilege_requirements",
+    "timeout",
+    "error_handling",
+    "evaluation_logic",
+    "remediation_summary",
+    "recommended_state",
+    "remediation_type",
+    "remediation_impact",
+    "change_risk",
+    "approval_required",
+    "backup_required",
+    "restart_required",
+    "reboot_required",
+    "rollback_supported",
+    "rollback_notes",
+    "post_remediation_validation",
+    "test_cases",
+    "pass_fixtures",
+    "fail_fixtures",
+    "test_status",
+    "created_at",
+    "updated_at",
+    "introduced_in",
+    "maintainer",
+    "review_status",
+    "change_history"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the rule schema (e.g., 1.0.0)."
+    },
+    "rule_uid": {
+      "type": "string",
+      "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$",
+      "description": "Globally unique rule identifier across all benchmarks and versions (e.g., cis.ubuntu.24.04.v2_0_0.1_1_1_1)."
+    },
+    "cis_id": {
+      "type": "string",
+      "pattern": "^\\d+(?:\\.\\d+)+$",
+      "description": "CIS Benchmark recommendation identifier within a specific benchmark version (e.g., 1.1.1.1)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable title of the security recommendation."
+    },
+    "benchmark_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$",
+      "description": "Kebab-case benchmark identifier (e.g., cis-ubuntu-24.04-lts)."
+    },
+    "benchmark_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the target CIS Benchmark (e.g., 2.0.0)."
+    },
+    "os_family": {
+      "type": "string",
+      "enum": ["linux"],
+      "description": "Target operating system family."
+    },
+    "os_distribution": {
+      "type": "string",
+      "enum": [
+        "ubuntu",
+        "debian",
+        "rhel",
+        "rocky-linux",
+        "almalinux",
+        "amazon-linux",
+        "suse"
+      ],
+      "description": "Target Linux distribution identifier."
+    },
+    "os_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Target operating system version (e.g., 24.04)."
+    },
+    "section_id": {
+      "type": "string",
+      "pattern": "^\\d+$",
+      "description": "Top-level CIS Benchmark section number (e.g., 1 through 7)."
+    },
+    "subsection_id": {
+      "type": "string",
+      "pattern": "^\\d+(?:\\.\\d+)+$",
+      "description": "Parent subsection identifier (e.g., 1.1, 1.1.1, 5.3.3.1)."
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Functional domain or section category (e.g., Filesystem, Services, Access Control)."
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "description": "List of CIS profile IDs to which this rule belongs (e.g., level1-server, level2-server)."
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Searchable classification tags for filtering and reporting."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Technical description of what the rule checks or enforces."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Security justification explaining why this control is important."
+    },
+    "security_objective": {
+      "type": "string",
+      "minLength": 1,
+      "description": "High-level security outcome achieved by satisfying this rule."
+    },
+    "impact": {
+      "type": "string",
+      "description": "Operational or functional impact of applying the recommendation."
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/reference_entry"
+      },
+      "description": "Authoritative and reference sources supporting this rule."
+    },
+    "source_location": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Location or section pointer in the source document."
+    },
+    "source_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Version, release tag, or commit SHA of the source reference."
+    },
+    "source_checksum": {
+      "type": ["string", "null"],
+      "description": "Optional SHA-256 checksum or integrity digest of the verified source artifact."
+    },
+    "source_license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "License terms governing the referenced source and rule content."
+    },
+    "last_verified_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the rule was last verified against sources, or null if unverified."
+    },
+    "content_origin": {
+      "type": "string",
+      "enum": [
+        "official_metadata_only",
+        "paraphrased_from_reference",
+        "project_authored"
+      ],
+      "description": "Provenance classification distinguishing official metadata, paraphrased reference material, and project-authored specifications."
+    },
+    "assessment_type": {
+      "type": "string",
+      "enum": ["Automated", "Manual", "Hybrid"],
+      "description": "Whether the control can be evaluated automatically, requires manual review, or combines both."
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Informational",
+        "Unrated"
+      ],
+      "description": "Risk severity rating of a failed control."
+    },
+    "severity_source": {
+      "type": "string",
+      "enum": [
+        "cis_official",
+        "project_derived",
+        "nvd_cvss",
+        "vendor_advisory",
+        "unrated"
+      ],
+      "description": "Origin of the severity rating; project-derived ratings must never be presented as official CIS severity."
+    },
+    "severity_rationale": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Explanation justifying the assigned severity level."
+    },
+    "control_family": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Mapped security control family (e.g., Configuration Management, Access Control)."
+    },
+    "automation_supported": {
+      "type": "boolean",
+      "description": "Indicates whether declarative automated evaluation is supported for this rule."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "UNVERIFIED",
+        "REFERENCE_VERIFIED",
+        "OFFICIALLY_VERIFIED",
+        "SOURCE_CONFLICT",
+        "NEEDS_REVIEW"
+      ],
+      "description": "Independent content verification status against authoritative CIS and reference sources."
+    },
+    "implementation_status": {
+      "type": "string",
+      "enum": [
+        "DRAFT",
+        "DEFINED",
+        "VALIDATED",
+        "TESTED",
+        "APPROVED",
+        "DEPRECATED"
+      ],
+      "description": "Catalog authoring and QA lifecycle maturity status."
+    },
+    "supported_operating_systems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "ubuntu",
+          "debian",
+          "rhel",
+          "rocky-linux",
+          "almalinux",
+          "amazon-linux",
+          "suse"
+        ]
+      },
+      "description": "Operating system distributions supported by this rule definition."
+    },
+    "supported_os_versions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Operating system versions supported by this rule definition."
+    },
+    "supported_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "description": "Profiles in which this rule is applicable."
+    },
+    "required_packages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Packages that must be present for the rule to apply (empty if always applicable)."
+    },
+    "required_services": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "System services that must exist or be active for the rule to apply."
+    },
+    "required_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Kernel, hardware, or subsystem capabilities required for applicability."
+    },
+    "applicability_conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition_spec"
+      },
+      "description": "Declarative preconditions evaluated before compliance assessment."
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$"
+      },
+      "description": "Rule UIDs on which this rule depends."
+    },
+    "conflicts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$"
+      },
+      "description": "Rule UIDs that are mutually exclusive with this rule."
+    },
+    "alternative_group": {
+      "type": ["string", "null"],
+      "description": "Identifier grouping mutually alternative recommendations (e.g., firewall-backend, time-sync)."
+    },
+    "not_applicable_conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition_spec"
+      },
+      "description": "Explicit conditions under which this rule evaluates to NOT_APPLICABLE."
+    },
+    "audit_method": {
+      "type": "string",
+      "enum": [
+        "file_existence",
+        "file_permissions",
+        "file_ownership",
+        "package_state",
+        "service_state",
+        "kernel_parameter",
+        "kernel_module",
+        "mount_configuration",
+        "configuration_value",
+        "user_group_attributes",
+        "command_output_declarative",
+        "composite_logic",
+        "manual_verification"
+      ],
+      "description": "Declarative audit method category used to evaluate evidence."
+    },
+    "collector_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Logical evidence collector type required to gather state for this rule."
+    },
+    "required_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evidence_requirement"
+      },
+      "description": "Declarative list of evidence items that must be collected prior to evaluation."
+    },
+    "evidence_schema": {
+      "type": "object",
+      "description": "Structural definition of the evidence object expected by the rule evaluation logic."
+    },
+    "expected_state": {
+      "type": "object",
+      "description": "Declarative representation of the compliant target state."
+    },
+    "evaluation_operator": {
+      "type": "string",
+      "enum": [
+        "equals",
+        "not_equals",
+        "matches_regex",
+        "not_matches_regex",
+        "contains",
+        "not_contains",
+        "in_set",
+        "not_in_set",
+        "subset_of",
+        "superset_of",
+        "gt",
+        "gte",
+        "lt",
+        "lte",
+        "is_true",
+        "is_false",
+        "exists",
+        "not_exists",
+        "mode_max_permissive",
+        "and",
+        "or",
+        "not",
+        "manual"
+      ],
+      "description": "Primary declarative comparison or logical operator applied during evaluation."
+    },
+    "evaluation_conditions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evaluation_condition"
+      },
+      "description": "Ordered or combined declarative condition checks evaluated against collected evidence."
+    },
+    "configuration_precedence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Ordered list of configuration sources showing precedence resolution."
+    },
+    "privilege_requirements": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": ["unprivileged", "read_only_root", "root", "sudo"]
+        },
+        {
+          "type": "object",
+          "required": ["minimum_privilege"],
+          "additionalProperties": false,
+          "properties": {
+            "minimum_privilege": {
+              "type": "string",
+              "enum": ["unprivileged", "read_only_root", "root", "sudo"]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Minimum privilege required by a future collector to inspect the target state."
+    },
+    "timeout": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3600,
+      "description": "Maximum allowed evidence collection timeout in seconds."
+    },
+    "error_handling": {
+      "type": "object",
+      "required": [
+        "on_missing_evidence",
+        "on_permission_denied",
+        "on_timeout"
+      ],
+      "properties": {
+        "on_missing_evidence": {
+          "type": "string",
+          "enum": ["ERROR", "UNKNOWN", "MANUAL_REVIEW"]
+        },
+        "on_permission_denied": {
+          "type": "string",
+          "enum": ["ERROR", "UNKNOWN", "MANUAL_REVIEW"]
+        },
+        "on_timeout": {
+          "type": "string",
+          "enum": ["ERROR", "UNKNOWN"]
+        },
+        "on_parse_error": {
+          "type": "string",
+          "enum": ["ERROR", "UNKNOWN", "MANUAL_REVIEW"]
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "description": "Explicit error handling policy ensuring missing or inaccessible evidence never defaults to PASS."
+    },
+    "manual_review_requirements": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string" },
+        {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "required": { "type": "boolean" },
+            "instructions": { "type": "string", "minLength": 1 },
+            "evidence_to_collect": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "review_criteria": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "reviewer_role": { "type": "string" }
+          }
+        }
+      ],
+      "description": "Instructions and acceptance criteria for human reviewers on Manual or Hybrid controls."
+    },
+    "evaluation_logic": {
+      "$ref": "#/$defs/evaluation_logic_spec",
+      "description": "Complete state transition rules covering PASS, FAIL, NOT_APPLICABLE, MANUAL_REVIEW, ERROR, UNKNOWN, and configuration state layers."
+    },
+    "remediation_summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise human-readable description of the remediation action (metadata only; never auto-executed)."
+    },
+    "recommended_state": {
+      "oneOf": [
+        { "type": "object" },
+        { "type": "string", "minLength": 1 }
+      ],
+      "description": "Target compliant configuration or system state."
+    },
+    "remediation_type": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Classification of remediation change (e.g., configuration_change, package_removal, service_disable)."
+    },
+    "remediation_impact": {
+      "type": "string",
+      "description": "Detailed operational impact and risk assessment of applying remediation."
+    },
+    "change_risk": {
+      "type": "string",
+      "enum": ["Low", "Medium", "High", "Critical"],
+      "description": "Operational disruption risk of the remediation change."
+    },
+    "approval_required": {
+      "type": "boolean",
+      "description": "Whether change-management approval is required prior to remediation."
+    },
+    "backup_required": {
+      "type": "boolean",
+      "description": "Whether configuration or system backup is required before remediation."
+    },
+    "restart_required": {
+      "type": "boolean",
+      "description": "Whether one or more services must be restarted after remediation."
+    },
+    "reboot_required": {
+      "type": "boolean",
+      "description": "Whether a host reboot is required for remediation to take full effect."
+    },
+    "rollback_supported": {
+      "type": "boolean",
+      "description": "Indicates whether the remediation can be safely rolled back."
+    },
+    "rollback_notes": {
+      "type": "string",
+      "description": "Guidance for reverting the remediation change."
+    },
+    "post_remediation_validation": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        { "type": "object" }
+      ],
+      "description": "Checks used to confirm remediation succeeded without unintended side effects."
+    },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/test_case_spec"
+      },
+      "description": "Structured verification test cases covering expected outcomes using simulated evidence."
+    },
+    "pass_fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture_ref"
+      },
+      "description": "References or inline definitions for PASS test fixtures."
+    },
+    "fail_fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture_ref"
+      },
+      "description": "References or inline definitions for FAIL test fixtures."
+    },
+    "not_applicable_fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture_ref"
+      },
+      "description": "References or inline definitions for NOT_APPLICABLE test fixtures."
+    },
+    "error_fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture_ref"
+      },
+      "description": "References or inline definitions for ERROR/UNKNOWN test fixtures."
+    },
+    "edge_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture_ref"
+      },
+      "description": "Boundary and unusual configuration scenarios tested for this rule."
+    },
+    "regression_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fixture_ref"
+      },
+      "description": "Regression test references protecting against historical defects."
+    },
+    "test_status": {
+      "type": "string",
+      "enum": ["NOT_TESTED", "PASSING", "FAILING", "PARTIAL", "SKIPPED"],
+      "description": "Execution status of the rule's simulated test suite."
+    },
+    "last_tested_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of the most recent test execution."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the rule entry was created."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the rule entry was last updated."
+    },
+    "introduced_in": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Benchmark version in which this requirement was introduced."
+    },
+    "modified_in": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "string",
+        "pattern": "^\\d+\\.\\d+\\.\\d+$"
+      },
+      "description": "Benchmark versions in which this rule was modified."
+    },
+    "deprecated_in": {
+      "type": ["string", "null"],
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Benchmark version in which this rule was deprecated, if applicable."
+    },
+    "supersedes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$"
+      },
+      "description": "Prior rule UIDs replaced by this rule."
+    },
+    "superseded_by": {
+      "type": ["string", "null"],
+      "pattern": "^cis\\.[a-z0-9_-]+\\.[a-z0-9_.-]+\\.v\\d+_\\d+_\\d+\\.[0-9]+(?:_[0-9]+)*$",
+      "description": "Newer rule UID that supersedes this rule."
+    },
+    "maintainer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Team or role responsible for maintaining this rule."
+    },
+    "review_status": {
+      "type": "string",
+      "enum": ["PENDING", "IN_REVIEW", "APPROVED", "CHANGES_REQUESTED"],
+      "description": "Peer-review gate status for catalog modifications."
+    },
+    "change_history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["date", "author", "summary"],
+        "properties": {
+          "version": { "type": "string" },
+          "date": { "type": "string" },
+          "author": { "type": "string", "minLength": 1 },
+          "change_type": {
+            "type": "string",
+            "enum": ["created", "updated", "verified", "deprecated", "fixed"]
+          },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      },
+      "description": "Chronological audit trail of changes to this rule."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "implementation_status": { "const": "APPROVED" }
+        },
+        "required": ["implementation_status"]
+      },
+      "then": {
+        "properties": {
+          "verification_status": {
+            "not": { "const": "UNVERIFIED" }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assessment_type": { "const": "Automated" }
+        },
+        "required": ["assessment_type"]
+      },
+      "then": {
+        "properties": {
+          "automation_supported": { "const": true },
+          "test_cases": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "assessment_type": { "const": "Manual" }
+        },
+        "required": ["assessment_type"]
+      },
+      "then": {
+        "required": ["manual_review_requirements"],
+        "properties": {
+          "manual_review_requirements": {
+            "anyOf": [
+              { "type": "string", "minLength": 1 },
+              { "type": "array", "minItems": 1 },
+              { "type": "object", "minProperties": 1 }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "reference_entry": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": ["title"],
+          "properties": {
+            "source_id": { "type": "string" },
+            "title": { "type": "string", "minLength": 1 },
+            "url": { "type": "string" },
+            "type": { "type": "string" },
+            "version": { "type": "string" },
+            "commit_sha": { "type": "string" },
+            "section": { "type": "string" },
+            "notes": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "condition_spec": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": ["description"],
+          "properties": {
+            "condition_id": { "type": "string" },
+            "type": { "type": "string" },
+            "description": { "type": "string", "minLength": 1 },
+            "target": { "type": "string" },
+            "operator": {
+              "type": "string",
+              "enum": [
+                "equals",
+                "not_equals",
+                "matches_regex",
+                "not_matches_regex",
+                "contains",
+                "not_contains",
+                "in_set",
+                "not_in_set",
+                "subset_of",
+                "superset_of",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "is_true",
+                "is_false",
+                "exists",
+                "not_exists",
+                "mode_max_permissive",
+                "and",
+                "or",
+                "not",
+                "manual"
+              ]
+            },
+            "expected": {}
+          }
+        }
+      ]
+    },
+    "evidence_requirement": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "required": ["evidence_id", "type", "source"],
+          "properties": {
+            "evidence_id": { "type": "string", "minLength": 1 },
+            "type": { "type": "string", "minLength": 1 },
+            "source": { "type": "string", "minLength": 1 },
+            "description": { "type": "string" },
+            "required": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "evaluation_condition": {
+      "type": "object",
+      "required": ["operator"],
+      "properties": {
+        "condition_id": { "type": "string" },
+        "field": { "type": "string" },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "matches_regex",
+            "not_matches_regex",
+            "contains",
+            "not_contains",
+            "in_set",
+            "not_in_set",
+            "subset_of",
+            "superset_of",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "is_true",
+            "is_false",
+            "exists",
+            "not_exists",
+            "mode_max_permissive",
+            "and",
+            "or",
+            "not",
+            "manual"
+          ]
+        },
+        "value": {},
+        "description": { "type": "string" },
+        "sub_conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evaluation_condition" }
+        }
+      }
+    },
+    "evaluation_logic_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass_when",
+        "fail_when",
+        "not_applicable_when",
+        "manual_review_when",
+        "error_when",
+        "unknown_when",
+        "state_layers"
+      ],
+      "properties": {
+        "pass_when": { "$ref": "#/$defs/outcome_rule" },
+        "fail_when": { "$ref": "#/$defs/outcome_rule" },
+        "not_applicable_when": { "$ref": "#/$defs/outcome_rule" },
+        "manual_review_when": { "$ref": "#/$defs/outcome_rule" },
+        "error_when": { "$ref": "#/$defs/outcome_rule" },
+        "unknown_when": { "$ref": "#/$defs/outcome_rule" },
+        "state_layers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "effective_runtime",
+            "declared_config",
+            "persistent_reboot",
+            "os_default",
+            "override_files",
+            "environment_conditions"
+          ],
+          "properties": {
+            "effective_runtime": { "$ref": "#/$defs/state_layer_entry" },
+            "declared_config": { "$ref": "#/$defs/state_layer_entry" },
+            "persistent_reboot": { "$ref": "#/$defs/state_layer_entry" },
+            "os_default": { "$ref": "#/$defs/state_layer_entry" },
+            "override_files": { "$ref": "#/$defs/state_layer_entry" },
+            "environment_conditions": { "$ref": "#/$defs/state_layer_entry" }
+          }
+        }
+      }
+    },
+    "outcome_rule": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "object", "minProperties": 1 },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "state_layer_entry": {
+      "anyOf": [
+        { "type": "null" },
+        { "type": "boolean" },
+        { "type": "string" },
+        { "type": "object" },
+        { "type": "array" }
+      ]
+    },
+    "test_case_spec": {
+      "type": "object",
+      "required": ["case_id", "name", "expected_result"],
+      "properties": {
+        "case_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "expected_result": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_APPLICABLE",
+            "MANUAL_REVIEW",
+            "ERROR",
+            "UNKNOWN"
+          ]
+        },
+        "fixture_ref": { "type": "string" },
+        "evidence": { "type": "object" }
+      }
+    },
+    "fixture_ref": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["fixture_id"],
+          "properties": {
+            "fixture_id": { "type": "string", "minLength": 1 },
+            "path": { "type": "string" },
+            "description": { "type": "string" }
+          }
+        }
+      ]
+    }
+  }
+}

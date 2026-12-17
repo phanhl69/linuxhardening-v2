@@ -1,0 +1,205 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_1_1
+cis_id: 1.2.1.1
+title: Ensure the source.list and .source files use the Signed-By option
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.2'
+category: Package Management
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- audit
+- gpg
+- keys
+- section-1
+- subsection-1.2
+- manual
+- nist-si-2
+description: Ensure APT repository definitions in /etc/apt/sources.list, /etc/apt/sources.list.d/*.list,
+  and /etc/apt/sources.list.d/*.sources explicitly specify the Signed-By option so repositories are bound
+  to specific trusted keys.
+rationale: Requiring Signed-By per APT repository limits key trust to the intended repository instead
+  of trusting keys globally via /etc/apt/trusted.gpg.d.
+security_objective: Scope APT repository signature verification to explicit Signed-By keyrings.
+impact: Legacy repository entries without Signed-By must be updated to reference keyring files.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.2.1/cis_1.2.1.1.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.2.1.1.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.2.1.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.2.1.1.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.2.1/cis_1.2.1.1.yml | UBUNTU24-CIS/tasks/section_1/cis_1.2.1.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium, not an official CIS rating): mitigates cross-repository
+  key substitution.'
+control_family: System and Information Integrity
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- apt
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: manual_verification
+collector_type: manual_review
+required_evidence:
+- evidence_id: apt_sources_files
+  type: file_content
+  source: /etc/apt/sources.list and /etc/apt/sources.list.d/*.{list,sources}
+  description: Review active deb/deb-src/Types entries for Signed-By declarations.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    unsigned_sources:
+      type: array
+      items:
+        type: string
+expected_state:
+  sources_paths:
+  - /etc/apt/sources.list
+  - /etc/apt/sources.list.d/*.list
+  - /etc/apt/sources.list.d/*.sources
+  require_signed_by: true
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: manual_signed_by_review
+  field: unsigned_sources
+  operator: manual
+  value: []
+  description: Administrator must confirm all enabled APT sources include Signed-By pointing to approved
+    keyrings.
+configuration_precedence:
+- /etc/apt/sources.list.d/*.sources
+- /etc/apt/sources.list.d/*.list
+- /etc/apt/sources.list
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Inspect /etc/apt/sources.list and /etc/apt/sources.list.d/*.list / *.sources to verify
+    every active repository stanza specifies Signed-By.
+  evidence_to_collect:
+  - Listing of /etc/apt/sources.list and /etc/apt/sources.list.d/*.list, *.sources
+  - Output of grep check for active deb/deb-src/Types lines lacking Signed-By
+  review_criteria:
+  - Every enabled APT repository uses Signed-By referencing a dedicated key under /usr/share/keyrings
+    or /etc/apt/keyrings.
+  - Any third-party repository without Signed-By is documented as an approved exception or remediated.
+  reviewer_role: Linux Systems Administrator / Security Reviewer
+evaluation_logic:
+  pass_when: Manual review confirms all active APT source files specify Signed-By.
+  fail_when: One or more active APT sources omit the Signed-By option without approved exception.
+  not_applicable_when: Target host is a container without local APT repository management.
+  manual_review_when: Always requires manual verification against site repository policy.
+  error_when: APT source files cannot be read.
+  unknown_when: APT source inventory is incomplete.
+  state_layers:
+    effective_runtime: Effective APT repository configuration parsed by apt-get/apt.
+    declared_config: /etc/apt/sources.list and /etc/apt/sources.list.d/*.{list,sources}.
+    persistent_reboot: Persisted in /etc/apt/sources.list*.
+    os_default: Ubuntu 24.04 ubuntu.sources uses DEB822 format with Signed-By.
+    override_files:
+    - /etc/apt/sources.list.d/*.sources
+    - /etc/apt/sources.list.d/*.list
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Update /etc/apt/sources.list and /etc/apt/sources.list.d/* entries to DEB822 .sources
+  or [signed-by=...] format.
+recommended_state:
+  signed_by_present_on_all_sources: true
+remediation_type: configuration_change
+remediation_impact: Low impact; requires placing repository signing keys in dedicated keyring paths.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore backed-up APT source files.
+post_remediation_validation:
+- Run apt-get update and verify no unsigned repository warnings appear.
+test_cases: []
+pass_fixtures: []
+fail_fixtures: []
+not_applicable_fixtures: []
+error_fixtures: []
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.2.1/cis_1.2.1.1.yml).

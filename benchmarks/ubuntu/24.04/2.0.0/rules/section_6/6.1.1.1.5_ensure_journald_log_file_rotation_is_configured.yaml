@@ -1,0 +1,230 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_5
+cis_id: 6.1.1.1.5
+title: Ensure journald log file rotation is configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- journald
+- manual
+- section-6
+- subsection-6.1
+description: Manually verify that journald log file rotation limits (SystemMaxUse, SystemKeepFree, RuntimeMaxUse, RuntimeKeepFree,
+  MaxFileSec) are configured in systemd/journald.conf according to site policy.
+rationale: Explicit rotation and disk quota parameters prevent journald logs from exhausting filesystem space while retaining
+  required forensic history.
+security_objective: Ensure journald disk usage and rotation intervals match organizational retention policy.
+impact: Older journal entries are rotated/pruned once configured disk or time thresholds are reached.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.1.1.5
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.1.1/cis_6.1.1.1.5.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.1.1.x.yml#L165
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.1.1/cis_6.1.1.1.5.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.1.1.x.yml#L165'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Low; not an official CIS rating): Unbounded journal growth can exhaust /var/log
+  or /run storage and disrupt logging.'
+control_family: Audit and Accountability
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- systemd
+required_services:
+- systemd-journald
+required_capabilities: []
+applicability_conditions:
+- systemd-journald is active
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: manual_verification
+collector_type: manual
+required_evidence:
+- evidence_id: journald_rotation
+  type: command_output
+  source: systemd-analyze cat-config systemd/journald.conf | grep -Pi '^\h*(SystemMaxUse|SystemKeepFree|RuntimeMaxUse|RuntimeKeepFree|MaxFileSec)\h*='
+  description: Configured journald rotation parameters.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    SystemMaxUse:
+      type: string
+    SystemKeepFree:
+      type: string
+    RuntimeMaxUse:
+      type: string
+    RuntimeKeepFree:
+      type: string
+    MaxFileSec:
+      type: string
+expected_state:
+  SystemMaxUse: 1G
+  SystemKeepFree: 500M
+  RuntimeMaxUse: 200M
+  RuntimeKeepFree: 50M
+  MaxFileSec: 1month
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: c_61115_man
+  field: journald_rotation_policy
+  operator: manual
+  value: true
+  description: Human reviewer verifies journald size and time rotation directives against site policy.
+configuration_precedence:
+- systemd-analyze cat-config systemd/journald.conf (effective merged view)
+- /etc/systemd/journald.conf.d/*.conf (local overrides)
+- /etc/systemd/journald.conf (local primary configuration)
+- /usr/lib/systemd/journald.conf (vendor defaults)
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Inspect systemd-analyze cat-config systemd/journald.conf and verify SystemMaxUse, SystemKeepFree, RuntimeMaxUse,
+    RuntimeKeepFree, and MaxFileSec comply with organizational log retention and capacity policy.
+  evidence_to_collect:
+  - systemd-analyze cat-config systemd/journald.conf | grep -Pi '^\h*(SystemMaxUse|SystemKeepFree|RuntimeMaxUse|RuntimeKeepFree|MaxFileSec)\h*='
+  review_criteria:
+  - All five rotation/retention parameters are explicitly configured in /etc/systemd/journald.conf or /etc/systemd/journald.conf.d/*.conf.
+  - Values align with disk capacity and audit retention requirements.
+  reviewer_role: System Security Administrator
+evaluation_logic:
+  pass_when: Reviewer confirms journald rotation directives are configured and match site retention policy.
+  fail_when: Rotation parameters are unconfigured or violate site retention/capacity policy.
+  not_applicable_when: System does not use systemd-journald.
+  manual_review_when: Manual verification required per CIS classification.
+  error_when: systemd-analyze cat-config failed.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Merged journald configuration
+    declared_config: /etc/systemd/journald.conf.d/rotation.conf and /etc/systemd/journald.conf
+    persistent_reboot: Persists across reboots
+    os_default: systemd defaults to 10%/15% filesystem heuristics
+    override_files:
+    - /etc/systemd/journald.conf.d/*.conf
+    environment_conditions: []
+remediation_summary: Configure SystemMaxUse, SystemKeepFree, RuntimeMaxUse, RuntimeKeepFree, and MaxFileSec in /etc/systemd/journald.conf.d/rotation.conf
+  and restart systemd-journald.
+recommended_state:
+  file: /etc/systemd/journald.conf.d/rotation.conf
+  SystemMaxUse: 1G
+  SystemKeepFree: 500M
+  RuntimeMaxUse: 200M
+  RuntimeKeepFree: 50M
+  MaxFileSec: 1month
+remediation_type: configuration_change
+remediation_impact: Caps journal disk usage and sets rotation period.
+change_risk: Low
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove or revert /etc/systemd/journald.conf.d/rotation.conf and restart systemd-journald.
+post_remediation_validation: Run systemd-analyze cat-config systemd/journald.conf.
+test_cases:
+- case_id: tc_6_1_1_1_5_manual
+  name: 6.1.1.1.5_requires_manual_review
+  description: Verify journald rotation directives match site policy.
+  expected_result: MANUAL_REVIEW
+  fixture_ref: fix_6_1_1_1_5_manual
+  evidence:
+    collected_for_review: true
+- case_id: tc_6_1_1_1_5_na
+  name: 6.1.1.1.5_not_applicable_when_precondition_unmet
+  description: Control does not apply when target subsystem is not in scope.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_1_1_5_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_1_1_5_error
+  name: 6.1.1.1.5_error_on_collection_failure
+  description: Collector failure prevents capturing inspection evidence.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_1_1_5_error
+  evidence:
+    collector_error: command_failed
+pass_fixtures:
+- fixture_id: fix_6_1_1_1_5_pass
+  description: Reviewer-verified policy-compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_1_1_5_fail
+  description: Reviewer-identified policy gap
+not_applicable_fixtures:
+- fixture_id: fix_6_1_1_1_5_na
+  description: Target subsystem not applicable
+error_fixtures:
+- fixture_id: fix_6_1_1_1_5_error
+  description: Evidence collection error
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.1.1.5 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

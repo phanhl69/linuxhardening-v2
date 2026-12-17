@@ -1,0 +1,215 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.7_2_9
+cis_id: 7.2.9
+title: Ensure local interactive user home directories are configured
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '7'
+subsection_id: '7.2'
+category: System Maintenance
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- system-maintenance
+- users
+- home-directories
+- permissions
+description: Checks that every local interactive user (with a valid login shell from /etc/shells) has an existing home directory
+  owned by that user with permissions 0750 or more restrictive (mode & 027 == 0).
+rationale: Missing, misowned, or overly permissive home directories enable other local users to read private data or plant
+  malicious startup scripts.
+security_objective: Protect confidentiality and integrity of local interactive user home directories.
+impact: Users or services expecting group-write or world-read access on interactive home directories will be blocked.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 7.2.9
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_7/cis_7.2/cis_7.2.9.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_7/cis_7.2.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_7/cis_7.2/cis_7.2.9.yml | UBUNTU24-CIS: tasks/section_7/cis_7.2.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): permissive or misowned home directories expose
+  user data and shell startup files.'
+control_family: Access Control
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: no_interactive_users
+  type: user_account
+  description: Not applicable if no local interactive users exist beyond system/nologin accounts.
+audit_method: user_group_attributes
+collector_type: user_home_audit
+required_evidence:
+- evidence_id: interactive_homes
+  type: command_output
+  source: Check /etc/passwd against /etc/shells valid login shells; stat home directory existence, owner, and mode & 027
+  description: Interactive users' home directory existence, owner, and permissions.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - non_compliant_homes
+  properties:
+    non_compliant_homes:
+      type: array
+      items:
+        type: string
+expected_state:
+  home_must_exist: true
+  owner_matches_user: true
+  max_mode: '0750'
+  forbidden_mask: '027'
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: all_homes_compliant
+  field: non_compliant_homes
+  operator: equals
+  value: []
+  description: All interactive user home directories exist, are owned by the user, and have mode <= 0750.
+configuration_precedence:
+- /etc/shells
+- /etc/passwd
+- Home directory inode metadata
+privilege_requirements: read_only_root
+timeout: 60
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Every local interactive user's home directory exists, is owned by that user, and has mode 0750 or more restrictive.
+  fail_when: Any interactive user's home directory is missing, owned by another user, or has group-write or any world permissions
+    (mode & 027 > 0).
+  not_applicable_when: No local interactive users with valid login shells exist.
+  manual_review_when: Shared home directories or users outside interactive UID range may require manual review.
+  error_when: Reading /etc/passwd, /etc/shells, or stat on home directories fails.
+  unknown_when: Interactive user home directory state cannot be determined.
+  state_layers:
+    effective_runtime: stat -Lc '%U %#a' on each interactive user's home directory
+    declared_config: User entries in /etc/passwd and valid shells in /etc/shells
+    persistent_reboot: Persisted in filesystem inodes
+    os_default: Ubuntu HOME_MODE / DIR_MODE defaults may grant 0755 unless hardened
+    override_files:
+    - /etc/login.defs
+    - /etc/adduser.conf
+    environment_conditions: []
+remediation_summary: Create missing home directories for local interactive users, set ownership to the respective user, and
+  apply chmod g-w,o-rwx (0750 max).
+recommended_state:
+  home_exists: true
+  owner: <user>
+  max_mode: '0750'
+remediation_type: access_control
+remediation_impact: Removes group-write and world permissions from interactive home directories.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore original directory permissions/ownership if a specific service requires access.
+post_remediation_validation: Verify all interactive home directories exist, match user ownership, and satisfy (mode & 027)
+  == 0.
+test_cases:
+- case_id: tc_7_2_9_pass
+  name: Compliant state passes
+  description: All interactive home directories exist, are user-owned, and have mode 0750.
+  expected_result: PASS
+  fixture_ref: pass_7_2_9
+- case_id: tc_7_2_9_fail
+  name: Non-compliant state fails
+  description: /home/alice has mode 0755 (world readable/executable).
+  expected_result: FAIL
+  fixture_ref: fail_7_2_9
+- case_id: tc_7_2_9_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: No interactive user accounts exist on the host.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_7_2_9
+- case_id: tc_7_2_9_error
+  name: Collector error returns ERROR
+  description: stat failed on interactive home directory.
+  expected_result: ERROR
+  fixture_ref: err_7_2_9
+pass_fixtures:
+- fixture_id: pass_7_2_9
+  description: All interactive home directories exist, are user-owned, and have mode 0750.
+  path: /home/*
+fail_fixtures:
+- fixture_id: fail_7_2_9
+  description: /home/alice has mode 0755 (world readable/executable).
+  path: /home/*
+not_applicable_fixtures:
+- fixture_id: na_7_2_9
+  description: No interactive user accounts exist on the host.
+error_fixtures:
+- fixture_id: err_7_2_9
+  description: stat failed on interactive home directory.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.

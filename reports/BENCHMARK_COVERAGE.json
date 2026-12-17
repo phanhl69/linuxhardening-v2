@@ -1,0 +1,351 @@
+{
+  "benchmark_id": "cis-ubuntu-24.04-lts",
+  "benchmark_version": "2.0.0",
+  "os_distribution": "ubuntu",
+  "os_version": "24.04",
+  "generated_at": "2026-12-17T18:51:00Z",
+  "total_official_recommendations": null,
+  "total_catalog_rules": 333,
+  "verified_rules": 0,
+  "reference_verified_rules": 286,
+  "unverified_rules": 0,
+  "missing_rules": [],
+  "missing_rules_details": {
+    "official_total_recommendations": null,
+    "manifest_total_rules": 333,
+    "catalog_total_rules": 333,
+    "missing_from_catalog": [],
+    "extra_in_catalog": [],
+    "missing_count_vs_official": null,
+    "official_verification_blocker": "official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication (CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted."
+  },
+  "duplicate_rules": 0,
+  "duplicate_rule_ids": [],
+  "automated_rules": 318,
+  "manual_rules": 15,
+  "hybrid_rules": 0,
+  "rules_with_tests": 330,
+  "rules_without_tests": 3,
+  "rules_without_tests_cis_ids": [
+    "1.1.1.11",
+    "1.2.1.1",
+    "1.2.2.1"
+  ],
+  "rules_passing_tests": 0,
+  "rules_with_source_conflicts": 47,
+  "source_conflict_cis_ids": [
+    "1.1.2.1.2",
+    "1.1.2.1.3",
+    "1.1.2.1.4",
+    "1.1.2.2.2",
+    "1.1.2.2.3",
+    "1.1.2.2.4",
+    "1.1.2.3.2",
+    "1.1.2.3.3",
+    "1.1.2.4.2",
+    "1.1.2.4.3",
+    "1.1.2.5.2",
+    "1.1.2.5.3",
+    "1.1.2.5.4",
+    "1.1.2.6.2",
+    "1.1.2.6.3",
+    "1.1.2.6.4",
+    "1.1.2.7.2",
+    "1.1.2.7.3",
+    "1.1.2.7.4",
+    "1.2.1.2",
+    "1.6.6",
+    "1.6.7",
+    "1.6.8",
+    "1.6.9",
+    "1.6.10",
+    "2.1.16",
+    "2.1.21",
+    "4.1.1",
+    "5.1.9",
+    "5.1.14",
+    "5.2.1",
+    "5.2.7",
+    "5.3.3.4.1",
+    "5.3.3.4.3",
+    "5.4.2.7",
+    "5.4.2.8",
+    "6.1.1.1.6",
+    "6.1.1.1.7",
+    "6.1.2.2",
+    "6.2.1.2",
+    "6.2.2.3",
+    "6.2.2.4",
+    "6.2.3.3",
+    "6.2.3.8",
+    "6.2.3.10",
+    "6.3.1",
+    "6.3.2"
+  ],
+  "rules_blocked_by_licensing": 333,
+  "restricted_verbatim_content_rules": 0,
+  "licensing_blocker_notes": "333 rules awaiting official CIS v2.0.0 PDF for OFFICIALLY_VERIFIED promotion; 0 restricted verbatim content rules in repo.",
+  "dimensions": {
+    "official_benchmark_coverage": {
+      "available": false,
+      "status": "unavailable",
+      "official_total_recommendations": null,
+      "catalog_rules": 333,
+      "percentage": null,
+      "notes": "Official Benchmark coverage percentage is unavailable because official_total_recommendations is null (CIS WorkBench PDF requires authentication)."
+    },
+    "verified_rule_coverage": {
+      "total_rules": 333,
+      "officially_verified": 0,
+      "officially_verified_percentage": 0.0,
+      "reference_verified": 286,
+      "reference_verified_percentage": 85.89,
+      "source_conflict": 47,
+      "source_conflict_percentage": 14.11,
+      "unverified": 0,
+      "unverified_percentage": 0.0,
+      "needs_review": 0
+    },
+    "schema_validation_coverage": {
+      "catalog_valid": true,
+      "checked_files": 339,
+      "checked_rules": 333,
+      "valid_rules": 333,
+      "invalid_rules": 0,
+      "percentage": 100.0,
+      "error_count": 0,
+      "warning_count": 0
+    },
+    "automated_specification_coverage": {
+      "total_automated_rules": 318,
+      "with_complete_specification": 318,
+      "without_complete_specification": 0,
+      "percentage": 100.0,
+      "incomplete_cis_ids": []
+    },
+    "manual_recommendation_coverage": {
+      "total_manual_rules": 15,
+      "with_verification_guidance": 15,
+      "without_verification_guidance": 0,
+      "percentage": 100.0,
+      "missing_guidance_cis_ids": []
+    },
+    "test_coverage": {
+      "total_rules": 333,
+      "rules_with_test_cases": 330,
+      "rules_without_test_cases": 3,
+      "authored_test_cases_percentage": 99.1,
+      "rules_passing_tests": 0,
+      "passing_tests_percentage": 0.0,
+      "test_status_breakdown": {
+        "NOT_TESTED": 333
+      },
+      "rules_without_tests_cis_ids": [
+        "1.1.1.11",
+        "1.2.1.1",
+        "1.2.2.1"
+      ]
+    },
+    "profile_coverage": [
+      {
+        "profile_id": "level1-server",
+        "title": "Level 1 - Server",
+        "level": 1,
+        "target_environment": "server",
+        "inheritance_chain": [
+          "level1-server"
+        ],
+        "direct_rules": 259,
+        "effective_rules": 259,
+        "automated_rules": 247,
+        "manual_rules": 12,
+        "hybrid_rules": 0,
+        "percentage_of_catalog": 77.78,
+        "warnings": []
+      },
+      {
+        "profile_id": "level1-workstation",
+        "title": "Level 1 - Workstation",
+        "level": 1,
+        "target_environment": "workstation",
+        "inheritance_chain": [
+          "level1-workstation"
+        ],
+        "direct_rules": 249,
+        "effective_rules": 249,
+        "automated_rules": 237,
+        "manual_rules": 12,
+        "hybrid_rules": 0,
+        "percentage_of_catalog": 74.77,
+        "warnings": []
+      },
+      {
+        "profile_id": "level2-server",
+        "title": "Level 2 - Server",
+        "level": 2,
+        "target_environment": "server",
+        "inheritance_chain": [
+          "level1-server",
+          "level2-server"
+        ],
+        "direct_rules": 74,
+        "effective_rules": 333,
+        "automated_rules": 318,
+        "manual_rules": 15,
+        "hybrid_rules": 0,
+        "percentage_of_catalog": 100.0,
+        "warnings": []
+      },
+      {
+        "profile_id": "level2-workstation",
+        "title": "Level 2 - Workstation",
+        "level": 2,
+        "target_environment": "workstation",
+        "inheritance_chain": [
+          "level1-workstation",
+          "level2-workstation"
+        ],
+        "direct_rules": 82,
+        "effective_rules": 331,
+        "automated_rules": 316,
+        "manual_rules": 15,
+        "hybrid_rules": 0,
+        "percentage_of_catalog": 99.4,
+        "warnings": []
+      }
+    ]
+  },
+  "profile_coverage": [
+    {
+      "profile_id": "level1-server",
+      "title": "Level 1 - Server",
+      "level": 1,
+      "target_environment": "server",
+      "inheritance_chain": [
+        "level1-server"
+      ],
+      "direct_rules": 259,
+      "effective_rules": 259,
+      "automated_rules": 247,
+      "manual_rules": 12,
+      "hybrid_rules": 0,
+      "percentage_of_catalog": 77.78,
+      "warnings": []
+    },
+    {
+      "profile_id": "level1-workstation",
+      "title": "Level 1 - Workstation",
+      "level": 1,
+      "target_environment": "workstation",
+      "inheritance_chain": [
+        "level1-workstation"
+      ],
+      "direct_rules": 249,
+      "effective_rules": 249,
+      "automated_rules": 237,
+      "manual_rules": 12,
+      "hybrid_rules": 0,
+      "percentage_of_catalog": 74.77,
+      "warnings": []
+    },
+    {
+      "profile_id": "level2-server",
+      "title": "Level 2 - Server",
+      "level": 2,
+      "target_environment": "server",
+      "inheritance_chain": [
+        "level1-server",
+        "level2-server"
+      ],
+      "direct_rules": 74,
+      "effective_rules": 333,
+      "automated_rules": 318,
+      "manual_rules": 15,
+      "hybrid_rules": 0,
+      "percentage_of_catalog": 100.0,
+      "warnings": []
+    },
+    {
+      "profile_id": "level2-workstation",
+      "title": "Level 2 - Workstation",
+      "level": 2,
+      "target_environment": "workstation",
+      "inheritance_chain": [
+        "level1-workstation",
+        "level2-workstation"
+      ],
+      "direct_rules": 82,
+      "effective_rules": 331,
+      "automated_rules": 316,
+      "manual_rules": 15,
+      "hybrid_rules": 0,
+      "percentage_of_catalog": 99.4,
+      "warnings": []
+    }
+  ],
+  "section_breakdown": [
+    {
+      "section_id": "1",
+      "title": "Initial Setup",
+      "total_rules": 82,
+      "automated_rules": 79,
+      "manual_rules": 3,
+      "reference_verified": 57,
+      "source_conflict": 25
+    },
+    {
+      "section_id": "2",
+      "title": "Services",
+      "total_rules": 45,
+      "automated_rules": 44,
+      "manual_rules": 1,
+      "reference_verified": 43,
+      "source_conflict": 2
+    },
+    {
+      "section_id": "3",
+      "title": "Network Configuration",
+      "total_rules": 35,
+      "automated_rules": 34,
+      "manual_rules": 1,
+      "reference_verified": 35,
+      "source_conflict": 0
+    },
+    {
+      "section_id": "4",
+      "title": "Host-Based Firewall",
+      "total_rules": 5,
+      "automated_rules": 5,
+      "manual_rules": 0,
+      "reference_verified": 4,
+      "source_conflict": 1
+    },
+    {
+      "section_id": "5",
+      "title": "Access, Authentication and Authorization",
+      "total_rules": 74,
+      "automated_rules": 72,
+      "manual_rules": 2,
+      "reference_verified": 66,
+      "source_conflict": 8
+    },
+    {
+      "section_id": "6",
+      "title": "Logging and Auditing",
+      "total_rules": 69,
+      "automated_rules": 62,
+      "manual_rules": 7,
+      "reference_verified": 58,
+      "source_conflict": 11
+    },
+    {
+      "section_id": "7",
+      "title": "System Maintenance",
+      "total_rules": 23,
+      "automated_rules": 22,
+      "manual_rules": 1,
+      "reference_verified": 23,
+      "source_conflict": 0
+    }
+  ]
+}

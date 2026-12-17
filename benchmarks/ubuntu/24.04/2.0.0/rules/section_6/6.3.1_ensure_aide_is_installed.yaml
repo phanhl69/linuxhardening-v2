@@ -1,0 +1,228 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_1
+cis_id: 6.3.1
+title: Ensure AIDE is installed
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.3'
+category: Filesystem Integrity Checking
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- aide
+- automated
+- section-6
+- subsection-6.3
+description: Verify that the 'aide' and 'aide-common' packages are installed (when AIDE integrity monitoring is enabled).
+rationale: AIDE builds a cryptographic baseline database of critical system files to detect unauthorized modifications or
+  rootkit tampering.
+security_objective: Ensure AIDE file integrity monitoring packages are installed.
+impact: Initializing the AIDE database requires significant disk I/O and CPU during initial baseline generation.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.3.1
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.3.x/cis_6.3.1.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.3.x.yml#L3
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.3.x/cis_6.3.1.yml; UBUNTU24-CIS: tasks/section_6/cis_6.3.x.yml#L3'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Without AIDE installed and initialized,
+  unauthorized filesystem changes to system binaries and configs go undetected.'
+control_family: System and Information Integrity
+automation_supported: true
+verification_status: SOURCE_CONFLICT
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- File integrity monitoring via AIDE is enabled (ubtu24cis_config_aide == true)
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: aide_disabled
+  type: feature
+  description: Alternative FIM solution is used or AIDE is explicitly disabled.
+audit_method: package_state
+collector_type: package_manager
+required_evidence:
+- evidence_id: pkg_aide
+  type: package_status
+  source: dpkg-query -s aide
+  description: Installation state of aide.
+  required: true
+- evidence_id: pkg_aide_common
+  type: package_status
+  source: dpkg-query -s aide-common
+  description: Installation state of aide-common.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    aide_installed:
+      type: boolean
+    aide_common_installed:
+      type: boolean
+expected_state:
+  packages:
+  - aide
+  - aide-common
+  installed: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_631_a
+  field: aide_installed
+  operator: is_true
+  value: true
+  description: aide package is installed.
+- condition_id: c_631_ac
+  field: aide_common_installed
+  operator: is_true
+  value: true
+  description: aide-common package is installed.
+configuration_precedence:
+- APT / dpkg package database
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both aide and aide-common packages are installed.
+  fail_when: Either aide or aide-common is not installed.
+  not_applicable_when: AIDE is disabled or superseded by an approved host FIM tool.
+  manual_review_when: Not applicable for automated check.
+  error_when: dpkg query failed.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: Installed package state
+    declared_config: APT package database
+    persistent_reboot: Persists across reboots
+    os_default: Not installed by default on Ubuntu 24.04
+    override_files: []
+    environment_conditions: []
+remediation_summary: Install aide and aide-common via apt install aide aide-common and initialize the baseline database with
+  aideinit.
+recommended_state:
+  packages:
+  - aide
+  - aide-common
+  state: present
+  database: /var/lib/aide/aide.db
+remediation_type: package_management
+remediation_impact: aideinit baseline generation consumes CPU/I/O temporarily.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Remove aide and aide-common packages if replaced by another FIM.
+post_remediation_validation: Run dpkg-query -s aide aide-common and verify /var/lib/aide/aide.db exists.
+test_cases:
+- case_id: tc_6_3_1_pass
+  name: 6.3.1_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_3_1_pass
+  evidence:
+    aide_installed: true
+    aide_common_installed: true
+- case_id: tc_6_3_1_fail
+  name: 6.3.1_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_3_1_fail
+  evidence:
+    aide_installed: false
+    aide_common_installed: false
+- case_id: tc_6_3_1_na
+  name: 6.3.1_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_3_1_na
+  evidence:
+    applicable: false
+- case_id: tc_6_3_1_error
+  name: 6.3.1_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_3_1_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_3_1_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_3_1_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_3_1_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_6_3_1_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.3.1 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

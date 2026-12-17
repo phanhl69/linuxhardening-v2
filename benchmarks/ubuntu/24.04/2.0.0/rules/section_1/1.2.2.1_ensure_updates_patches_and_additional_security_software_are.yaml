@@ -1,0 +1,192 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.1_2_2_1
+cis_id: 1.2.2.1
+title: Ensure updates, patches, and additional security software are installed
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '1'
+subsection_id: '1.2'
+category: Package Management
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- audit
+- section-1
+- subsection-1.2
+- manual
+- nist-si-2
+description: Verify that system packages, security patches, and additional security software are kept
+  up to date using APT (checked via apt --just-print upgrade).
+rationale: Promptly applying security updates closes known vulnerabilities in installed packages.
+security_objective: Ensure installed software packages reflect current security patches.
+impact: Installing upgrades may restart services or require a host reboot for kernel updates.
+references:
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: audit_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_1/cis_1.2.2/cis_1.2.2.1.yml
+  notes: MIT-licensed Syver audit specification for CIS 1.2.2.1.
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: remediation_reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_1/cis_1.2.2.x.yml
+  notes: MIT-licensed Ansible remediation task metadata for CIS 1.2.2.1.
+source_location: UBUNTU24-CIS-Audit/section_1/cis_1.2.2/cis_1.2.2.1.yml | UBUNTU24-CIS/tasks/section_1/cis_1.2.2.x.yml
+source_version: v2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Manual
+severity: High
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (High, not an official CIS rating): unpatched packages expose
+  known exploitable vulnerabilities.'
+control_family: System and Information Integrity
+automation_supported: false
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- apt
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- condition_id: not_container
+  type: environment
+  description: Host must not be a container environment lacking independent kernel/mount/systemd control.
+  target: environment.system_is_container
+  operator: is_false
+  expected: false
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: na_container
+  type: environment
+  description: Not applicable inside unprivileged container environments without dedicated host kernel/mount/systemd
+    control (system_is_container=true).
+  target: environment.system_is_container
+  operator: is_true
+  expected: true
+audit_method: manual_verification
+collector_type: manual_review
+required_evidence:
+- evidence_id: apt_upgrade_simulation
+  type: command_output
+  source: apt --just-print upgrade
+  description: List pending package upgrades against synchronized APT cache.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    pending_upgrades:
+      type: array
+      items:
+        type: string
+expected_state:
+  pending_security_updates: 0
+evaluation_operator: manual
+evaluation_conditions:
+- condition_id: manual_patch_review
+  field: pending_upgrades
+  operator: manual
+  value: []
+  description: Administrator must confirm no unapproved pending security updates exist.
+configuration_precedence:
+- Local APT cache (/var/lib/apt/lists)
+- Configured APT repositories
+privilege_requirements: read_only_root
+timeout: 60
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: All collection failures, missing evidence, permission denials, timeouts, and parse errors fail
+    closed to ERROR; never default to PASS.
+manual_review_requirements:
+  required: true
+  instructions: Run apt update && apt --just-print upgrade and review whether pending security updates
+    or patches require installation per site patching SLA.
+  evidence_to_collect:
+  - Output of apt --just-print upgrade
+  - Recent unattended-upgrades or patch management logs
+  review_criteria:
+  - No critical/security updates remain unpatched outside approved maintenance windows.
+  - Additional site-required security software is installed.
+  reviewer_role: Linux Systems Administrator / Vulnerability Management Owner
+evaluation_logic:
+  pass_when: Manual review confirms system packages and security updates are current per site policy.
+  fail_when: Pending security updates or required security software are missing without documented deferral.
+  not_applicable_when: Target host is an ephemeral immutable container rebuilt from patched base images.
+  manual_review_when: Always requires human review of patch currency and site maintenance windows.
+  error_when: APT command fails or package database is locked/corrupted.
+  unknown_when: APT cache is stale or unreachable.
+  state_layers:
+    effective_runtime: Installed package versions in dpkg status.
+    declared_config: /etc/apt/apt.conf.d/20auto-upgrades and /etc/apt/sources.list*.
+    persistent_reboot: Kernel updates take full effect after reboot.
+    os_default: Ubuntu LTS provides unattended security updates if configured.
+    override_files:
+    - /etc/apt/preferences.d/*
+    environment_conditions:
+    - not system_is_container
+remediation_summary: Run apt update && apt upgrade (or dist-upgrade) during an approved maintenance window.
+recommended_state:
+  all_security_updates_applied: true
+remediation_type: package_management
+remediation_impact: Package upgrades may restart services or require reboot.
+change_risk: Medium
+approval_required: true
+backup_required: true
+restart_required: true
+reboot_required: true
+rollback_supported: false
+rollback_notes: Use VM snapshots or apt package pinning/downgrade if an upgrade causes regression.
+post_remediation_validation:
+- Run apt --just-print upgrade and verify zero pending security upgrades.
+test_cases: []
+pass_fixtures: []
+fail_fixtures: []
+not_applicable_fixtures: []
+error_fixtures: []
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial v2.0.0 rule specification authored from MIT reference implementations (section_1/cis_1.2.2/cis_1.2.2.1.yml).

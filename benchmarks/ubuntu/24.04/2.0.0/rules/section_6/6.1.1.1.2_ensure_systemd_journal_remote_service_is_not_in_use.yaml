@@ -1,0 +1,244 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_2
+cis_id: 6.1.1.1.2
+title: Ensure systemd-journal-remote service is not in use
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '6'
+subsection_id: '6.1'
+category: System Logging
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- journald
+- section-6
+- subsection-6.1
+description: Verify that systemd-journal-remote.service and systemd-journal-remote.socket are stopped and masked when the
+  host is not a dedicated log server.
+rationale: Disabling and masking remote journal ingestion prevents unauthorized remote log injection or unnecessary listening
+  ports.
+security_objective: Ensure systemd-journal-remote is inactive and masked on non-log-server hosts.
+impact: Host cannot receive remote journal uploads via systemd-journal-remote.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 6.1.1.1.2
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_6/cis_6.1.1.1/cis_6.1.1.1.2.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_6/cis_6.1.1.1.x.yml#L22
+source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.1.1.1/cis_6.1.1.1.2.yml; UBUNTU24-CIS: tasks/section_6/cis_6.1.1.1.x.yml#L22'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Running systemd-journal-remote unnecessarily
+  opens network listeners for incoming journal logs.'
+control_family: Audit and Accountability
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- Host is not configured as a centralized log server (ubtu24cis_system_is_log_server=false)
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: is_log_server
+  type: environment
+  description: Host is designated as a centralized log server.
+audit_method: service_state
+collector_type: systemd_unit
+required_evidence:
+- evidence_id: journal_remote_svc
+  type: service_status
+  source: systemctl status systemd-journal-remote.service
+  description: Running and masked state of systemd-journal-remote.service.
+  required: true
+- evidence_id: journal_remote_sock
+  type: service_status
+  source: systemctl status systemd-journal-remote.socket
+  description: Running and masked state of systemd-journal-remote.socket.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    service_running:
+      type: boolean
+    service_masked:
+      type: boolean
+    socket_running:
+      type: boolean
+    socket_masked:
+      type: boolean
+expected_state:
+  service_running: false
+  service_masked: true
+  socket_running: false
+  socket_masked: true
+evaluation_operator: and
+evaluation_conditions:
+- condition_id: c_61112_sr
+  field: service_running
+  operator: is_false
+  value: true
+  description: systemd-journal-remote.service is not running.
+- condition_id: c_61112_sm
+  field: service_masked
+  operator: is_true
+  value: true
+  description: systemd-journal-remote.service is masked.
+- condition_id: c_61112_kr
+  field: socket_running
+  operator: is_false
+  value: true
+  description: systemd-journal-remote.socket is not running.
+- condition_id: c_61112_km
+  field: socket_masked
+  operator: is_true
+  value: true
+  description: systemd-journal-remote.socket is masked.
+configuration_precedence:
+- /etc/systemd/system/systemd-journal-remote.*
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: Both systemd-journal-remote.service and .socket are stopped and masked (or package not installed).
+  fail_when: Either systemd-journal-remote.service or .socket is running or not masked.
+  not_applicable_when: Host is designated as a centralized log server.
+  manual_review_when: Not applicable for automated unit check.
+  error_when: systemctl failed or timed out.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: systemd unit active state
+    declared_config: systemd unit mask links in /etc/systemd/system/
+    persistent_reboot: Persists across reboots
+    os_default: systemd-journal-remote is not installed by default on Ubuntu 24.04
+    override_files: []
+    environment_conditions:
+    - Skipped if ubtu24cis_system_is_log_server is true
+remediation_summary: Stop and mask systemd-journal-remote.service and systemd-journal-remote.socket.
+recommended_state:
+  systemd-journal-remote.service: masked
+  systemd-journal-remote.socket: masked
+remediation_type: service_disable
+remediation_impact: Remote journal collection on this host is disabled.
+change_risk: Low
+approval_required: true
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Unmask and enable systemd-journal-remote units if needed.
+post_remediation_validation: Run systemctl is-active / is-enabled on systemd-journal-remote.service and .socket.
+test_cases:
+- case_id: tc_6_1_1_1_2_pass
+  name: 6.1.1.1.2_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_6_1_1_1_2_pass
+  evidence:
+    service_running: false
+    service_masked: true
+    socket_running: false
+    socket_masked: true
+- case_id: tc_6_1_1_1_2_fail
+  name: 6.1.1.1.2_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_6_1_1_1_2_fail
+  evidence:
+    service_running: true
+    service_masked: false
+    socket_running: true
+    socket_masked: false
+- case_id: tc_6_1_1_1_2_na
+  name: 6.1.1.1.2_not_applicable_when_precondition_unmet
+  description: Host is a centralized log server.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_6_1_1_1_2_na
+  evidence:
+    applicable: false
+- case_id: tc_6_1_1_1_2_error
+  name: 6.1.1.1.2_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_6_1_1_1_2_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_6_1_1_1_2_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_6_1_1_1_2_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_6_1_1_1_2_na
+  description: Host is a centralized log server.
+error_fixtures:
+- fixture_id: fix_6_1_1_1_2_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 6.1.1.1.2 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

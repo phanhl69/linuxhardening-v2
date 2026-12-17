@@ -1,0 +1,206 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_4
+cis_id: 5.3.3.4.4
+title: Ensure pam_unix includes use_authtok
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '5'
+subsection_id: '5.3'
+category: Pluggable Authentication Modules
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- automated
+- pam
+- section-5
+- subsection-5.3
+description: Verify that pam_unix.so in /etc/pam.d/common-password includes the 'use_authtok' option.
+rationale: use_authtok forces pam_unix to use the password already validated by preceding PAM modules (pam_pwquality, pam_pwhistory)
+  rather than prompting anew.
+security_objective: Ensure pam_unix consumes the pre-validated password token in the PAM stack.
+impact: None when pam_pwquality is stacked before pam_unix.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark
+  type: benchmark
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  version: 2.0.0
+  section: 5.3.3.4.4
+  notes: Official CIS document is gated; control ID, title, and profile metadata cross-verified against MIT reference implementations.
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  version: v2.0.0 (devel)
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_5/cis_5.3.3.4/cis_5.3.3.4.4.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  type: reference
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  version: v2.0.0 (devel)
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_5/cis_5.3.3.4.x.yml#L106
+source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.3.3.4/cis_5.3.3.4.4.yml; UBUNTU24-CIS: tasks/section_5/cis_5.3.3.4.x.yml#L106'
+source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Medium
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (Medium; not an official CIS rating): Omitting use_authtok on pam_unix allows
+  bypassing earlier password quality/history checks on prompt.'
+control_family: Identification and Authentication
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages:
+- libpam-modules
+required_services: []
+required_capabilities: []
+applicability_conditions:
+- PAM pam_unix.so password module is configured
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions: []
+audit_method: configuration_value
+collector_type: config_parser
+required_evidence:
+- evidence_id: pam_unix_use_authtok
+  type: file_content
+  source: /etc/pam.d/common-password
+  description: pam_unix.so password line containing use_authtok.
+  required: true
+evidence_schema:
+  type: object
+  properties:
+    use_authtok:
+      type: boolean
+expected_state:
+  use_authtok: true
+evaluation_operator: is_true
+evaluation_conditions:
+- condition_id: c_53344_ua
+  field: use_authtok
+  operator: is_true
+  value: true
+  description: pam_unix.so in /etc/pam.d/common-password includes use_authtok.
+configuration_precedence:
+- /etc/pam.d/common-* (effective generated PAM stacks)
+- /usr/share/pam-configs/* (pam-auth-update profile definitions)
+- PAM module compiled defaults
+privilege_requirements: read_only_root
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, insufficient privileges, collector timeouts, or malformed configuration output must evaluate to
+    ERROR and never default to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: pam_unix.so password line in /etc/pam.d/common-password includes use_authtok.
+  fail_when: use_authtok is missing from pam_unix.so in /etc/pam.d/common-password.
+  not_applicable_when: Not applicable only if PAM is unused.
+  manual_review_when: Not applicable for automated check.
+  error_when: Failed to read /etc/pam.d/common-password.
+  unknown_when: Evidence is ambiguous or partially collected without an explicit error.
+  state_layers:
+    effective_runtime: PAM Password stack in /etc/pam.d/common-password
+    declared_config: /usr/share/pam-configs/unix and /etc/pam.d/common-password
+    persistent_reboot: Persists across reboots
+    os_default: Ubuntu enables use_authtok when pam_pwquality is present
+    override_files: []
+    environment_conditions: []
+remediation_summary: Ensure use_authtok is present on pam_unix.so in /usr/share/pam-configs/unix and run pam-auth-update.
+recommended_state:
+  pam_unix_use_authtok: true
+remediation_type: configuration_change
+remediation_impact: Low impact; requires a preceding module (e.g., pam_pwquality) to supply the password token.
+change_risk: High
+approval_required: true
+backup_required: true
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Restore /usr/share/pam-configs/unix and /etc/pam.d/common-password from backup.
+post_remediation_validation: Verify /etc/pam.d/common-password pam_unix.so includes use_authtok.
+test_cases:
+- case_id: tc_5_3_3_4_4_pass
+  name: 5.3.3.4.4_compliant_state_passes
+  description: Compliant evidence satisfies all evaluation conditions.
+  expected_result: PASS
+  fixture_ref: fix_5_3_3_4_4_pass
+  evidence:
+    use_authtok: true
+- case_id: tc_5_3_3_4_4_fail
+  name: 5.3.3.4.4_noncompliant_state_fails
+  description: Non-compliant evidence violates expected state.
+  expected_result: FAIL
+  fixture_ref: fix_5_3_3_4_4_fail
+  evidence:
+    use_authtok: false
+- case_id: tc_5_3_3_4_4_na
+  name: 5.3.3.4.4_not_applicable_when_precondition_unmet
+  description: Required package or applicability condition is absent
+  expected_result: NOT_APPLICABLE
+  fixture_ref: fix_5_3_3_4_4_na
+  evidence:
+    applicable: false
+- case_id: tc_5_3_3_4_4_error
+  name: 5.3.3.4.4_error_on_missing_evidence
+  description: Missing or unreadable evidence produces ERROR.
+  expected_result: ERROR
+  fixture_ref: fix_5_3_3_4_4_error
+  evidence:
+    collector_error: evidence_missing_or_unreadable
+pass_fixtures:
+- fixture_id: fix_5_3_3_4_4_pass
+  description: Simulated compliant evidence
+fail_fixtures:
+- fixture_id: fix_5_3_3_4_4_fail
+  description: Simulated non-compliant evidence
+not_applicable_fixtures:
+- fixture_id: fix_5_3_3_4_4_na
+  description: Required package or applicability condition is absent
+error_fixtures:
+- fixture_id: fix_5_3_3_4_4_error
+  description: Collector failure or missing evidence
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Initial rule specification for 5.3.3.4.4 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.

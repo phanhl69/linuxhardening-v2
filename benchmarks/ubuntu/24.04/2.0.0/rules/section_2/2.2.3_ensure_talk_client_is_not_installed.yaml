@@ -1,0 +1,201 @@
+schema_version: 1.0.0
+rule_uid: cis.ubuntu.24.04.v2_0_0.2_2_3
+cis_id: 2.2.3
+title: Ensure talk client is not installed
+benchmark_id: cis-ubuntu-24.04-lts
+benchmark_version: 2.0.0
+os_family: linux
+os_distribution: ubuntu
+os_version: '24.04'
+section_id: '2'
+subsection_id: '2.2'
+category: Services
+profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+tags:
+- services
+- client-services
+- talk
+- NIST800-53R5_CM-7
+description: Checks that the talk client package(s) (talk) are not installed.
+rationale: Legacy or unencrypted network client tools (talk) risk credential disclosure and aid lateral movement if left installed.
+security_objective: Prevent use of insecure talk client utilities by removing their packages.
+impact: The legacy talk interactive messaging client will be unavailable.
+references:
+- source_id: cis-ubuntu-24.04-v2.0.0
+  title: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
+  url: https://www.cisecurity.org/benchmark/ubuntu_linux
+  type: benchmark_metadata
+  version: 2.0.0
+  section: 2.2.3
+- source_id: ubuntu24-cis-audit
+  title: ansible-lockdown/UBUNTU24-CIS-Audit
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS-Audit
+  type: reference_audit
+  version: v2.0.0
+  commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
+  section: section_2/cis_2.2/cis_2.2.3.yml
+- source_id: ubuntu24-cis
+  title: ansible-lockdown/UBUNTU24-CIS
+  url: https://github.com/ansible-lockdown/UBUNTU24-CIS
+  type: reference_remediation
+  version: v2.0.0
+  commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
+  section: tasks/section_2/cis_2.2.x.yml
+source_location: 'UBUNTU24-CIS-Audit: section_2/cis_2.2/cis_2.2.3.yml | UBUNTU24-CIS: tasks/section_2/cis_2.2.x.yml'
+source_version: 2.0.0
+source_checksum: null
+source_license: MIT (Reference Implementation Metadata; CIS Terms Apply to Official Text)
+last_verified_at: '2026-12-17T18:30:00Z'
+content_origin: paraphrased_from_reference
+assessment_type: Automated
+severity: Low
+severity_source: project_derived
+severity_rationale: 'Project-derived severity (not an official CIS rating): the legacy talk client transmits unencrypted chat
+  sessions and is unnecessary on hardened hosts.'
+control_family: Configuration Management
+automation_supported: true
+verification_status: REFERENCE_VERIFIED
+implementation_status: VALIDATED
+supported_operating_systems:
+- ubuntu
+supported_os_versions:
+- '24.04'
+supported_profiles:
+- level1-server
+- level1-workstation
+- level2-server
+- level2-workstation
+required_packages: []
+required_services: []
+required_capabilities: []
+applicability_conditions: []
+dependencies: []
+conflicts: []
+alternative_group: null
+not_applicable_conditions:
+- condition_id: client_required_exception
+  type: policy
+  description: Site policy explicitly authorizes talk client tooling.
+audit_method: package_state
+collector_type: dpkg_query
+required_evidence:
+- evidence_id: client_packages
+  type: package_inventory
+  source: dpkg-query -W for talk
+  description: Installed state of talk.
+  required: true
+evidence_schema:
+  type: object
+  required:
+  - installed_packages
+  properties:
+    installed_packages:
+      type: array
+      items:
+        type: string
+expected_state:
+  packages:
+  - talk
+  installed: false
+evaluation_operator: equals
+evaluation_conditions:
+- condition_id: no_client_pkgs_installed
+  field: installed_packages
+  operator: equals
+  value: []
+  description: None of talk are installed.
+configuration_precedence:
+- dpkg package database
+privilege_requirements: unprivileged
+timeout: 30
+error_handling:
+  on_missing_evidence: ERROR
+  on_permission_denied: ERROR
+  on_timeout: ERROR
+  on_parse_error: ERROR
+  notes: Missing evidence, permission failures, timeouts, or malformed evidence always resolve to ERROR and never default
+    to PASS.
+manual_review_requirements: null
+evaluation_logic:
+  pass_when: None of the packages [talk] are installed.
+  fail_when: One or more packages in [talk] are installed.
+  not_applicable_when: An approved operational exception requires talk client.
+  manual_review_when: Only when validating a documented exception.
+  error_when: dpkg-query fails, times out, or returns unparseable output.
+  unknown_when: Package installation state cannot be determined.
+  state_layers:
+    effective_runtime: dpkg installed package database
+    declared_config: APT package state
+    persistent_reboot: Removed packages remain absent across reboots
+    os_default: Packages may or may not be included depending on Ubuntu task selection
+    override_files: []
+    environment_conditions: []
+remediation_summary: Uninstall talk using apt.
+recommended_state:
+  talk: absent
+remediation_type: package_removal
+remediation_impact: The legacy talk interactive messaging client will be unavailable.
+change_risk: Low
+approval_required: false
+backup_required: false
+restart_required: false
+reboot_required: false
+rollback_supported: true
+rollback_notes: Reinstall talk via apt if legitimately required.
+post_remediation_validation: Verify dpkg-query reports talk as not installed.
+test_cases:
+- case_id: tc_2_2_3_pass
+  name: Compliant state passes
+  description: Packages ['talk'] are not installed.
+  expected_result: PASS
+  fixture_ref: pass_2_2_3
+- case_id: tc_2_2_3_fail
+  name: Non-compliant state fails
+  description: Package talk is installed.
+  expected_result: FAIL
+  fixture_ref: fail_2_2_3
+- case_id: tc_2_2_3_na
+  name: Not-applicable condition returns NOT_APPLICABLE
+  description: Site exception authorizes talk client.
+  expected_result: NOT_APPLICABLE
+  fixture_ref: na_2_2_3
+- case_id: tc_2_2_3_error
+  name: Collector error returns ERROR
+  description: dpkg-query execution failed.
+  expected_result: ERROR
+  fixture_ref: err_2_2_3
+pass_fixtures:
+- fixture_id: pass_2_2_3
+  description: Packages ['talk'] are not installed.
+fail_fixtures:
+- fixture_id: fail_2_2_3
+  description: Package talk is installed.
+not_applicable_fixtures:
+- fixture_id: na_2_2_3
+  description: Site exception authorizes talk client.
+error_fixtures:
+- fixture_id: err_2_2_3
+  description: dpkg-query execution failed.
+edge_cases: []
+regression_cases: []
+test_status: NOT_TESTED
+last_tested_at: null
+created_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-17T18:30:00Z'
+introduced_in: 2.0.0
+modified_in: null
+deprecated_in: null
+supersedes: []
+superseded_by: null
+maintainer: CIS Benchmark Master Rule Catalog Team
+review_status: IN_REVIEW
+change_history:
+- version: 2.0.0
+  date: '2026-12-17T18:30:00Z'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: created
+  summary: Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from MIT reference implementations.
