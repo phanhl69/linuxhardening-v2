@@ -12,7 +12,7 @@ stateDiagram-v2
     DRAFT --> DEFINED: All 9 field groups populated
     DEFINED --> VALIDATED: Passes JSON Schema & semantic validation
     VALIDATED --> TESTED: Simulated test fixtures pass
-    TESTED --> APPROVED: Review approved & verification_status != UNVERIFIED
+    TESTED --> APPROVED: Review APPROVED & OFFICIALLY_VERIFIED
     APPROVED --> DEPRECATED: Superseded or retired in newer benchmark
     DEFINED --> DEPRECATED: Obsolete before approval
     VALIDATED --> DEFINED: Schema or logic revision needed
@@ -22,9 +22,9 @@ stateDiagram-v2
 ### Stage Definitions
 - **`DRAFT`**: Initial placeholder or partial metadata; not ready for evaluation.
 - **`DEFINED`**: Complete declarative specification (`evaluation_logic`, `expected_state`, `remediation_summary`, etc.).
-- **`VALIDATED`**: Passes structural validation ([rule.schema.json](file:///home/hlp0609/Documents/do_an/schemas/rule.schema.json)) and cross-rule semantic validation.
+- **`VALIDATED`**: Passes structural validation ([rule.schema.json](../schemas/rule.schema.json)) and cross-rule semantic validation. Valid without an official CIS PDF.
 - **`TESTED`**: Has verified simulated fixtures (`pass_fixtures`, `fail_fixtures`, etc.) and `test_status: PASSING`.
-- **`APPROVED`**: Peer-reviewed (`review_status: APPROVED`) and verified (`verification_status` is **not** `UNVERIFIED`). Ready for downstream Assessment Engine consumption.
+- **`APPROVED`**: Peer-reviewed (`review_status: APPROVED`) and officially verified against CIS (`verification_status: OFFICIALLY_VERIFIED`). Ready for downstream Assessment Engine consumption. Rules without official CIS reconciliation remain `VALIDATED` (never `APPROVED`).
 - **`DEPRECATED`**: Retained for historical audit reproducibility; never deleted from the repository. Uses `deprecated_in` and `superseded_by`.
 
 ## 3. Verification Status State Machine

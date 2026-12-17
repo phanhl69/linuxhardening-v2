@@ -2,16 +2,16 @@
 
 ## 1. Official CIS Benchmark Access Gate (`CIS-WORKBENCH-AUTH-GATE`)
 
-- **Affected Benchmark**: `cis-ubuntu-24.04-lts` (`v2.0.0`) under [benchmarks/ubuntu/24.04/2.0.0/](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0).
+- **Affected Benchmark**: `cis-ubuntu-24.04-lts` (`v2.0.0`) under [benchmarks/ubuntu/24.04/2.0.0/](../benchmarks/ubuntu/24.04/2.0.0).
 - **Blocked Resources**:
   - `CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf` (CIS WorkBench authentication required)
   - `CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0_Build_Kit_v2.0.1.tar.gz` (CIS SecureSuite membership required)
 - **Current Impact**:
-  - `official_total_rules` in [manifest.yaml](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0/manifest.yaml) is explicitly `null`.
+  - `official_total_rules` in [manifest.yaml](../benchmarks/ubuntu/24.04/2.0.0/manifest.yaml) is explicitly `null`.
   - Official CIS coverage percentage cannot be claimed as 100% until an authorized copy of the official v2.0.0 PDF/XML is supplied.
   - Verification status breakdown across the 333 catalog rules:
     - `REFERENCE_VERIFIED`: **286**
-    - `SOURCE_CONFLICT`: **47** (secondary NIST 800-53 Rev 5 tag discrepancies between `UBUNTU24-CIS` and `UBUNTU24-CIS-Audit`; see [SOURCE_CONFLICTS.md](file:///home/hlp0609/Documents/do_an/docs/SOURCE_CONFLICTS.md))
+    - `SOURCE_CONFLICT`: **47** (secondary NIST 800-53 Rev 5 tag discrepancies between `UBUNTU24-CIS` and `UBUNTU24-CIS-Audit`; see [SOURCE_CONFLICTS.md](SOURCE_CONFLICTS.md))
     - `OFFICIALLY_VERIFIED`: **0**
     - `UNVERIFIED`: **0**
   - Implementation status breakdown: **333** `VALIDATED`, **0** `APPROVED` (promotion to `APPROVED` awaits official CIS source confirmation and runtime/test-harness verification).
@@ -30,7 +30,7 @@ Per the project's safety and operational boundaries:
 ## 4. Reference Repository Structural Caveats
 
 - **Shared Multi-Rule Helper Tasks**: In `ansible-lockdown/UBUNTU24-CIS`, 12 helper tasks carry multiple `rule_*` tags simultaneously (e.g., `tasks/section_3/cis_3.3.x.yml`). Profile applicability in this catalog was verified against single-rule tasks and `UBUNTU24-CIS-Audit` metadata to avoid tag-aggregation errors.
-- **21 Rules With `NIST800-53R5: NA`**: Documented in [UNVERIFIED_RULES.md](file:///home/hlp0609/Documents/do_an/docs/UNVERIFIED_RULES.md); awaits official CIS Controls / NIST mapping confirmation.
+- **21 Rules With `NIST800-53R5: NA`**: Documented in [UNVERIFIED_RULES.md](UNVERIFIED_RULES.md); awaits official CIS Controls / NIST mapping confirmation.
 
 ## 5. Single Benchmark Initially Populated
 

@@ -198,7 +198,8 @@ cis-catalog validate [OPTIONS]
 
 **Options**:
 - `--path PATH` — Path to a specific benchmark directory or catalog root (defaults to `--catalog-root`).
-- `--strict-official` — Flag; require `OFFICIALLY_VERIFIED` status for any rule marked `APPROVED`.
+- `--strict-official` — Flag; explicitly assert `OFFICIALLY_VERIFIED` and `review_status: APPROVED` for any rule marked `APPROVED` (enforced by default per catalog policy).
+- `--allow-reference-approved` — Flag; legacy compatibility mode permitting `REFERENCE_VERIFIED` rules to carry `APPROVED` when schemas are omitted (cannot be combined with `--strict-official`).
 - `--format [table|json|markdown]` — Output format (default: `table`). *Note: `table` prints up to 50 issue rows in the summary table; `json` and `markdown` emit the full report.*
 - `--catalog-root DIRECTORY`, `--schemas-dir DIRECTORY`, `-h, --help`
 

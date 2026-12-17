@@ -7,14 +7,14 @@
 - **Target Version**: `2.0.0`
 - **Official Release Date**: `2026-05-28T14:03:11Z` (confirmed on `cisecurity.org`)
 - **OS Target**: Ubuntu Linux `24.04` LTS (`noble`, `os_family: linux`)
-- **Discovered Total Rules (Reference-Verified)**: **333** (`318` Automated, `15` Manual)
+- **Discovered Total Rules (Reference Inventory)**: **333** (`318` Automated, `15` Manual; `286` `REFERENCE_VERIFIED`, `47` `SOURCE_CONFLICT`, `0` `OFFICIALLY_VERIFIED`)
 - **Official Total Rules**: `null` (pending verification against authorized CIS v2.0.0 PDF)
 
 ## 2. Section Hierarchy & Rule Counts
 
 ```mermaid
 flowchart TD
-    B["CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0<br/>333 Reference-Verified Rules"] --> S1["1. Initial Setup (82)"]
+    B["CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0<br/>333 Reference-Checked Rules<br/>(286 REFERENCE_VERIFIED, 47 SOURCE_CONFLICT)"] --> S1["1. Initial Setup (82)"]
     B --> S2["2. Services (45)"]
     B --> S3["3. Network Configuration (35)"]
     B --> S4["4. Host-Based Firewall (5)"]

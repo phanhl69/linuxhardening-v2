@@ -1478,7 +1478,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 6a84b787602ba400898088f86647c69cf0591772b7320e16efa8cb95ab302e88
+  sha256: eab5f014ff838ca9d5b429f6b4756471c0ab2baf85078579916febe2911cd905
 - rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_17
   cis_id: 2.1.17
   title: Ensure samba file server services are not in use
@@ -1553,7 +1553,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: edb40918659e183b41456af5e978f3c3113058d16d91e304eedbe69630229743
+  sha256: e29f315a429e474535aa9d4f40d815ef8d58e5e5d6d3c8760a3a7bac2eeaf4ba
 - rule_uid: cis.ubuntu.24.04.v2_0_0.2_1_22
   cis_id: 2.1.22
   title: Ensure xinetd services are not in use
@@ -2637,7 +2637,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 05c258dc1cda06c5f498d8695d2ff97a1e93360f4f2fd2ccd8281fb22c9be43c
+  sha256: a08812f9c4266ad385cd5bb606cbcd1c42e55e79425eb318b04dcdfdf9dbc6d2
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_10
   cis_id: 5.1.10
   title: Ensure sshd HostbasedAuthentication is disabled
@@ -2712,7 +2712,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 56ef4f7a0fe34bf6ef2bc60462fb5c8f6631c0d2bea3ae8f806d976e9b495318
+  sha256: b531b74c5045de8f0c717af4d836992bac52684c9e21bad7e43ca193772227cc
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_1_15
   cis_id: 5.1.15
   title: Ensure sshd MACs are configured
@@ -2875,7 +2875,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 09cfb69d0644bb2b9186c314db30ffd793aa19e7aee354abc34576361eb5ba99
+  sha256: c3d1835ecd187dc80436e14666b83988686ddfb6177005a71de0c0a55dd9d81c
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_2_2
   cis_id: 5.2.2
   title: Ensure sudo commands use pty
@@ -2963,7 +2963,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 97579d260ba68447d0d049db48349db6b2200c2808f85d6aae4e13f1e88a3ab7
+  sha256: 368aa4ca3545e53251aea28ff78ea10d691218b7cd0839051bed063bf3899e55
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_1_1
   cis_id: 5.3.1.1
   title: Ensure latest version of pam is installed
@@ -3306,7 +3306,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 89d01681f8d7f27f4a1e0692a94c643aead81ff3effcfc9254946f9e2dfe5bcd
+  sha256: 64d3af1cafafd12787d8d27d6ff4ace25a492bb2cafa7d44d6b9a88499ca250e
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_2
   cis_id: 5.3.3.4.2
   title: Ensure pam_unix does not include remember
@@ -3336,7 +3336,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: c8d6d0068d9820d755628c47be1b5d56d4a081d15575a4634953989712832df0
+  sha256: 1029c1bc766d04e962513e68b76ba004616396f00761c7f98d7f1469b812af3e
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_3_3_4_4
   cis_id: 5.3.3.4.4
   title: Ensure pam_unix includes use_authtok
@@ -3544,7 +3544,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: aaf47dd6d2dc6d4698c783b0e2456dfd82294984067a545279c7856f317cc508
+  sha256: d81a75d6eac0b43cb41d1906148377846e967ef59c0f007dbcfcba3e6e5c95db
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_2_8
   cis_id: 5.4.2.8
   title: Ensure accounts without a valid login shell are locked
@@ -3559,7 +3559,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: a611b4dec0a1d40762eafcc0d76abab76def7a6a9b7013cf4e7517f7e4c82600
+  sha256: e0701bc6afb108a23657e865a51202e470117a6099ef422a4c2b9afc043a2a18
 - rule_uid: cis.ubuntu.24.04.v2_0_0.5_4_3_1
   cis_id: 5.4.3.1
   title: Ensure nologin is not listed in /etc/shells
@@ -3692,7 +3692,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: ef9dcfcd844b146152ecec1922c6f7f0853c17735ac32cf6241a3fa4c200c050
+  sha256: 58dcbf4735a106e51d09ad9db9dc11b261c9dcfdf3e7cbbb59da09146fa58205
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_1_1_7
   cis_id: 6.1.1.1.7
   title: Ensure journald Compress is configured
@@ -3707,7 +3707,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 5e66660913006d6f6e6a264138e77ca6b848178a7072608c25698338eaa0f531
+  sha256: a113716b8ef7700efc1587aa91d9174a458552df7c5bb5163c9cfac151edd7d6
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_1
   cis_id: 6.1.2.1
   title: Ensure rsyslog is installed
@@ -3737,7 +3737,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 7d103ea29ff3fb14f615de57cd35d292ddd59224b3706d29928d09862337b3c0
+  sha256: 4473bee3cf0e930fd96bb15f93af8f7cf96a2b6e08b6d9d2d77f968c3ed0e60b
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_1_2_3
   cis_id: 6.1.2.3
   title: Ensure rsyslog log file creation mode is configured
@@ -3892,7 +3892,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: a22e657c357f4965a0add26d0e713aa6762386b5e42db8c28e6e6c96080951a5
+  sha256: 1577281560d939df8100b24a3bc20a0419a0791e0cd6ad94d684021df027e732
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_1_3
   cis_id: 6.2.1.3
   title: Ensure auditing for processes that start prior to auditd is enabled
@@ -3957,7 +3957,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: f80da15a0e2af9b557245b1bf3fb2386e3e57b6704fc3d164c2a773936737284
+  sha256: d2913c5dde3b8cf7ab9c5d72eba9a611efeeb30f7077b5389d0b75baf2fffe3b
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_2_4
   cis_id: 6.2.2.4
   title: Ensure system warns when audit logs are low on space
@@ -3970,7 +3970,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 5e5ad8745cd8aabbb2e11b25ead21fdb1f8c348d36d4716ae898a038174f6bbe
+  sha256: bcdf2e243a317d665784b61ac36d55f14d52e12bf37f3e683763c041d7bbfa73
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_1
   cis_id: 6.2.3.1
   title: Ensure changes to system administration scope (sudoers) is collected
@@ -4009,7 +4009,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 25e22c5631931e54db4044a2f701233c8ae50474fc41b7e19734f0dd71beffaa
+  sha256: 1c3b195b578847f97433d7934e068cc8b0be1ecfd319114efac3cf85e5359be8
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_4
   cis_id: 6.2.3.4
   title: Ensure events that modify date and time information are collected
@@ -4074,7 +4074,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 971fa2ece903c85a2b5ecc1e59ad6714f70bdb6dd1df3d4a4db9d0625e02951b
+  sha256: 4a59e66ca04b63fc33c2366d8bfa5783e9746533b7bb1fcfe64afd265116ad1f
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_9
   cis_id: 6.2.3.9
   title: Ensure events that modify /etc/netplan are collected
@@ -4100,7 +4100,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: f60c44109c4c9153b958b1ee2b7ad77f60b74ca3731acb7205ae90e8bf282144
+  sha256: c99b66a1a8f58cb3caf6889000c13f7c4695d68080adf7088193f9860fdf8376
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_2_3_11
   cis_id: 6.2.3.11
   title: Ensure events that modify /etc/group information are collected
@@ -4505,7 +4505,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: dea5e9e24f4c40772aae38663630ecc8c340066f638f3183d0a65d4c2e88495c
+  sha256: 19d43b7bfb62e566064e24a4c4e9e058e8eacda96dc895f863f88bf79d5d7eb5
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_2
   cis_id: 6.3.2
   title: Ensure filesystem integrity is regularly checked
@@ -4520,7 +4520,7 @@ rules:
   assessment_type: Automated
   verification_status: SOURCE_CONFLICT
   implementation_status: VALIDATED
-  sha256: 061d571f4ca0010fd4389e3de6cead0d08391b0dc63530770bdf77f87bc781fa
+  sha256: 9c4225c37fa08c39321efebb06f422887af806852aadeb909d47e2e5d9dc48c7
 - rule_uid: cis.ubuntu.24.04.v2_0_0.6_3_3
   cis_id: 6.3.3
   title: Ensure cryptographic mechanisms are used to protect the integrity of audit tools
@@ -4883,11 +4883,12 @@ blockers:
 - blocker_id: CIS-WORKBENCH-AUTH-GATE
   description: Official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF (CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf)
     and Build Kit are behind CIS WorkBench login/membership gate; unauthenticated download returns HTTP 404.
-  impact: 'official_total_rules remains null and all 333 rules carry verification_status: REFERENCE_VERIFIED instead of OFFICIALLY_VERIFIED.'
+  impact: 'official_total_rules remains null; of the 333 reference-checked rules, 286 carry verification_status: REFERENCE_VERIFIED,
+    47 carry verification_status: SOURCE_CONFLICT (secondary NIST 800-53 Rev 5 tag discrepancies), and 0 carry OFFICIALLY_VERIFIED.'
 - blocker_id: NIST-800-53R5-TAG-DRIFT
   description: 47 rules exhibit minor NIST 800-53 Rev 5 tag discrepancies between UBUNTU24-CIS and UBUNTU24-CIS-Audit (documented
     in docs/SOURCE_CONFLICTS.md).
   impact: Affects secondary NIST tag metadata only; CIS IDs, titles, profiles, and assessment types agree 100%.
 coverage_notes: 'Phase 1 manifest generated from pinned v2.0.0 reference repositories (333 rules: 318 Automated, 15 Manual).
   Rule YAML files in rules/section_<N>/ are populated in Phase 4.'
-generated_at: '2026-12-17T18:47:35Z'
+generated_at: '2026-12-18T03:05:00Z'

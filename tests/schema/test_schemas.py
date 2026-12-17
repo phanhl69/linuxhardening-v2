@@ -76,3 +76,10 @@ def test_repository_schemas_validate_fixture_catalog(valid_catalog_dir: Path) ->
                     file_path=str(rec.file_path),
                 )
                 assert issues == []
+
+            # Negative check: rule.schema.json enforces OFFICIALLY_VERIFIED + review APPROVED
+            r_ref_approved = dict(bm.rule_records[0].raw_data)
+            r_ref_approved["verification_status"] = "REFERENCE_VERIFIED"
+            r_ref_approved["implementation_status"] = "APPROVED"
+            ref_issues = validator.validate_data(r_ref_approved, schema_kind="rule")
+            assert any(i.field_path == "verification_status" for i in ref_issues)

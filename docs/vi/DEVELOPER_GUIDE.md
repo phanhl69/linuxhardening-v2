@@ -12,7 +12,7 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-Các thư viện cốt lõi khai báo trong [pyproject.toml](file:///home/hlp0609/Documents/do_an/pyproject.toml): `pydantic>=2.5`, `PyYAML>=6.0.1`, `jsonschema>=4.20`, `click>=8.1`, `rich>=13.7`, `packaging>=23.0`.
+Các thư viện cốt lõi khai báo trong [pyproject.toml](../../pyproject.toml): `pydantic>=2.5`, `PyYAML>=6.0.1`, `jsonschema>=4.20`, `click>=8.1`, `rich>=13.7`, `packaging>=23.0`.
 
 ## 2. Cấu trúc thư mục làm việc chính
 
@@ -57,11 +57,11 @@ cis-catalog export --profile level1-server --format json -o export.json
 .venv/bin/python -m pytest -m regression
 ```
 
-> Lưu ý: [pyproject.toml](file:///home/hlp0609/Documents/do_an/pyproject.toml) bật `--strict-markers`; chỉ sử dụng 4 marker đã khai báo là `unit`, `schema`, `security`, `regression`.
+> Lưu ý: [pyproject.toml](../../pyproject.toml) bật `--strict-markers`; chỉ sử dụng 4 marker đã khai báo là `unit`, `schema`, `security`, `regression`.
 
 ## 5. Quy trình thêm Rule hoặc Benchmark mới
 
-1. Đọc kỹ [ADDING_NEW_RULES.md](file:///home/hlp0609/Documents/do_an/docs/ADDING_NEW_RULES.md) và [ADDING_NEW_BENCHMARKS.md](file:///home/hlp0609/Documents/do_an/docs/ADDING_NEW_BENCHMARKS.md).
+1. Đọc kỹ [ADDING_NEW_RULES.md](../ADDING_NEW_RULES.md) và [ADDING_NEW_BENCHMARKS.md](../ADDING_NEW_BENCHMARKS.md).
 2. Chỉ sử dụng nguồn đã xác minh hoặc nguồn tham chiếu MIT/BSD được ghim theo `commit_sha` / release tag. Tuyệt đối không sao chép văn bản bản quyền CIS hoặc tự suy đoán giá trị cấu hình.
 3. Nếu nguồn chính thức bị chặn bởi xác thực (`CIS-WORKBENCH-AUTH-GATE`), giữ `official_total_rules: null` và gán `verification_status: REFERENCE_VERIFIED` (hoặc `SOURCE_CONFLICT` nếu có sai lệch giữa các nguồn tham chiếu).
 4. Cập nhật `manifest.yaml` (kèm checksum SHA-256), chạy `cis-catalog validate` và `.venv/bin/python -m pytest` trước khi commit.

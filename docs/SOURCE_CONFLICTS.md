@@ -62,21 +62,21 @@ For `1.6.6`, `1.6.7`, `1.6.8`, `1.6.9`, and `1.6.10`, `UBUNTU24-CIS` tags `['AC-
 | `5.1.14` | `['AU-12', 'AU-2', 'SI-5']` | `['AU-12', 'AU-3', 'SI-5']` | `sshd LogLevel` (`AU-2` vs `AU-3`) |
 | `5.2.1` | `['AC-6']` | `['CM-1', 'CM-2', 'CM-6', 'CM-7', 'IA-5']` | `sudo` installed |
 | `5.2.7` | `['AC-3', 'MP-2']` | `['AC-6']` | Access to `su` command |
-| `5.3.3.4.1` | *(none / `NA`)* | `['IA-5']` | `pam_unix` `nullok` |
-| `5.3.3.4.3` | `['IA-5']` | *(none / `NA`)* | `pam_unix` strong password hashing |
+| `5.3.3.4.1` | `['NA']` (`NIST800-53R5_NA`) | `['IA-5']` | `pam_unix` `nullok` |
+| `5.3.3.4.3` | `['IA-5']` | `'NA'` (`NIST800-53R5: NA`) | `pam_unix` strong password hashing |
 | `5.4.2.7` | `['AC-11', 'AC-2', 'AC-3', 'MP-2']` | `['AC-11', 'AC-2(5)', 'AC-3', 'MP-2']` | System accounts non-login |
 | `5.4.2.8` | `['AC-11', 'AC-2', 'AC-3', 'MP-2']` | `['AC-11', 'AC-2(5)', 'AC-3', 'MP-2']` | Accounts without valid login shell locked |
-| `6.1.1.1.6` | *(none)* | `['AU-12', 'AU-3']` | `journald Storage` |
-| `6.1.1.1.7` | *(none)* | `['AU-4']` | `journald Compress` |
+| `6.1.1.1.6` | `[]` *(empty on dedicated task; shared `6.1.1.1.5/6/7` directory helper excluded)* | `['AU-12', 'AU-3']` | `journald Storage` |
+| `6.1.1.1.7` | `[]` *(empty on dedicated task; shared `6.1.1.1.5/6/7` directory helper excluded)* | `['AU-4']` | `journald Compress` |
 | `6.1.2.2` | `['AU-12', 'AU-2', 'AU-7']` | `['AU-12', 'AU-2', 'AU-3']` | `rsyslog` service |
 | `6.2.1.2` | `['AU-12', 'AU-2', 'AU-3']` | `['AU-12', 'AU-2', 'SI-5']` | `auditd` service |
 | `6.2.2.3` | `['AU-8']` | `['AU-12', 'AU-2', 'AU-8', 'SI-5']` | `max_log_file_action` (audit repo key collision history) |
 | `6.2.2.4` | `['AU-12', 'AU-2', 'AU-3', 'SI-5']` | `['AU-12', 'AU-2', 'AU-8', 'SI-5']` | `space_left_action` / `admin_space_left_action` |
-| `6.2.3.3` | `['AU-3']` | *(none / `NA`)* | `sudo` log file modification events |
+| `6.2.3.3` | `['AU-3']` | `'NA'` (`NIST800-53R5: NA`) | `sudo` log file modification events |
 | `6.2.3.8` | `['AU-3']` | `['AU-3', 'CM-6']` | `/etc/network` and `/etc/networks` events |
 | `6.2.3.10` | `['AU-3']` | `['AU-3', 'AU-3(1)']` | Privileged commands events |
-| `6.3.1` | *(none)* | `['AU-2']` | `aide` installed |
-| `6.3.2` | `['AU-2']` | *(none / `NA`)* | Filesystem integrity regularly checked |
+| `6.3.1` | `[]` *(empty on dedicated task)* | `['AU-2']` | `aide` installed |
+| `6.3.2` | `['AU-2']` | `'NA'` (`NIST800-53R5: NA`) | Filesystem integrity regularly checked |
 
 ### 3.4 Resolution Policy
 

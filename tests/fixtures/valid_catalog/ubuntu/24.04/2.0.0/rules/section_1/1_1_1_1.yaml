@@ -37,7 +37,7 @@ severity_rationale: "Reduces kernel filesystem driver attack surface."
 control_family: "system_integrity"
 automation_supported: true
 verification_status: "REFERENCE_VERIFIED"
-implementation_status: "APPROVED"
+implementation_status: "VALIDATED"
 supported_operating_systems:
   - "ubuntu"
 supported_os_versions:

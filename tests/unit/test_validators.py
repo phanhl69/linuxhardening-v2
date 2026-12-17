@@ -192,15 +192,49 @@ def test_13_inconsistent_benchmark_version(tmp_path: Path) -> None:
 
 
 def test_14_unverified_rule_marked_approved(tmp_path: Path) -> None:
+    # UNVERIFIED + APPROVED is rejected under all modes
     r1 = make_valid_rule_dict(
         verification_status="UNVERIFIED",
         implementation_status="APPROVED",
     )
-    bm_dir = _make_benchmark_dir(tmp_path, [("section_1/1_1_1_1.yaml", r1)])
+    bm_dir = _make_benchmark_dir(tmp_path / "unverified", [("section_1/1_1_1_1.yaml", r1)])
     report = CatalogValidator().validate_path(bm_dir)
     assert "UNVERIFIED_APPROVED_RULE" in report.error_codes
     err = next(e for e in report.errors if e.code == "UNVERIFIED_APPROVED_RULE")
     assert err.field_path == "implementation_status"
+
+    # REFERENCE_VERIFIED + APPROVED is rejected by default unified policy
+    r_ref = make_valid_rule_dict(
+        verification_status="REFERENCE_VERIFIED",
+        implementation_status="APPROVED",
+    )
+    bm_ref = _make_benchmark_dir(tmp_path / "ref", [("section_1/1_1_1_1.yaml", r_ref)])
+    rep_ref = CatalogValidator().validate_path(bm_ref)
+    assert not rep_ref.valid
+    assert "UNVERIFIED_APPROVED_RULE" in rep_ref.error_codes
+
+    # Legacy compatibility mode permits REFERENCE_VERIFIED + APPROVED
+    rep_compat = CatalogValidator(
+        require_official_verification_for_approved=False
+    ).validate_path(bm_ref)
+    assert rep_compat.valid
+
+    # OFFICIALLY_VERIFIED + APPROVED requires review_status == APPROVED
+    r_unreviewed = make_valid_rule_dict(
+        verification_status="OFFICIALLY_VERIFIED",
+        implementation_status="APPROVED",
+        overrides={"review_status": "IN_REVIEW"},
+    )
+    rep_unrev = CatalogValidator().validate_rule_dict(r_unreviewed)
+    assert "UNVERIFIED_APPROVED_RULE" in rep_unrev.error_codes
+
+    r_official = make_valid_rule_dict(
+        verification_status="OFFICIALLY_VERIFIED",
+        implementation_status="APPROVED",
+        overrides={"review_status": "APPROVED"},
+    )
+    rep_ok = CatalogValidator().validate_rule_dict(r_official)
+    assert rep_ok.valid, rep_ok.errors
 
 
 def test_15_non_distributable_license_content(tmp_path: Path) -> None:
@@ -387,3 +421,60 @@ def test_validator_manifest_profiles_conflicts_and_catalog_errors(tmp_path: Path
     cat_report = CatalogValidator().validate_catalog(cat)
     assert not cat_report.valid
     assert "YAML_LOAD_ERROR" in cat_report.error_codes
+
+
+def test_validator_partial_vs_complete_manifest_parity(tmp_path: Path) -> None:
+    r1 = make_valid_rule_dict(cis_id="1.1.1.1")
+    r2 = make_valid_rule_dict(cis_id="1.1.1.2")
+    bm_dir = _make_benchmark_dir(
+        tmp_path / "mtest",
+        [("section_1/1_1_1_1.yaml", r1), ("section_1/1_1_1_2.yaml", r2)],
+    )
+    base_manifest = {
+        "schema_version": "1.0.0",
+        "document_type": "benchmark_manifest",
+        "benchmark_id": "cis_ubuntu_24_04_lts",
+        "benchmark_version": "2.0.0",
+        "os_family": "linux",
+        "os_distribution": "ubuntu",
+        "os_version": "24.04",
+        "manifest_status": "PARTIAL",
+        "verification_status": "REFERENCE_VERIFIED",
+        "official_total_rules": None,
+        "catalog_total_rules": 1,
+        "profiles": ["level-1-server", "level-2-server"],
+        "sections": [
+            {
+                "section_id": "1",
+                "title": "Initial Setup",
+                "official_rule_count": None,
+                "catalog_rule_count": 1,
+            }
+        ],
+        "rules": [
+            {
+                "rule_uid": r1["rule_uid"],
+                "cis_id": "1.1.1.1",
+                "title": r1["title"],
+                "section_id": "1",
+                "subsection_id": "1.1.1",
+                "file_path": "rules/section_1/1_1_1_1.yaml",
+                "profiles": ["level-1-server", "level-2-server"],
+                "assessment_type": "Automated",
+                "verification_status": "REFERENCE_VERIFIED",
+                "implementation_status": "VALIDATED",
+            }
+        ],
+        "generated_at": "2026-12-18T00:00:00Z",
+    }
+    _write_yaml(bm_dir / "manifest.yaml", base_manifest)
+    # PARTIAL allows extra unindexed rules on disk when indexed slice matches
+    rep_partial = CatalogValidator().validate_path(bm_dir)
+    assert rep_partial.valid, rep_partial.errors
+
+    # COMPLETE rejects missing unindexed rule on disk + section mismatch
+    base_manifest["manifest_status"] = "COMPLETE"
+    _write_yaml(bm_dir / "manifest.yaml", base_manifest)
+    rep_complete = CatalogValidator().validate_path(bm_dir)
+    assert not rep_complete.valid
+    assert "MANIFEST_DRIFT" in rep_complete.error_codes

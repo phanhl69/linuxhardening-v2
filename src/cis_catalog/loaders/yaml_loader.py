@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable
+from collections.abc import Callable, Hashable
 from pathlib import Path
 from typing import Any, cast
 
@@ -95,9 +95,10 @@ def _construct_mapping_no_duplicates(
             column=node.start_mark.column + 1 if node.start_mark else None,
         )
 
+    construct_object = cast(Callable[..., Any], loader.construct_object)
     mapping: dict[Any, Any] = {}
     for key_node, value_node in node.value:
-        key = loader.construct_object(key_node, deep=deep)  # type: ignore[no-untyped-call]
+        key = construct_object(key_node, deep=deep)
         if not isinstance(key, Hashable):
             raise YAMLLoadError(
                 f"Unhashable YAML mapping key: {key!r}",
@@ -112,7 +113,7 @@ def _construct_mapping_no_duplicates(
                 line=key_node.start_mark.line + 1 if key_node.start_mark else None,
                 column=key_node.start_mark.column + 1 if key_node.start_mark else None,
             )
-        value = loader.construct_object(value_node, deep=deep)  # type: ignore[no-untyped-call]
+        value = construct_object(value_node, deep=deep)
         mapping[key] = value
     return mapping
 
@@ -212,7 +213,7 @@ def load_yaml_string(
             column=mark.column + 1 if mark else None,
         ) from exc
     finally:
-        loader.dispose()  # type: ignore[no-untyped-call]
+        cast(Callable[[], None], loader.dispose)()
 
     _check_yaml_complexity(
         data,

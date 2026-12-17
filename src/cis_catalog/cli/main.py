@@ -657,7 +657,19 @@ def search_cmd(
     "--strict-official",
     is_flag=True,
     default=False,
-    help="Require OFFICIALLY_VERIFIED status for rules marked APPROVED.",
+    help=(
+        "Explicitly assert strict official verification for APPROVED rules "
+        "(enforced by default per catalog policy)."
+    ),
+)
+@click.option(
+    "--allow-reference-approved",
+    is_flag=True,
+    default=False,
+    help=(
+        "Legacy compatibility mode: allow REFERENCE_VERIFIED rules to carry "
+        "implementation_status=APPROVED without OFFICIALLY_VERIFIED."
+    ),
 )
 @click.option(
     "--format",
@@ -673,19 +685,26 @@ def validate_cmd(
     ctx: click.Context,
     target_path: str | None,
     strict_official: bool,
+    allow_reference_approved: bool,
     fmt: str,
     catalog_root: str | None,
     schemas_dir: str | None,
 ) -> None:
     """Validate JSON schemas, metadata, profiles, dependencies, and catalog invariants."""
+    if strict_official and allow_reference_approved:
+        raise _ExitCodeError(
+            "Cannot combine --strict-official with --allow-reference-approved.",
+            exit_code=2,
+        )
     cat_root, schemas_path = _resolve_paths(ctx, catalog_root, schemas_dir)
     target = Path(target_path).resolve(strict=False) if target_path is not None else cat_root
     if not target.exists():
         raise _ExitCodeError(f"Validation target path not found: {target}", exit_code=2)
 
+    require_official = True if strict_official else not allow_reference_approved
     validator = CatalogValidator(
         schemas_dir=schemas_path,
-        require_official_verification_for_approved=strict_official,
+        require_official_verification_for_approved=require_official,
     )
     try:
         report: ValidationReport = validator.validate_path(target)
@@ -807,6 +826,11 @@ def coverage_cmd(
         )
         summary_table.add_row("Rules With Tests", str(rep.rules_with_tests))
         summary_table.add_row("Rules Passing Tests", str(rep.rules_passing_tests))
+        summary_table.add_row(
+            "Awaiting Official Verification",
+            str(rep.rules_awaiting_official_verification),
+        )
+        summary_table.add_row("Blocked by Licensing", str(rep.rules_blocked_by_licensing))
         console.print(summary_table)
 
         if rep.profile_coverage:

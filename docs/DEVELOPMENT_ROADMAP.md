@@ -16,7 +16,7 @@ flowchart LR
 
 ### Completed Foundations
 - **Source Verification & Licensing**: Cross-verified 333 rules (`318` Automated, `15` Manual; `286` `REFERENCE_VERIFIED`, `47` `SOURCE_CONFLICT`) across pinned MIT-licensed `UBUNTU24-CIS` and `UBUNTU24-CIS-Audit` repositories, plus `v1.0.0 -> v2.0.0` mapping (`312` v1.0.0 controls mapped, including `101` structural/renumbering entries).
-- **JSON Schema Contracts**: Published Draft 2020-12 schemas in [schemas/](file:///home/hlp0609/Documents/do_an/schemas): `rule.schema.json`, `benchmark.schema.json`, `profile.schema.json`, and `evidence.schema.json`.
+- **JSON Schema Contracts**: Published Draft 2020-12 schemas in [schemas/](../schemas): `rule.schema.json`, `benchmark.schema.json`, `profile.schema.json`, and `evidence.schema.json`.
 - **Hardened Python Core (`src/cis_catalog/`)**:
   - `models/`: Pydantic v2 models and orthogonal status enums (`AssessmentResult`, `VerificationStatus`, `ImplementationStatus`).
   - `loaders/`: `StrictSafeLoader` (rejects custom/Python tags, duplicate keys, size/depth/node bombs) and `resolve_safe_path` traversal protection.

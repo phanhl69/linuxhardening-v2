@@ -93,7 +93,9 @@ class ManifestRuleEntry(BaseModel):
 
     rule_uid: str = Field(..., min_length=1)
     cis_id: str = Field(..., min_length=1)
+    title: str | None = Field(default=None)
     section_id: str = Field(..., min_length=1)
+    subsection_id: str | None = Field(default=None)
     file_path: str = Field(..., min_length=1)
     sha256: str | None = Field(default=None)
     assessment_type: AssessmentType | None = Field(default=None)
@@ -115,6 +117,7 @@ class BenchmarkManifest(BaseModel):
     os_distribution: str = Field(..., min_length=1)
     os_version: str = Field(..., min_length=1)
     generated_at: datetime | date | str | None = Field(default=None)
+    manifest_status: str | None = Field(default=None)
     total_rules: int = Field(default=0, ge=0)
     catalog_total_rules: int | None = Field(default=None, ge=0)
     official_total_rules: int | None = Field(default=None, ge=0)

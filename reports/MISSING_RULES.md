@@ -1,20 +1,21 @@
 # Missing Rules & Gap Report: cis-ubuntu-24.04-lts v2.0.0
 
-- **Generated At**: `2026-12-17T18:51:00Z`
+- **Generated At**: `2026-12-17T20:12:01Z`
 - **Official Total Recommendations**: `null` (unavailable due to gated CIS WorkBench PDF)
+- **Official Benchmark Coverage**: N/A (official CIS ID set unavailable or invalidated)
 - **Manifest Total Rules**: 333
 - **Catalog Total Rules**: 333
 - **Missing From Catalog vs Manifest**: 0
 - **Extra in Catalog vs Manifest**: 0
 - **Duplicate Rules Detected**: 0
 
-## 1. Official Benchmark Coverage Blocker
+## 1. Official Benchmark Coverage & Verification Status
 
 official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication (CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted.
 
-- Official Benchmark Coverage Percentage: **N/A** (`official_total_recommendations` is `null`; no synthetic percentage is fabricated).
-- Rules awaiting official CIS v2.0.0 PDF for `OFFICIALLY_VERIFIED` promotion: **333**.
-- Restricted verbatim CIS content stored in repository: **0**.
+- Official Benchmark Coverage Percentage: **N/A (official CIS ID set unavailable or invalidated)**.
+- Rules awaiting official CIS v2.0.0 verification (`verification_status != OFFICIALLY_VERIFIED`): **333**.
+- Rules blocked by licensing / non-distributable content restrictions: **0**.
 
 ## 2. Manifest vs Catalog Consistency
 

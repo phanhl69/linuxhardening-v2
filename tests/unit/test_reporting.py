@@ -145,7 +145,8 @@ def test_coverage_analyzer_unverified_official_total_never_fabricates_percentage
     assert report.rules_without_tests_cis_ids == ["1.1.1.3"]
     assert report.rules_passing_tests == 1
     assert report.missing_rules == ["cis.ubuntu.24.04.v2_0_0.9_9_9_9"]
-    assert report.rules_blocked_by_licensing == 3
+    assert report.rules_awaiting_official_verification == 3
+    assert report.rules_blocked_by_licensing == 0
     assert report.restricted_verbatim_content_rules == 0
 
     dim_official = report.dimensions["official_benchmark_coverage"]
@@ -209,16 +210,104 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
         ],
     )
 
-    report = CoverageAnalyzer().analyze(loaded)
-    assert report.total_official_recommendations == 4
-    assert report.total_catalog_rules == 2
-    assert report.verified_rules == 2
-    assert report.duplicate_rules >= 2
-    assert report.missing_rules_details.missing_count_vs_official == 2
-    assert report.dimensions["official_benchmark_coverage"]["available"] is True
-    assert report.dimensions["official_benchmark_coverage"]["percentage"] == 50.0
-    assert report.rules_blocked_by_licensing == 0
-    assert "50.0%" in report.to_markdown()
+    # Without official_cis_ids, count-only official_total_recommendations must NOT fabricate %
+    report_no_ids = CoverageAnalyzer().analyze(loaded)
+    assert report_no_ids.total_official_recommendations == 4
+    assert report_no_ids.total_catalog_rules == 2
+    assert report_no_ids.verified_rules == 2
+    assert report_no_ids.duplicate_rules >= 2
+    assert report_no_ids.dimensions["official_benchmark_coverage"]["available"] is False
+    assert report_no_ids.dimensions["official_benchmark_coverage"]["percentage"] is None
+    assert report_no_ids.rules_awaiting_official_verification == 0
+    assert report_no_ids.rules_blocked_by_licensing == 0
+
+    # With complete official ID set (and no duplicates in catalog):
+    clean_loaded = LoadedBenchmark(
+        root_dir=tmp_path,
+        metadata=BenchmarkMetadata(
+            benchmark_id="cis_ubuntu_24_04_lts",
+            title="Test",
+            os_distribution="ubuntu",
+            os_version="24.04",
+            benchmark_version="2.0.0",
+            profiles=["level-1-server"],
+        ),
+        rule_records=[
+            RawRuleRecord(file_path=tmp_path / "r1.yaml", raw_data=r1_dict, rule=r1),
+            RawRuleRecord(file_path=tmp_path / "r2.yaml", raw_data=r2_dict, rule=r2),
+        ],
+    )
+    r9_dict = make_valid_rule_dict(cis_id="1.1.1.9", verification_status="REFERENCE_VERIFIED")
+    r9 = Rule.model_validate(r9_dict)
+    clean_loaded.rule_records.append(
+        RawRuleRecord(file_path=tmp_path / "r9.yaml", raw_data=r9_dict, rule=r9)
+    )
+    # Official {1.1.1.1, 1.1.1.2, 1.1.1.3} vs catalog {1.1.1.1, 1.1.1.2, 1.1.1.9} => 66.67%
+    rep_set = CoverageAnalyzer().analyze(
+        clean_loaded,
+        official_cis_ids=["1.1.1.1", "1.1.1.2", "1.1.1.3"],
+        official_benchmark_version="2.0.0",
+    )
+    d1 = rep_set.dimensions["official_benchmark_coverage"]
+    assert d1["available"] is True
+    assert d1["percentage"] == 66.67
+    assert d1["matched_rules"] == 2
+    assert rep_set.missing_rules_details.official_missing_ids == ["1.1.1.3"]
+    assert rep_set.missing_rules_details.official_extra_ids == ["1.1.1.9"]
+    assert "66.67%" in rep_set.to_markdown()
+    missing_md = rep_set.missing_rules_markdown()
+    assert "66.67%" in missing_md
+    assert "1.1.1.3" in missing_md
+    assert "1.1.1.9" in missing_md
+
+    # Negative official ID-set guards: empty, zero, duplicates, total conflict, version mismatch
+    assert (
+        CoverageAnalyzer()
+        .analyze(clean_loaded, official_cis_ids=[])
+        .dimensions["official_benchmark_coverage"]["available"]
+        is False
+    )
+    assert (
+        CoverageAnalyzer()
+        .analyze(clean_loaded, official_cis_ids=["1.1.1.1", "1.1.1.1"])
+        .dimensions["official_benchmark_coverage"]["available"]
+        is False
+    )
+    assert (
+        CoverageAnalyzer()
+        .analyze(
+            clean_loaded,
+            official_cis_ids=["1.1.1.1", "1.1.1.2"],
+            official_benchmark_version="1.0.0",
+        )
+        .dimensions["official_benchmark_coverage"]["available"]
+        is False
+    )
+    assert (
+        CoverageAnalyzer()
+        .analyze(loaded, official_cis_ids=["1.1.1.1", "1.1.1.2", "1.1.1.3", "1.1.1.4"])
+        .dimensions["official_benchmark_coverage"]["available"]
+        is False
+    )
+    # Complete IDs matched (100.0%) even when content is REFERENCE_VERIFIED (verified_rules == 0)
+    ref_entry = _make_benchmark_entry(
+        rules=[
+            Rule.model_validate(
+                make_valid_rule_dict(cis_id="1.1.1.1", verification_status="REFERENCE_VERIFIED")
+            ),
+            Rule.model_validate(
+                make_valid_rule_dict(cis_id="1.1.1.2", verification_status="REFERENCE_VERIFIED")
+            ),
+        ],
+        official_total=2,
+    )
+    rep_id_only = CoverageAnalyzer().analyze(
+        ref_entry, official_cis_ids=["1.1.1.1", "1.1.1.2"]
+    )
+    assert rep_id_only.dimensions["official_benchmark_coverage"]["percentage"] == 100.0
+    assert rep_id_only.verified_rules == 0
+    assert rep_id_only.rules_awaiting_official_verification == 2
+    assert rep_id_only.rules_blocked_by_licensing == 0
 
 
 def test_coverage_analyzer_with_valid_catalog_fixture(valid_catalog_dir: Path) -> None:

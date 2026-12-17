@@ -28,7 +28,7 @@ def make_valid_rule_dict(
     profiles: list[str] | None = None,
     assessment_type: str = "Automated",
     verification_status: str = "REFERENCE_VERIFIED",
-    implementation_status: str = "APPROVED",
+    implementation_status: str = "VALIDATED",
     overrides: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return a minimal valid Rule YAML dict matching Sections 6.1-6.9."""
@@ -161,7 +161,7 @@ def make_valid_rule_dict(
         "supersedes": [],
         "superseded_by": [],
         "maintainer": "security-catalog-team",
-        "review_status": "approved",
+        "review_status": "APPROVED" if implementation_status == "APPROVED" else "IN_REVIEW",
         "change_history": [
             {
                 "date": "2026-01-16",

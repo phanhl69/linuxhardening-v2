@@ -10,21 +10,21 @@ flowchart TD
     WB["workbench.cisecurity.org<br/>(Gated PDF & Build Kit)"] -->|"HTTP 404 / Auth Gate<br/>Not Bypassed"| BLOCKER["Recorded Blocker:<br/>official_total_rules = null"]
     AL1["UBUNTU24-CIS<br/>SHA: adabadb62e57..."] -->|"333 tasks & defaults"| XVER["Cross-Verification"]
     AL2["UBUNTU24-CIS-Audit<br/>SHA: 2653bd66423f..."] -->|"334 syver files (333 IDs)"| XVER
-    XVER -->|"0 profile/title conflicts<br/>47 NIST tag diffs"| CAT["Extracted v2.0.0 Catalog<br/>(333 Rules: REFERENCE_VERIFIED)"]
+    XVER -->|"0 profile/title conflicts<br/>47 NIST tag diffs"| CAT["Extracted v2.0.0 Catalog<br/>(333 Rules: 286 REFERENCE_VERIFIED, 47 SOURCE_CONFLICT)"]
     CAC["ComplianceAsCode v1.0.0<br/>SHA: 80de6f3d1ee9..."] -->|"312 controls"| DIFF["v1.0.0 -> v2.0.0 Mapping<br/>(mappings/v1.0.0_to_v2.0.0.yaml)"]
 ```
 
 ## 2. Official CIS Source Findings
 
-1. **Product Page Inspection (`https://www.cisecurity.org/benchmark/ubuntu_linux`)**:
-   - Benchmark Title: `CIS Ubuntu Linux 24.04 LTS Benchmark`
-   - Benchmark Version: `2.0.0`
-   - Published Timestamp: `2026-05-28T14:03:11Z`
+1. **Product Page Inspection (`https://www.cisecurity.org/benchmark/ubuntu_linux`, accessed `2026-12-18`)**:
+   - Benchmark Product: `CIS Ubuntu Linux 24.04 LTS Benchmark` (`technologyVersion.value: "24.04"`, `benchmarkVersion.value: "2.0.0"`), distinct from `CIS Ubuntu Linux 24.04 LTS STIG Benchmark (1.0.0)`, Build Kit `v2.0.1`, and historical `v1.0.0`.
+   - Metadata Timestamp (`published.value` in embedded page JSON, alongside `discussionTitle.value: "*** PUBLISHED CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 ***"`): `2026-05-28T14:03:11Z`.
+   - Public Release Announcement: [CIS Benchmarks June 2026 Update](https://www.cisecurity.org/insights/blog/cis-benchmarks-june-2026-update) (accessed `2026-12-18`, HTTP 200) confirms publication of `CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0` in PDF and notes that CIS SecureSuite Members visit CIS WorkBench for other formats and related resources.
    - Document Asset: `CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf` (`https://workbench.cisecurity.org/cis/api/v1/file/7482/download`)
    - Remediation Kit Asset: `CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0_Build_Kit_v2.0.1.tar.gz` (`https://workbench.cisecurity.org/files/7518`)
-2. **Access Gate Confirmation**:
-   - An unauthenticated `HEAD` request to `https://workbench.cisecurity.org/cis/api/v1/file/7482/download` returned `HTTP/2 404`.
-   - Per project operational rules, no login, registration, or download gate was bypassed. Consequently, the official CIS v2.0.0 PDF prose and official rule count remain unverified directly from CIS.
+2. **Access Gate Confirmation (accessed `2026-12-17` / `2026-12-18`)**:
+   - An unauthenticated `HEAD` request to `https://workbench.cisecurity.org/cis/api/v1/file/7482/download` returned `HTTP/2 404` (which describes only that unauthenticated request attempt and does not imply the asset is absent for authenticated WorkBench users).
+   - Per project operational rules, no login, registration, or download gate was bypassed. Consequently, the official CIS v2.0.0 PDF prose, official section totals, and `official_total_rules` remain unverified directly from CIS (`null`). Note that a full authorized CIS v2.0.0 PDF/XML is sufficient for catalog/ID reconciliation without requiring Build Kit `v2.0.1`.
 
 ## 3. Canonical Ubuntu Documentation Findings
 

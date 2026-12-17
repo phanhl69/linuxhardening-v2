@@ -33,7 +33,7 @@ flowchart TD
 
 ## 3. Rules Requiring Special Review During Official Cross-Check
 
-While all 333 rules are `REFERENCE_VERIFIED` for CIS ID, title, profile applicability, and assessment type, the following subsets warrant priority inspection once an official CIS v2.0.0 PDF/XML is supplied:
+While all 333 rules are cross-verified across both pinned MIT reference implementations for CIS ID, title, profile applicability, and assessment type (`286` `REFERENCE_VERIFIED`, `47` `SOURCE_CONFLICT`; `0` `OFFICIALLY_VERIFIED`), the following subsets warrant priority inspection once an official CIS v2.0.0 PDF/XML is supplied:
 
 1. **15 Manual Recommendations** (require human/evidence-based review steps and exact official CIS audit wording confirmation):
    - `1.1.1.11`, `1.2.1.1`, `1.2.2.1`, `2.1.4`, `3.1.1`, `5.3.3.2.3`, `5.4.1.2`, `6.1.1.1.4`, `6.1.1.1.5`, `6.1.2.4`, `6.1.2.5`, `6.1.2.7`, `6.1.2.10`, `6.2.3.30`, `7.1.13`.

@@ -354,7 +354,7 @@ def test_cli_list_rules_show_rule_and_search(valid_catalog_dir: Path) -> None:
             "--verification-status",
             "reference_verified",
             "--implementation-status",
-            "approved",
+            "validated",
             "--tag",
             "filesystem",
             "--format",
@@ -441,13 +441,40 @@ def test_cli_validate_exit_codes_and_formats(tmp_path: Path, valid_catalog_dir: 
     assert val_json["valid"] is True
     assert val_json["checked_rules"] == 3
 
-    # --strict-official rejects APPROVED rule that is only REFERENCE_VERIFIED
+    # Unified default policy: valid_catalog_dir passes; REFERENCE_VERIFIED+APPROVED fails
+    ref_approved_dir = tmp_path / "ref_approved_cat"
+    shutil.copytree(valid_catalog_dir, ref_approved_dir)
+    r1_path = (
+        ref_approved_dir
+        / "ubuntu"
+        / "24.04"
+        / "2.0.0"
+        / "rules"
+        / "section_1"
+        / "1_1_1_1.yaml"
+    )
+    r1_data = yaml.safe_load(r1_path.read_text(encoding="utf-8"))
+    r1_data["implementation_status"] = "APPROVED"
+    r1_path.write_text(yaml.safe_dump(r1_data, sort_keys=False), encoding="utf-8")
+    m_path = ref_approved_dir / "ubuntu" / "24.04" / "2.0.0" / "manifest.yaml"
+    m_data = yaml.safe_load(m_path.read_text(encoding="utf-8"))
+    m_data["rules"][0]["implementation_status"] = "APPROVED"
+    m_path.write_text(yaml.safe_dump(m_data, sort_keys=False), encoding="utf-8")
+
+    # Default validate and --strict-official both reject REFERENCE_VERIFIED + APPROVED
+    res_default_fail = runner.invoke(
+        cli,
+        ["validate", "--path", str(ref_approved_dir), "--schemas-dir", str(SCHEMAS_DIR)],
+    )
+    assert res_default_fail.exit_code == 1
+    assert "FAILED" in res_default_fail.output
+
     res_strict = runner.invoke(
         cli,
         [
             "validate",
             "--path",
-            str(valid_catalog_dir),
+            str(ref_approved_dir),
             "--schemas-dir",
             str(SCHEMAS_DIR),
             "--strict-official",
@@ -457,6 +484,37 @@ def test_cli_validate_exit_codes_and_formats(tmp_path: Path, valid_catalog_dir: 
     )
     assert res_strict.exit_code == 1
     assert "FAILED" in res_strict.output
+
+    # Legacy compatibility flag without schemas allows REFERENCE_VERIFIED + APPROVED
+    empty_schemas = tmp_path / "empty_schemas"
+    empty_schemas.mkdir()
+    res_compat = runner.invoke(
+        cli,
+        [
+            "validate",
+            "--path",
+            str(ref_approved_dir),
+            "--schemas-dir",
+            str(empty_schemas),
+            "--allow-reference-approved",
+            "--format",
+            "json",
+        ],
+    )
+    assert res_compat.exit_code == 0, res_compat.output
+
+    # Combining --strict-official and --allow-reference-approved exits 2
+    res_conflict = runner.invoke(
+        cli,
+        [
+            "validate",
+            "--path",
+            str(valid_catalog_dir),
+            "--strict-official",
+            "--allow-reference-approved",
+        ],
+    )
+    assert res_conflict.exit_code == 2
 
     # Invalid catalog exits 1
     bad_dir = tmp_path / "bad_catalog"
@@ -918,7 +976,7 @@ def test_cli_table_outputs_and_error_branches(
     assert res_exp_err.exit_code == 1
 
     # programmatic main() catching click.exceptions.Exit from validate failure
-    assert main(["validate", "--path", str(valid_catalog_dir), "--strict-official"]) == 1
+    assert main(["validate", "--path", str(reg_file), "--strict-official"]) == 1
 
 
 def test_cli_compare_versions_formats_and_error_cases(tmp_path: Path) -> None:

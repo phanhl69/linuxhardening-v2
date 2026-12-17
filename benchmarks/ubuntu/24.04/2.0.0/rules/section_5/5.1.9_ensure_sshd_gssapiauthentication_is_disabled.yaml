@@ -38,6 +38,9 @@ references:
   version: v2.0.0 (devel)
   commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
   section: section_5/cis_5.1/cis_5.1.9.yml
+  notes: 'MIT-licensed Syver audit metadata for CIS 5.1.9. Source conflict flagged (nist_mismatch): UBUNTU24-CIS (adabadb6,
+    tasks/section_5/cis_5.1.x.yml) tags NIST [''CM-1'', ''CM-2'', ''CM-6'', ''CM-7'', ''IA-5'']; UBUNTU24-CIS-Audit (2653bd6,
+    section_5/cis_5.1/cis_5.1.9.yml) meta.NIST800-53R5 lists [''CM-7''].'
 - source_id: ubuntu24-cis
   title: ansible-lockdown/UBUNTU24-CIS
   type: reference
@@ -45,6 +48,8 @@ references:
   version: v2.0.0 (devel)
   commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
   section: tasks/section_5/cis_5.1.x.yml#L282
+  notes: MIT-licensed Ansible remediation task metadata for CIS 5.1.9. UBUNTU24-CIS (adabadb6, tasks/section_5/cis_5.1.x.yml)
+    tags NIST ['CM-1', 'CM-2', 'CM-6', 'CM-7', 'IA-5'].
 source_location: 'UBUNTU24-CIS-Audit: section_5/cis_5.1/cis_5.1.9.yml; UBUNTU24-CIS: tasks/section_5/cis_5.1.x.yml#L282'
 source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
 source_checksum: null
@@ -193,7 +198,7 @@ regression_cases: []
 test_status: NOT_TESTED
 last_tested_at: null
 created_at: '2026-12-17T18:30:00Z'
-updated_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-18T03:05:00Z'
 introduced_in: 2.0.0
 modified_in: null
 deprecated_in: null
@@ -207,3 +212,8 @@ change_history:
   author: CIS Benchmark Master Rule Catalog Team
   change_type: created
   summary: Initial rule specification for 5.1.9 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.
+- version: 2.0.0
+  date: '2026-12-18'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: updated
+  summary: Recorded complete UBUNTU24-CIS and UBUNTU24-CIS-Audit NIST 800-53 Rev 5 tag conflict details for 5.1.9 in references[].notes.

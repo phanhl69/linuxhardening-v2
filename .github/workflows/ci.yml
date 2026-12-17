@@ -41,3 +41,7 @@ jobs:
       - name: Run Pytest suite (unit, schema, security, regression)
         run: |
           pytest --cov=cis_catalog --cov-report=term-missing
+
+      - name: Validate full rule catalog (strict official policy)
+        run: |
+          cis-catalog validate --strict-official

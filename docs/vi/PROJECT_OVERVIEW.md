@@ -14,14 +14,14 @@ Các thành phần hệ thống sau này sẽ tiêu thụ dữ liệu đã chu�
 
 ## 2. Phạm vi hiện tại: CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0
 
-Catalog ban đầu tập trung hoàn toàn vào **CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0** tại [benchmarks/ubuntu/24.04/2.0.0/](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0):
+Catalog ban đầu tập trung hoàn toàn vào **CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0** tại [benchmarks/ubuntu/24.04/2.0.0/](../../benchmarks/ubuntu/24.04/2.0.0):
 
 | Chỉ số | Giá trị thực tế | Ghi chú |
 |---|---:|---|
 | Tổng số rule trong catalog | **333** | Phân bố qua 7 sections (`82, 45, 35, 5, 74, 69, 23`) |
 | Automated / Manual | **318** / **15** | 0 rule Hybrid |
 | `REFERENCE_VERIFIED` | **286** | Đối chiếu chéo giữa `UBUNTU24-CIS` và `UBUNTU24-CIS-Audit` (MIT) |
-| `SOURCE_CONFLICT` | **47** | Khác biệt ở tag phụ `NIST800-53R5` (xem [SOURCE_CONFLICTS.md](file:///home/hlp0609/Documents/do_an/docs/SOURCE_CONFLICTS.md)) |
+| `SOURCE_CONFLICT` | **47** | Khác biệt ở tag phụ `NIST800-53R5` (xem [SOURCE_CONFLICTS.md](../SOURCE_CONFLICTS.md)) |
 | `OFFICIALLY_VERIFIED` | **0** | Bị chặn bởi cổng xác thực CIS WorkBench (`CIS-WORKBENCH-AUTH-GATE`) |
 | `implementation_status == APPROVED` | **0** | Tất cả 333 rule hiện ở trạng thái `VALIDATED` |
 | `official_total_rules` | `null` | Không tự suy đoán hay khai báo 100% khi chưa có PDF/XML chính thức |
@@ -43,7 +43,7 @@ Catalog ban đầu tập trung hoàn toàn vào **CIS Ubuntu Linux 24.04 LTS Ben
 
 ## 4. Tài liệu liên quan
 
-- [Kiến trúc hệ thống (Tiếng Việt)](file:///home/hlp0609/Documents/do_an/docs/vi/ARCHITECTURE.md)
-- [Hướng dẫn cho nhà phát triển (Tiếng Việt)](file:///home/hlp0609/Documents/do_an/docs/vi/DEVELOPER_GUIDE.md)
-- [System Architecture (English)](file:///home/hlp0609/Documents/do_an/docs/ARCHITECTURE.md)
-- [Known Limitations & Blockers](file:///home/hlp0609/Documents/do_an/docs/KNOWN_LIMITATIONS.md)
+- [Kiến trúc hệ thống (Tiếng Việt)](ARCHITECTURE.md)
+- [Hướng dẫn cho nhà phát triển (Tiếng Việt)](DEVELOPER_GUIDE.md)
+- [System Architecture (English)](../ARCHITECTURE.md)
+- [Known Limitations & Blockers](../KNOWN_LIMITATIONS.md)

@@ -1,7 +1,7 @@
 # Benchmark Coverage Report: cis-ubuntu-24.04-lts v2.0.0
 
 - **Operating System**: `ubuntu 24.04`
-- **Generated At**: `2026-12-17T18:51:00Z`
+- **Generated At**: `2026-12-17T20:12:01Z`
 - **Total Official Recommendations**: `null` (blocked on CIS WorkBench PDF)
 - **Official Benchmark Coverage**: N/A (`official_total_recommendations = null`)
 
@@ -17,14 +17,15 @@
 | Reference Verified Rules (`REFERENCE_VERIFIED`) | 286 | Cross-verified across MIT reference sources |
 | Source Conflict Rules (`SOURCE_CONFLICT`) | 47 | Secondary NIST 800-53 R5 tag discrepancies |
 | Unverified / Needs Review Rules | 0 | `UNVERIFIED` + `NEEDS_REVIEW` |
-| Missing Rules (Manifest/Official Diff) | 0 | Official baseline unavailable (`null`) |
+| Missing Rules (Manifest vs Catalog) | 0 | Official missing: N/A |
 | Duplicate Rules | 0 | Duplicate `rule_uid` or `cis_id` |
 | Automated Rules | 318 | Declarative machine-evaluable checks |
 | Manual Rules | 15 | Administrator review required |
 | Rules With Authored Test Cases | 330 | Non-empty `test_cases` |
 | Rules Without Authored Test Cases | 3 | Empty `test_cases` |
 | Rules Passing Tests (`test_status == PASSING`) | 0 | Execution pending test runner |
-| Rules Blocked by Licensing / Gated Source | 333 | 333 rules awaiting official CIS v2.0.0 PDF for OFFICIALLY_VERIFIED promotion; 0 restricted verbatim content rules in repo. |
+| Rules Awaiting Official Verification | 333 | Missing `OFFICIALLY_VERIFIED` status |
+| Rules Blocked by Licensing / Distribution | 0 | 333 rules awaiting official CIS v2.0.0 PDF verification; 0 rules blocked by licensing/distribution restrictions. |
 
 ## 7 Coverage Dimensions
 

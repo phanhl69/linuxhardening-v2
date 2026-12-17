@@ -39,7 +39,7 @@ def test_registry_loads_and_filters_rules(valid_catalog_dir: Path) -> None:
     assert len(med_rules) == 2
 
     approved = registry.list_rules(implementation_status=ImplementationStatus.APPROVED)
-    assert len(approved) == 2
+    assert [r.cis_id for r in approved] == ["2.1.1"]
 
     official = registry.list_rules(verification_status=VerificationStatus.OFFICIALLY_VERIFIED)
     assert [r.cis_id for r in official] == ["2.1.1"]

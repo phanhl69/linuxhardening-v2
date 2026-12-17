@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -81,6 +82,11 @@ class MissingRulesDetails(BaseModel):
     missing_from_catalog: list[str] = Field(default_factory=list)
     extra_in_catalog: list[str] = Field(default_factory=list)
     missing_count_vs_official: int | None = None
+    official_matched_count: int | None = None
+    official_missing_ids: list[str] = Field(default_factory=list)
+    official_extra_ids: list[str] = Field(default_factory=list)
+    official_coverage_status: str = "unavailable"
+    official_coverage_percentage: float | None = None
     official_verification_blocker: str = ""
 
 
@@ -114,6 +120,7 @@ class BenchmarkCoverageReport(BaseModel):
     rules_passing_tests: int
     rules_with_source_conflicts: int
     source_conflict_cis_ids: list[str] = Field(default_factory=list)
+    rules_awaiting_official_verification: int = 0
     rules_blocked_by_licensing: int
     restricted_verbatim_content_rules: int = 0
     licensing_blocker_notes: str = ""
@@ -149,6 +156,12 @@ class BenchmarkCoverageReport(BaseModel):
             str(self.total_official_recommendations)
             if self.total_official_recommendations is not None
             else "`null` (blocked on CIS WorkBench PDF)"
+        )
+
+        official_missing_cnt = (
+            str(self.missing_rules_details.missing_count_vs_official)
+            if self.missing_rules_details.missing_count_vs_official is not None
+            else "N/A"
         )
 
         lines = [
@@ -190,8 +203,8 @@ class BenchmarkCoverageReport(BaseModel):
                 "| `UNVERIFIED` + `NEEDS_REVIEW` |"
             ),
             (
-                f"| Missing Rules (Manifest/Official Diff) | {len(self.missing_rules)} "
-                "| Official baseline unavailable (`null`) |"
+                f"| Missing Rules (Manifest vs Catalog) | {len(self.missing_rules)} "
+                f"| Official missing: {official_missing_cnt} |"
             ),
             f"| Duplicate Rules | {self.duplicate_rules} | Duplicate `rule_uid` or `cis_id` |",
             f"| Automated Rules | {self.automated_rules} | Declarative machine-evaluable checks |",
@@ -209,7 +222,12 @@ class BenchmarkCoverageReport(BaseModel):
                 "| Execution pending test runner |"
             ),
             (
-                f"| Rules Blocked by Licensing / Gated Source | {self.rules_blocked_by_licensing} "
+                f"| Rules Awaiting Official Verification | "
+                f"{self.rules_awaiting_official_verification} "
+                "| Missing `OFFICIALLY_VERIFIED` status |"
+            ),
+            (
+                f"| Rules Blocked by Licensing / Distribution | {self.rules_blocked_by_licensing} "
                 f"| {self.licensing_blocker_notes} |"
             ),
             "",
@@ -368,38 +386,52 @@ class BenchmarkCoverageReport(BaseModel):
             if details.official_total_recommendations is not None
             else "`null` (unavailable due to gated CIS WorkBench PDF)"
         )
+        official_cov_str = (
+            f"{details.official_coverage_percentage}% "
+            f"({details.official_matched_count}/{details.official_total_recommendations})"
+            if details.official_coverage_status == "available"
+            and details.official_coverage_percentage is not None
+            else "N/A (official CIS ID set unavailable or invalidated)"
+        )
         lines = [
             f"# Missing Rules & Gap Report: {self.benchmark_id} v{self.benchmark_version}",
             "",
             f"- **Generated At**: `{self.generated_at}`",
             f"- **Official Total Recommendations**: {official_str}",
+            f"- **Official Benchmark Coverage**: {official_cov_str}",
             f"- **Manifest Total Rules**: {details.manifest_total_rules}",
             f"- **Catalog Total Rules**: {details.catalog_total_rules}",
             f"- **Missing From Catalog vs Manifest**: {len(details.missing_from_catalog)}",
             f"- **Extra in Catalog vs Manifest**: {len(details.extra_in_catalog)}",
             f"- **Duplicate Rules Detected**: {self.duplicate_rules}",
             "",
-            "## 1. Official Benchmark Coverage Blocker",
+            "## 1. Official Benchmark Coverage & Verification Status",
             "",
             f"{details.official_verification_blocker}",
             "",
+            f"- Official Benchmark Coverage Percentage: **{official_cov_str}**.",
             (
-                "- Official Benchmark Coverage Percentage: **N/A** "
-                "(`official_total_recommendations` is `null`; no synthetic percentage is "
-                "fabricated)."
+                "- Rules awaiting official CIS v2.0.0 verification "
+                "(`verification_status != OFFICIALLY_VERIFIED`): "
+                f"**{self.rules_awaiting_official_verification}**."
             ),
             (
-                "- Rules awaiting official CIS v2.0.0 PDF for `OFFICIALLY_VERIFIED` promotion: "
+                "- Rules blocked by licensing / non-distributable content restrictions: "
                 f"**{self.rules_blocked_by_licensing}**."
             ),
-            (
-                "- Restricted verbatim CIS content stored in repository: "
-                f"**{self.restricted_verbatim_content_rules}**."
-            ),
-            "",
-            "## 2. Manifest vs Catalog Consistency",
             "",
         ]
+        if details.official_missing_ids:
+            lines.append("### Official Recommendation IDs Missing From Catalog")
+            for item in details.official_missing_ids:
+                lines.append(f"- `{item}`")
+            lines.append("")
+        if details.official_extra_ids:
+            lines.append("### Catalog Rule IDs Absent From Official Baseline")
+            for item in details.official_extra_ids:
+                lines.append(f"- `{item}`")
+            lines.append("")
+        lines.extend(["## 2. Manifest vs Catalog Consistency", ""])
         if details.missing_from_catalog:
             lines.append("### Rules Listed in Manifest but Missing From Catalog")
             for item in details.missing_from_catalog:
@@ -462,6 +494,8 @@ class CoverageAnalyzer:
         *,
         validation_report: ValidationReport | None = None,
         schemas_dir: str | Path | None = None,
+        official_cis_ids: Sequence[str] | None = None,
+        official_benchmark_version: str | None = None,
     ) -> BenchmarkCoverageReport:
         """Compute all 7 coverage dimensions and required summary metrics."""
         loaded_bm: LoadedBenchmark | None = None
@@ -516,6 +550,7 @@ class CoverageAnalyzer:
 
         # Duplicate detection across loaded rule records + validation errors
         duplicate_ids: list[str] = []
+        catalog_cis_counts = Counter(r.cis_id for r in rules)
         if loaded_bm is not None:
             uid_counts = Counter(
                 r.rule.rule_uid for r in loaded_bm.rule_records if r.rule is not None
@@ -529,36 +564,115 @@ class CoverageAnalyzer:
             for cid, cnt in sorted(cis_counts.items()):
                 if cnt > 1:
                     duplicate_ids.append(f"cis_id:{cid} (x{cnt})")
+        else:
+            for cid, cnt in sorted(catalog_cis_counts.items()):
+                if cnt > 1:
+                    duplicate_ids.append(f"cis_id:{cid} (x{cnt})")
         for issue in validation_report.errors:
             if issue.code in {"DUPLICATE_RULE_UID", "DUPLICATE_CIS_ID"}:
                 marker = f"{issue.code}:{issue.rule_uid or issue.field_path}"
                 if marker not in duplicate_ids:
                     duplicate_ids.append(marker)
 
-        if official_total is not None:
-            missing_vs_official = max(0, official_total - total_rules)
-            official_pct: float | None = _pct(total_rules, official_total)
-            official_status = "available"
-            official_notes = (
-                f"Catalog covers {total_rules} of {official_total} official recommendations."
-            )
-            blocker_note = (
-                f"Official recommendation count confirmed ({official_total})."
-            )
+        official_matched_count: int | None = None
+        official_missing_ids: list[str] = []
+        official_extra_ids: list[str] = []
+        official_pct: float | None = None
+        missing_vs_official: int | None = None
+        official_status = "unavailable"
+
+        dup_catalog_cis = [
+            d for d in duplicate_ids if d.startswith(("cis_id:", "DUPLICATE_CIS_ID:"))
+        ]
+
+        if official_cis_ids is None:
+            if official_total is not None:
+                official_notes = (
+                    f"Official Benchmark coverage percentage is unavailable: "
+                    f"official_total_recommendations={official_total} is recorded without "
+                    "a complete official CIS ID set (file-count division is omitted)."
+                )
+                blocker_note = (
+                    f"official_total_recommendations ({official_total}) is present without "
+                    "an official CIS ID set; official coverage percentage and ID diff are "
+                    "omitted."
+                )
+            else:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable because "
+                    "official_total_recommendations is null "
+                    "(CIS WorkBench PDF requires authentication)."
+                )
+                blocker_note = (
+                    "official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS "
+                    "Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication "
+                    "(CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted."
+                )
         else:
-            missing_vs_official = None
-            official_pct = None
-            official_status = "unavailable"
-            official_notes = (
-                "Official Benchmark coverage percentage is unavailable because "
-                "official_total_recommendations is null "
-                "(CIS WorkBench PDF requires authentication)."
+            official_id_counts = Counter(official_cis_ids)
+            dup_official_ids = sorted(
+                cid for cid, cnt in official_id_counts.items() if cnt > 1
             )
-            blocker_note = (
-                "official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS "
-                "Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication "
-                "(CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted."
-            )
+            if dup_official_ids:
+                for cid in dup_official_ids:
+                    marker = f"official_cis_id:{cid} (x{official_id_counts[cid]})"
+                    if marker not in duplicate_ids:
+                        duplicate_ids.append(marker)
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: duplicate IDs "
+                    f"detected in official_cis_ids ({dup_official_ids})."
+                )
+                blocker_note = official_notes
+            elif (
+                official_benchmark_version is not None
+                and official_benchmark_version != entry.benchmark_version
+            ):
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: official version "
+                    f"{official_benchmark_version!r} does not match catalog benchmark version "
+                    f"{entry.benchmark_version!r}."
+                )
+                blocker_note = official_notes
+            elif len(official_cis_ids) == 0 or official_total == 0:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: official CIS ID "
+                    "baseline is empty (0 recommendations)."
+                )
+                blocker_note = official_notes
+            elif official_total is not None and official_total != len(official_cis_ids):
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: "
+                    f"official_total_recommendations={official_total} conflicts with "
+                    f"len(official_cis_ids)={len(official_cis_ids)}."
+                )
+                blocker_note = official_notes
+            elif dup_catalog_cis:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: duplicate CIS IDs "
+                    "detected in catalog before ID-set matching."
+                )
+                blocker_note = official_notes
+            else:
+                official_set = set(official_cis_ids)
+                catalog_set = {r.cis_id for r in rules}
+                matched_ids = catalog_set & official_set
+                official_missing_ids = sorted(
+                    official_set - catalog_set, key=cis_id_sort_key
+                )
+                official_extra_ids = sorted(
+                    catalog_set - official_set, key=cis_id_sort_key
+                )
+                official_matched_count = len(matched_ids)
+                missing_vs_official = len(official_missing_ids)
+                official_total = len(official_set)
+                official_pct = _pct(official_matched_count, official_total)
+                official_status = "available"
+                official_notes = (
+                    f"Catalog matches {official_matched_count} of {official_total} official "
+                    f"CIS recommendation IDs ({official_pct}%); missing={missing_vs_official}, "
+                    f"extra={len(official_extra_ids)}."
+                )
+                blocker_note = official_notes
 
         missing_details = MissingRulesDetails(
             official_total_recommendations=official_total,
@@ -567,6 +681,11 @@ class CoverageAnalyzer:
             missing_from_catalog=missing_from_catalog,
             extra_in_catalog=extra_in_catalog,
             missing_count_vs_official=missing_vs_official,
+            official_matched_count=official_matched_count,
+            official_missing_ids=official_missing_ids,
+            official_extra_ids=official_extra_ids,
+            official_coverage_status=official_status,
+            official_coverage_percentage=official_pct,
             official_verification_blocker=blocker_note,
         )
 
@@ -617,20 +736,19 @@ class CoverageAnalyzer:
         rules_passing_tests = sum(1 for r in rules if _is_passing_test_status(r.test_status))
         test_status_breakdown = dict(sorted(Counter(r.test_status.value for r in rules).items()))
 
-        # Licensing / gated source blockers
+        # Licensing / gated source blockers (distinct from awaiting official verification)
         restricted_verbatim = sum(
             1
             for r in rules
             if not r.distributable
             or r.license_restriction.value in {"restricted_no_redistribute", "user_supplied_only"}
         )
-        blocked_for_official = sum(
+        awaiting_official = sum(
             1 for r in rules if r.verification_status != VerificationStatus.OFFICIALLY_VERIFIED
         )
         licensing_notes = (
-            f"{blocked_for_official} rules awaiting official CIS v2.0.0 PDF for "
-            "OFFICIALLY_VERIFIED promotion; "
-            f"{restricted_verbatim} restricted verbatim content rules in repo."
+            f"{awaiting_official} rules awaiting official CIS v2.0.0 PDF verification; "
+            f"{restricted_verbatim} rules blocked by licensing/distribution restrictions."
         )
 
         # 7. Profile coverage via ProfileResolver
@@ -710,10 +828,17 @@ class CoverageAnalyzer:
 
         dimensions: dict[str, Any] = {
             "official_benchmark_coverage": {
-                "available": official_total is not None,
+                "available": official_status == "available",
                 "status": official_status,
                 "official_total_recommendations": official_total,
                 "catalog_rules": total_rules,
+                "matched_rules": official_matched_count,
+                "missing_official_ids_count": (
+                    len(official_missing_ids) if official_status == "available" else None
+                ),
+                "extra_catalog_ids_count": (
+                    len(official_extra_ids) if official_status == "available" else None
+                ),
                 "percentage": official_pct,
                 "notes": official_notes,
             },
@@ -790,7 +915,8 @@ class CoverageAnalyzer:
             rules_passing_tests=rules_passing_tests,
             rules_with_source_conflicts=source_conflict_count,
             source_conflict_cis_ids=source_conflict_rules,
-            rules_blocked_by_licensing=blocked_for_official,
+            rules_awaiting_official_verification=awaiting_official,
+            rules_blocked_by_licensing=restricted_verbatim,
             restricted_verbatim_content_rules=restricted_verbatim,
             licensing_blocker_notes=licensing_notes,
             dimensions=dimensions,

@@ -4,10 +4,10 @@
 
 The catalog defines four **JSON Schema Draft 2020-12** contracts under `schemas/`:
 
-1. [rule.schema.json](file:///home/hlp0609/Documents/do_an/schemas/rule.schema.json) — Individual rule YAML files (`rules/section_*/<cis_id>.yaml`).
-2. [benchmark.schema.json](file:///home/hlp0609/Documents/do_an/schemas/benchmark.schema.json) — Both `metadata.yaml` and `manifest.yaml` via mutually exclusive `oneOf` branches.
-3. [profile.schema.json](file:///home/hlp0609/Documents/do_an/schemas/profile.schema.json) — Profile definitions under `profiles/*.yaml`.
-4. [evidence.schema.json](file:///home/hlp0609/Documents/do_an/schemas/evidence.schema.json) — Simulated evidence payloads and test fixtures.
+1. [rule.schema.json](../schemas/rule.schema.json) — Individual rule YAML files (`rules/section_*/<cis_id>.yaml`).
+2. [benchmark.schema.json](../schemas/benchmark.schema.json) — Both `metadata.yaml` and `manifest.yaml` via mutually exclusive `oneOf` branches.
+3. [profile.schema.json](../schemas/profile.schema.json) — Profile definitions under `profiles/*.yaml`.
+4. [evidence.schema.json](../schemas/evidence.schema.json) — Simulated evidence payloads and test fixtures.
 
 All schemas currently use `schema_version: "1.0.0"` (`^\d+\.\d+\.\d+$`) and enforce `additionalProperties: false` on top-level objects so typos and undocumented fields fail immediately.
 

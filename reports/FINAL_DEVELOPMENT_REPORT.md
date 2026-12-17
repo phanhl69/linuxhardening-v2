@@ -3,7 +3,7 @@
 - **Project:** CIS Benchmark Master Rule Catalog (`cis-catalog`)
 - **Initial Benchmark Target:** CIS Ubuntu Linux 24.04 LTS Benchmark (`cis-ubuntu-24.04-lts`, `v2.0.0`)
 - **Report Date:** 2026-12-18
-- **Status:** Phases 1–7 Complete & Verified Offline (`87 passed in 24.64s`, `98%` coverage, `ruff`: `0` errors, `mypy`: `0` issues in `28` source files; Official CIS PDF cross-check remains gated on `CIS-WORKBENCH-AUTH-GATE`)
+- **Status:** Reference inventory complete. Official CIS reconciliation pending. (`90 passed in 43.87s`, `97%` coverage across `3134` statements, `ruff`: `0` errors, `mypy`: `0` issues in `28` source files; Official CIS PDF cross-check remains gated on `CIS-WORKBENCH-AUTH-GATE`)
 
 ---
 
@@ -27,7 +27,7 @@ The **CIS Benchmark Master Rule Catalog** provides a layered, data-driven, frame
 | **Phase 3** | Core Catalog Infrastructure | **Complete** | Implemented `cis_catalog` core: Pydantic v2 `models/`, hardened YAML `loaders/` (`StrictSafeLoader`, `resolve_safe_path`, `CatalogLoader`), two-tier `validators/` (`SchemaValidator`, `CatalogValidator`), and `registry/` (`BenchmarkRegistry`, `ProfileResolver`, `VersionManager`). |
 | **Phase 4** | Rule Catalog Population | **Complete** | Populated all **333** rule YAML files (`rules/section_1/`–`section_7/`), 4 profile YAML files, `v1.0.0_to_v2.0.0.yaml`, and synchronized `manifest.yaml` (`manifest_status: COMPLETE`, SHA-256 checksums). |
 | **Phase 5** | CLI, Importers, Exporters & Reporting | **Complete** | Implemented `exporters/` (JSON, YAML, CSV, Markdown), `importers/`, `reporting/` (`CoverageAnalyzer`, `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter`), 10-command `cis-catalog` CLI, and generated `reports/`. |
-| **Phase 6** | Testing & Quality Assurance | **Complete** | Built and verified offline test suites under `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, and `tests/regression/` (`87 passed in 24.64s`, `98%` coverage across `2957` statements, `ruff` & `mypy` passing; see `reports/TEST_REPORT.md`). |
+| **Phase 6** | Testing & Quality Assurance | **Complete** | Built and verified offline test suites under `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, and `tests/regression/` (`90 passed in 43.87s`, `97%` coverage across `3134` statements, `ruff` & `mypy` passing; see `reports/TEST_REPORT.md`). |
 | **Phase 7** | Documentation & Final Review | **Complete** | Audited and updated `README.md`, `docs/`, `docs/vi/`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and generated `reports/TEST_REPORT.md` and `reports/FINAL_DEVELOPMENT_REPORT.md`. |
 
 ---
@@ -83,7 +83,7 @@ flowchart TD
 
 ## 4. Verified Catalog & Profile Metrics
 
-All figures below are taken directly from [BENCHMARK_COVERAGE.json](file:///home/hlp0609/Documents/do_an/reports/BENCHMARK_COVERAGE.json), [BENCHMARK_COVERAGE.md](file:///home/hlp0609/Documents/do_an/reports/BENCHMARK_COVERAGE.md), [PROFILE_COVERAGE.md](file:///home/hlp0609/Documents/do_an/reports/PROFILE_COVERAGE.md), [VALIDATION_REPORT.md](file:///home/hlp0609/Documents/do_an/reports/VALIDATION_REPORT.md), [MISSING_RULES.md](file:///home/hlp0609/Documents/do_an/reports/MISSING_RULES.md), and observed `cis-catalog validate` / `cis-catalog statistics` runs.
+All figures below are taken directly from [BENCHMARK_COVERAGE.json](BENCHMARK_COVERAGE.json), [BENCHMARK_COVERAGE.md](BENCHMARK_COVERAGE.md), [PROFILE_COVERAGE.md](PROFILE_COVERAGE.md), [VALIDATION_REPORT.md](VALIDATION_REPORT.md), [MISSING_RULES.md](MISSING_RULES.md), and observed `cis-catalog validate` / `cis-catalog statistics` runs.
 
 ### 4.1 Catalog Inventory & 7-Dimension Coverage (`cis-ubuntu-24.04-lts` `v2.0.0`)
 
@@ -95,7 +95,7 @@ All figures below are taken directly from [BENCHMARK_COVERAGE.json](file:///home
 | **Total Catalog Rules** | `333` | `0` missing vs. `manifest.yaml`; `0` duplicates (`rule_uid` or `cis_id`) |
 | **2. Verified Rule Coverage (`OFFICIALLY_VERIFIED`)** | `0` (`0.0%`) | Blocked on `CIS-WORKBENCH-AUTH-GATE` |
 | **2. Verified Rule Coverage (`REFERENCE_VERIFIED`)** | `286` (`85.89%`) | Cross-verified across `UBUNTU24-CIS` and `UBUNTU24-CIS-Audit` |
-| **2. Verified Rule Coverage (`SOURCE_CONFLICT`)** | `47` (`14.11%`) | Secondary NIST 800-53 R5 tag mismatches (see [SOURCE_CONFLICTS.md](file:///home/hlp0609/Documents/do_an/docs/SOURCE_CONFLICTS.md)) |
+| **2. Verified Rule Coverage (`SOURCE_CONFLICT`)** | `47` (`14.11%`) | Secondary NIST 800-53 R5 tag mismatches (see [SOURCE_CONFLICTS.md](../docs/SOURCE_CONFLICTS.md)) |
 | **2. Verified Rule Coverage (`UNVERIFIED` / `NEEDS_REVIEW`)** | `0` (`0.0%`) | — |
 | **3. Schema & Semantic Validation Coverage** | `333 / 333` (`100.0%`) | `339` checked files, `333` checked rules, `0` errors, `0` warnings (`PASSED`) |
 | **4. Automated Specification Coverage** | `318 / 318` (`100.0%`) | `0` hybrid rules; all `318` automated specs complete |
@@ -103,7 +103,8 @@ All figures below are taken directly from [BENCHMARK_COVERAGE.json](file:///home
 | **6. Test Coverage (Authored `test_cases`)** | `330 / 333` (`99.1%`) | `3` Manual rules have empty `test_cases`: `1.1.1.11`, `1.2.1.1`, `1.2.2.1` |
 | **6. Test Coverage (Runtime `test_status == PASSING`)** | `0 / 333` (`0.0%`) | All `333` rules have `test_status: NOT_TESTED` (offline catalog scope) |
 | **Implementation Status (`VALIDATED` / `APPROVED`)** | `333` / `0` | Promotion to `APPROVED` blocked without official CIS source verification |
-| **Rules Blocked by Licensing / Gated Source** | `333` / `0` verbatim | `333` awaiting official PDF for `OFFICIALLY_VERIFIED`; `0` restricted verbatim rules |
+| **Rules Awaiting Official Verification** | `333` (`100.0%`) | Missing `OFFICIALLY_VERIFIED` status |
+| **Rules Blocked by Licensing / Distribution** | `0` (`0.0%`) | All `333` rules have `distributable: true`; `0` restricted verbatim rules |
 
 ### 4.2 Section & Severity Breakdown
 
@@ -159,8 +160,8 @@ All 4 profiles resolved cleanly with `0` dependency or conflict warnings.
 | # | Acceptance Criterion | Status | Evidence / Blocker Explanation |
 | --- | --- | :---: | --- |
 | 1 | Benchmark version verified | **Partial / Reference** | `v2.0.0` confirmed on public `cisecurity.org` (`2026-05-28T14:03:11Z`) and cross-verified in `UBUNTU24-CIS` / `UBUNTU24-CIS-Audit`; official PDF gated (`CIS-WORKBENCH-AUTH-GATE`). |
-| 2 | Benchmark Manifest compared against official source | **Blocked (Gated)** | `manifest.yaml` is `COMPLETE` (`333` rules, SHA-256 checksums) against reference repos, but `official_total_rules` remains `null` until official CIS `v2.0.0` PDF/XML is supplied. |
-| 3 | All verified controls in scope populated in catalog | **Passed (Reference)** | All `333` reference-verified `v2.0.0` rules populated across Sections 1–7 (`286` `REFERENCE_VERIFIED`, `47` `SOURCE_CONFLICT`). |
+| 2 | Benchmark Manifest compared against official source | **Reference Complete / Official Pending** | Three independent checks: (1) Reference ID parity across `UBUNTU24-CIS` & `UBUNTU24-CIS-Audit` is `333/333` (`manifest_status: COMPLETE`, SHA-256 parity verified); (2) Official CIS v2.0.0 PDF/XML reconciliation is pending (`official_total_rules: null`, `CIS-WORKBENCH-AUTH-GATE`); (3) Per-status counts are `286` `REFERENCE_VERIFIED`, `47` `SOURCE_CONFLICT`, `0` `OFFICIALLY_VERIFIED`, and `0` rules eligible for `APPROVED`. |
+| 3 | All verified controls in scope populated in catalog | **Passed (Reference)** | All `333` reference-checked `v2.0.0` rules populated across Sections 1–7 (`286` `REFERENCE_VERIFIED`, `47` `SOURCE_CONFLICT`). |
 | 4 | Unverified or incomplete items clearly reported | **Passed** | `official_total_recommendations: null`, `47` `SOURCE_CONFLICT` IDs, and `3` rules without `test_cases` documented in `reports/MISSING_RULES.md`, `docs/UNVERIFIED_RULES.md`, and `docs/SOURCE_CONFLICTS.md`. |
 | 5 | No duplicate `rule_uid` | **Passed** | Enforced by `CatalogValidator`; `duplicate_rules: 0`. |
 | 6 | No fabricated Rule IDs | **Passed** | Every rule traces to pinned `UBUNTU24-CIS` (`adabadb6...`) and `UBUNTU24-CIS-Audit` (`2653bd66...`). |
@@ -171,7 +172,7 @@ All 4 profiles resolved cleanly with `0` dependency or conflict warnings.
 | 11 | Automated rules have appropriate evaluation specifications | **Passed** | `318 / 318` (`100.0%`) automated rules have complete declarative specs and `error_handling`. |
 | 12 | Manual rules have clear verification requirements | **Passed** | `15 / 15` (`100.0%`) manual rules have `manual_review_requirements`. |
 | 13 | Source traceability present | **Passed** | Every rule records `references`, `source_location`, `source_version`, `source_license`, and `content_origin`. |
-| 14 | Test suite present | **Passed** | `87 passed in 24.64s` (`98%` coverage across `2957` statements) verified offline across `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, `tests/regression/` (`ruff` & `mypy` passing). |
+| 14 | Test suite present | **Passed** | `90 passed in 43.87s` (`97%` coverage across `3134` statements) verified offline across `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, `tests/regression/` (`ruff` & `mypy` passing). |
 | 15 | Working CLI present | **Passed** | `cis-catalog` provides all 10 read-only commands (all 10 verified end-to-end with exit code `0`). |
 | 16 | Coverage reports present | **Passed** | `reports/BENCHMARK_COVERAGE.md`, `BENCHMARK_COVERAGE.json`, `PROFILE_COVERAGE.md`, `MISSING_RULES.md`. |
 | 17 | Complete documentation present | **Passed** | All 19 Section 15 English docs + 3 Vietnamese docs (`docs/vi/`) + `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`. |
@@ -185,26 +186,26 @@ All 4 profiles resolved cleanly with `0` dependency or conflict warnings.
 
 | # | Deliverable | Repository Artifact(s) |
 | --- | --- | --- |
-| 1 | Complete repository source code | [src/cis_catalog/](file:///home/hlp0609/Documents/do_an/src/cis_catalog), [pyproject.toml](file:///home/hlp0609/Documents/do_an/pyproject.toml), [.github/workflows/ci.yml](file:///home/hlp0609/Documents/do_an/.github/workflows/ci.yml) |
-| 2 | CIS Benchmark Master Rule Catalog | [benchmarks/ubuntu/24.04/2.0.0/rules/](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0/rules) (`333` YAML files across `section_1`–`section_7`) |
-| 3 | Benchmark Manifest | [benchmarks/ubuntu/24.04/2.0.0/manifest.yaml](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0/manifest.yaml), [metadata.yaml](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0/metadata.yaml) |
-| 4 | JSON Schemas | [schemas/rule.schema.json](file:///home/hlp0609/Documents/do_an/schemas/rule.schema.json), [benchmark.schema.json](file:///home/hlp0609/Documents/do_an/schemas/benchmark.schema.json), [profile.schema.json](file:///home/hlp0609/Documents/do_an/schemas/profile.schema.json), [evidence.schema.json](file:///home/hlp0609/Documents/do_an/schemas/evidence.schema.json) |
-| 5 | Catalog Management CLI | [src/cis_catalog/cli/main.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/cli/main.py), [docs/CLI_USAGE.md](file:///home/hlp0609/Documents/do_an/docs/CLI_USAGE.md) |
-| 6 | Profile Management System | [src/cis_catalog/registry/profile_resolver.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/registry/profile_resolver.py), [benchmarks/ubuntu/24.04/2.0.0/profiles/](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0/profiles), [reports/PROFILE_COVERAGE.md](file:///home/hlp0609/Documents/do_an/reports/PROFILE_COVERAGE.md) |
-| 7 | Benchmark Version Management | [src/cis_catalog/registry/version_manager.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/registry/version_manager.py), [mappings/v1.0.0_to_v2.0.0.yaml](file:///home/hlp0609/Documents/do_an/benchmarks/ubuntu/24.04/2.0.0/mappings/v1.0.0_to_v2.0.0.yaml), [docs/VERSION_MANAGEMENT.md](file:///home/hlp0609/Documents/do_an/docs/VERSION_MANAGEMENT.md) |
-| 8 | Validation Engine | [src/cis_catalog/validators/schema_validator.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/validators/schema_validator.py), [catalog_validator.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/validators/catalog_validator.py) |
-| 9 | Coverage Analysis Tool | [src/cis_catalog/reporting/coverage.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/reporting/coverage.py), [statistics.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/reporting/statistics.py) |
-| 10 | Import and Export Tools | [src/cis_catalog/importers/importer.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/importers/importer.py), [src/cis_catalog/exporters/exporter.py](file:///home/hlp0609/Documents/do_an/src/cis_catalog/exporters/exporter.py) |
-| 11 | Unit and Integration Tests | [tests/unit/](file:///home/hlp0609/Documents/do_an/tests/unit), [tests/schema/](file:///home/hlp0609/Documents/do_an/tests/schema), [tests/integration/](file:///home/hlp0609/Documents/do_an/tests/integration) |
-| 12 | Regression Tests | [tests/catalog/test_ubuntu_24_04_catalog.py](file:///home/hlp0609/Documents/do_an/tests/catalog/test_ubuntu_24_04_catalog.py), [tests/regression/test_catalog_invariants.py](file:///home/hlp0609/Documents/do_an/tests/regression/test_catalog_invariants.py) |
-| 13 | Source Registry | [docs/SOURCE_REGISTRY.md](file:///home/hlp0609/Documents/do_an/docs/SOURCE_REGISTRY.md), [docs/RESEARCH_NOTES.md](file:///home/hlp0609/Documents/do_an/docs/RESEARCH_NOTES.md) |
-| 14 | Architecture Documentation | [docs/ARCHITECTURE.md](file:///home/hlp0609/Documents/do_an/docs/ARCHITECTURE.md), [docs/DATA_MODEL.md](file:///home/hlp0609/Documents/do_an/docs/DATA_MODEL.md), [docs/DECISION_LOG.md](file:///home/hlp0609/Documents/do_an/docs/DECISION_LOG.md) |
-| 15 | English and Vietnamese Documentation | [README.md](file:///home/hlp0609/Documents/do_an/README.md), [docs/](file:///home/hlp0609/Documents/do_an/docs) (`22` docs), [docs/vi/](file:///home/hlp0609/Documents/do_an/docs/vi) (`3` docs) |
-| 16 | Benchmark Coverage Report | [reports/BENCHMARK_COVERAGE.md](file:///home/hlp0609/Documents/do_an/reports/BENCHMARK_COVERAGE.md), [reports/BENCHMARK_COVERAGE.json](file:///home/hlp0609/Documents/do_an/reports/BENCHMARK_COVERAGE.json), [reports/MISSING_RULES.md](file:///home/hlp0609/Documents/do_an/reports/MISSING_RULES.md) |
-| 17 | Validation Report | [reports/VALIDATION_REPORT.md](file:///home/hlp0609/Documents/do_an/reports/VALIDATION_REPORT.md) |
-| 18 | Test Report | [reports/TEST_REPORT.md](file:///home/hlp0609/Documents/do_an/reports/TEST_REPORT.md) |
-| 19 | Known Limitations | [docs/KNOWN_LIMITATIONS.md](file:///home/hlp0609/Documents/do_an/docs/KNOWN_LIMITATIONS.md), [docs/UNVERIFIED_RULES.md](file:///home/hlp0609/Documents/do_an/docs/UNVERIFIED_RULES.md), [docs/SOURCE_CONFLICTS.md](file:///home/hlp0609/Documents/do_an/docs/SOURCE_CONFLICTS.md) |
-| 20 | Final Development Report | [reports/FINAL_DEVELOPMENT_REPORT.md](file:///home/hlp0609/Documents/do_an/reports/FINAL_DEVELOPMENT_REPORT.md) |
+| 1 | Complete repository source code | [src/cis_catalog/](../src/cis_catalog), [pyproject.toml](../pyproject.toml), [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
+| 2 | CIS Benchmark Master Rule Catalog | [benchmarks/ubuntu/24.04/2.0.0/rules/](../benchmarks/ubuntu/24.04/2.0.0/rules) (`333` YAML files across `section_1`–`section_7`) |
+| 3 | Benchmark Manifest | [benchmarks/ubuntu/24.04/2.0.0/manifest.yaml](../benchmarks/ubuntu/24.04/2.0.0/manifest.yaml), [metadata.yaml](../benchmarks/ubuntu/24.04/2.0.0/metadata.yaml) |
+| 4 | JSON Schemas | [schemas/rule.schema.json](../schemas/rule.schema.json), [benchmark.schema.json](../schemas/benchmark.schema.json), [profile.schema.json](../schemas/profile.schema.json), [evidence.schema.json](../schemas/evidence.schema.json) |
+| 5 | Catalog Management CLI | [src/cis_catalog/cli/main.py](../src/cis_catalog/cli/main.py), [docs/CLI_USAGE.md](../docs/CLI_USAGE.md) |
+| 6 | Profile Management System | [src/cis_catalog/registry/profile_resolver.py](../src/cis_catalog/registry/profile_resolver.py), [benchmarks/ubuntu/24.04/2.0.0/profiles/](../benchmarks/ubuntu/24.04/2.0.0/profiles), [reports/PROFILE_COVERAGE.md](PROFILE_COVERAGE.md) |
+| 7 | Benchmark Version Management | [src/cis_catalog/registry/version_manager.py](../src/cis_catalog/registry/version_manager.py), [mappings/v1.0.0_to_v2.0.0.yaml](../benchmarks/ubuntu/24.04/2.0.0/mappings/v1.0.0_to_v2.0.0.yaml), [docs/VERSION_MANAGEMENT.md](../docs/VERSION_MANAGEMENT.md) |
+| 8 | Validation Engine | [src/cis_catalog/validators/schema_validator.py](../src/cis_catalog/validators/schema_validator.py), [catalog_validator.py](../src/cis_catalog/validators/catalog_validator.py) |
+| 9 | Coverage Analysis Tool | [src/cis_catalog/reporting/coverage.py](../src/cis_catalog/reporting/coverage.py), [statistics.py](../src/cis_catalog/reporting/statistics.py) |
+| 10 | Import and Export Tools | [src/cis_catalog/importers/importer.py](../src/cis_catalog/importers/importer.py), [src/cis_catalog/exporters/exporter.py](../src/cis_catalog/exporters/exporter.py) |
+| 11 | Unit and Integration Tests | [tests/unit/](../tests/unit), [tests/schema/](../tests/schema), [tests/integration/](../tests/integration) |
+| 12 | Regression Tests | [tests/catalog/test_ubuntu_24_04_catalog.py](../tests/catalog/test_ubuntu_24_04_catalog.py), [tests/regression/test_catalog_invariants.py](../tests/regression/test_catalog_invariants.py) |
+| 13 | Source Registry | [docs/SOURCE_REGISTRY.md](../docs/SOURCE_REGISTRY.md), [docs/RESEARCH_NOTES.md](../docs/RESEARCH_NOTES.md) |
+| 14 | Architecture Documentation | [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md), [docs/DATA_MODEL.md](../docs/DATA_MODEL.md), [docs/DECISION_LOG.md](../docs/DECISION_LOG.md) |
+| 15 | English and Vietnamese Documentation | [README.md](../README.md), [docs/](../docs) (`22` docs), [docs/vi/](../docs/vi) (`3` docs) |
+| 16 | Benchmark Coverage Report | [reports/BENCHMARK_COVERAGE.md](BENCHMARK_COVERAGE.md), [reports/BENCHMARK_COVERAGE.json](BENCHMARK_COVERAGE.json), [reports/MISSING_RULES.md](MISSING_RULES.md) |
+| 17 | Validation Report | [reports/VALIDATION_REPORT.md](VALIDATION_REPORT.md) |
+| 18 | Test Report | [reports/TEST_REPORT.md](TEST_REPORT.md) |
+| 19 | Known Limitations | [docs/KNOWN_LIMITATIONS.md](../docs/KNOWN_LIMITATIONS.md), [docs/UNVERIFIED_RULES.md](../docs/UNVERIFIED_RULES.md), [docs/SOURCE_CONFLICTS.md](../docs/SOURCE_CONFLICTS.md) |
+| 20 | Final Development Report | [reports/FINAL_DEVELOPMENT_REPORT.md](FINAL_DEVELOPMENT_REPORT.md) |
 
 ---
 

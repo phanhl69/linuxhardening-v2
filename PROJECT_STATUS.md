@@ -16,7 +16,20 @@
   - Phase 5 – CLI and Reporting
   - Phase 6 – Testing and Quality Assurance
   - Phase 7 – Final Review (Documentation, Coverage & Final Development Report)
-- **Current Phase:** **Phase 7 – Final Review Complete** *(Offline platform, test suite, lint/type checks, CLI, reports, and documentation verified; Official CIS cross-verification remains gated on `CIS-WORKBENCH-AUTH-GATE`)*
+- **Current Phase:** **Phase 7 – Final Review Complete** — **Reference inventory complete. Official CIS reconciliation pending.** *(Offline platform, manifest/schema validation, coverage logic, test suite, Ruff/Mypy checks, reports, and documentation verified; Official CIS cross-verification remains gated on `CIS-WORKBENCH-AUTH-GATE`)*
+
+---
+
+## Phase 1 Acceptance Status (Research and Discovery — 6 Criteria)
+
+| # | Phase 1 Criterion | Result | Evidence (Relative Path) | Missing / Gated Part | Next Action |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Verify Benchmark version | **Partial (Public Metadata Confirmed)** | [metadata.yaml](benchmarks/ubuntu/24.04/2.0.0/metadata.yaml), [RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md), [SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md) | Official CIS PDF/XML gated; `published.value` (`2026-05-28T14:03:11Z`) and June 2026 blog confirmed publicly | Reconcile PDF/XML header & revision history when authorized copy is supplied |
+| 2 | Gather lawful sources | **Partial (Reference Complete; CIS Gated)** | [SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md), [RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md) | CIS WorkBench PDF (`file/7482`) & Build Kit (`files/7518`) require login (`HTTP/2 404` unauthenticated `HEAD`) | Obtain authorized `CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf` / XML offline |
+| 3 | Identify sections, profiles, and Rule IDs | **Reference Complete (333 IDs, 7 Sections, 4 Profiles)** | [BENCHMARK_STRUCTURE.md](docs/BENCHMARK_STRUCTURE.md), [PROFILE_COVERAGE.md](reports/PROFILE_COVERAGE.md), [SOURCE_CONFLICTS.md](docs/SOURCE_CONFLICTS.md) | Official CIS PDF cross-check for exact official total (`null`), 15 manual wordings, 17 server/workstation diffs, 47 NIST conflicts | Run two-way ID/profile/assessment diff against official CIS v2.0.0 PDF/XML |
+| 4 | Check licensing & copyright | **Complete (Reference & Non-Member Terms Documented)** | [LICENSING.md](docs/LICENSING.md), [SOURCE_REGISTRY.md](docs/SOURCE_REGISTRY.md), [LICENSE](LICENSE) | Technical validator enforces `NON_DISTRIBUTABLE_CONTENT` (not legal advice) | Keep proprietary CIS verbatim prose and gated PDFs out of Git |
+| 5 | Create Benchmark Manifest | **Complete (Reference Scope)** | [manifest.yaml](benchmarks/ubuntu/24.04/2.0.0/manifest.yaml), [VALIDATION_REPORT.md](reports/VALIDATION_REPORT.md) | `official_total_rules: null`; `manifest_status: COMPLETE` reflects reference inventory only | Populate `official_total_rules` and per-section `official_rule_count` after CIS cross-check |
+| 6 | Record unverified items & blockers | **Complete (All 47 NIST Conflicts & Blockers Documented)** | [UNVERIFIED_RULES.md](docs/UNVERIFIED_RULES.md), [SOURCE_CONFLICTS.md](docs/SOURCE_CONFLICTS.md), [MISSING_RULES.md](reports/MISSING_RULES.md) | Official reconciliation of 286 `REFERENCE_VERIFIED` + 47 `SOURCE_CONFLICT` rules pending CIS source | Adjudicate 47 NIST conflicts and promote eligible rules to `OFFICIALLY_VERIFIED` |
 
 ---
 
@@ -37,7 +50,9 @@
 | Rules With Authored `test_cases` | `330` | `99.1%` (`3` Manual rules lack `test_cases`: `1.1.1.11`, `1.2.1.1`, `1.2.2.1`) |
 | Tested Rules (Runtime `test_status == PASSING`) | `0` | All `333` rules remain `test_status: NOT_TESTED` pending downstream runtime engine execution |
 | Remaining Rules to Populate | `0` | All 7 sections populated |
-| Offline Test Suite (`pytest`) | `87 passed` | `.venv/bin/python -m pytest --cov=cis_catalog --cov-report=term-missing -q` (`24.64s`, `98%` coverage across `2957` stmts; `ruff` & `mypy` passing) |
+| Rules Awaiting Official Verification | `333` | Missing `OFFICIALLY_VERIFIED` status (`official_total_recommendations` is `null`) |
+| Rules Blocked by Licensing / Distribution | `0` | All `333` rules have `distributable: true`; `0` restricted verbatim rules |
+| Offline Test Suite (`pytest`) | `90 passed` | `.venv/bin/python -m pytest -v --cov=cis_catalog --cov-report=term-missing` (`43.87s`, `97%` coverage across `3134` stmts; `ruff` & `mypy` passing) |
 
 ---
 
@@ -48,8 +63,9 @@
 - **Phase 3 – Core Catalog Infrastructure:** Implemented `src/cis_catalog/` core (`models`, `loaders` with `StrictSafeLoader` and `resolve_safe_path`, `validators` with `SchemaValidator` and `CatalogValidator`, `registry` with `BenchmarkRegistry`, `ProfileResolver`, and `VersionManager`).
 - **Phase 4 – Rule Catalog Population:** Populated all **333** YAML rule files (`rules/section_1/`–`section_7/`), 4 profile YAML files, and synchronized `manifest.yaml` (`manifest_status: COMPLETE`, SHA-256 checksums, `0` errors, `0` warnings).
 - **Phase 5 – CLI and Reporting:** Implemented `exporters` (JSON/YAML/CSV/Markdown), `importers`, `reporting` (`CoverageAnalyzer`, `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter`), the 10-command `cis-catalog` CLI, and generated `reports/BENCHMARK_COVERAGE.md`, `reports/BENCHMARK_COVERAGE.json`, `reports/PROFILE_COVERAGE.md`, `reports/VALIDATION_REPORT.md`, and `reports/MISSING_RULES.md`.
-- **Phase 6 – Testing and Quality Assurance:** Implemented unit, schema, catalog, integration, regression, and security test suites across `tests/` (`87 passed in 24.64s`, `98%` coverage; `ruff check src tests` and `mypy src/cis_catalog` passed with `0` errors; documented in `reports/TEST_REPORT.md`).
-- **Phase 7 – Final Review (Documentation & Final Report):** Updated `README.md`, `docs/CLI_USAGE.md`, `docs/`, `docs/vi/`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and generated `reports/TEST_REPORT.md` and `reports/FINAL_DEVELOPMENT_REPORT.md`.
+- **Phase 6 – Testing and Quality Assurance:** Implemented unit, schema, catalog, integration, regression, and security test suites across `tests/` (`90 passed in 43.87s`, `97%` coverage; `ruff check src tests` and `mypy --warn-unused-ignores src/cis_catalog` passed with `0` errors; documented in `reports/TEST_REPORT.md`).
+- **Phase 7 – Final Review (Documentation & Final Report):** Updated `README.md`, `docs/CLI_USAGE.md`, `docs/`, `docs/vi/`, `CHANGELOG.md`, `PROJECT_STATUS.md`, regenerated `reports/*.md` & `reports/BENCHMARK_COVERAGE.json`, and updated `reports/TEST_REPORT.md` and `reports/FINAL_DEVELOPMENT_REPORT.md`.
+- **Phase 1 & Cross-Phase Audit Remediation (Groups A, B, C):** Resolved wording contradictions (`286 REFERENCE_VERIFIED` + `47 SOURCE_CONFLICT`), completed NIST conflict notes on all 21 remaining conflict rules + manifest SHA-256 sync, enforced full manifest schema/parity/SHA-256 validation, fixed official ID-set coverage math & separated licensing vs verification counts, unified `APPROVED` policy across schema/validator/CLI/CI/docs/fixtures, removed 3 `unused-ignore` annotations in `yaml_loader.py`, and converted 94 `file:///` Markdown links to relative paths.
 
 ---
 
@@ -70,7 +86,7 @@
 
 1. **Official CIS v2.0.0 PDF & Build Kit Access Gate (`CIS-WORKBENCH-AUTH-GATE`):** `CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf` and Build Kit `v2.0.1` require CIS WorkBench authentication (`workbench.cisecurity.org`). `official_total_rules` remains `null`, `0` rules are `OFFICIALLY_VERIFIED`, and `0` rules are `APPROVED`.
 2. **NIST SP 800-53 Rev 5 Tag Conflicts (`47` rules):** Marked `verification_status: SOURCE_CONFLICT` pending official CIS PDF verification.
-3. **Manual Rules Without `test_cases` (`3` rules):** `1.1.1.11`, `1.2.1.1`, and `1.2.2.1` currently have empty `test_cases` (`reports/MISSING_RULES.md`).
+3. **Manual Rules Without `test_cases` (`3` rules):** `1.1.1.11`, `1.2.1.1`, and `1.2.2.1` carry `manual_review_requirements` guidance and currently have empty `test_cases` (`reports/MISSING_RULES.md`) — tracked as future Phase 6 QA authoring work (not missing Phase 1 IDs).
 
 ---
 

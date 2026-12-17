@@ -25,21 +25,21 @@ flowchart TD
 
 All four schemas live in `schemas/` and are validated against the Draft 2020-12 meta-schema (`Draft202012Validator.check_schema`):
 
-- [rule.schema.json](file:///home/hlp0609/Documents/do_an/schemas/rule.schema.json):
+- [rule.schema.json](../schemas/rule.schema.json):
   - Enforces all required fields across Sections 6.1–6.9.
   - Rejects unknown top-level keys (`additionalProperties: false`) to catch typos immediately.
   - Validates regex formats (`rule_uid`, `cis_id`, `benchmark_id`, `schema_version`, `benchmark_version`) and ISO 8601 `date-time` fields.
   - Enforces strict enums (`os_distribution`, `assessment_type`, `severity`, `severity_source`, `verification_status`, `implementation_status`, `audit_method`, `evaluation_operator`, `content_origin`).
   - Enforces conditional invariants:
-    1. `implementation_status == "APPROVED"` forbids `verification_status == "UNVERIFIED"`.
+    1. `implementation_status == "APPROVED"` requires `verification_status == "OFFICIALLY_VERIFIED"` and `review_status == "APPROVED"` (`VALIDATED` rules remain valid without an official CIS PDF).
     2. `assessment_type == "Automated"` requires `automation_supported == true` and `len(test_cases) >= 1`.
     3. `assessment_type == "Manual"` requires non-empty `manual_review_requirements`.
-- [benchmark.schema.json](file:///home/hlp0609/Documents/do_an/schemas/benchmark.schema.json):
+- [benchmark.schema.json](../schemas/benchmark.schema.json):
   - Validates both `metadata.yaml` and `manifest.yaml` via mutually exclusive `oneOf` definitions.
   - Allows `official_total_rules: null` when official totals are not yet verified, preventing fabricated coverage percentages.
-- [profile.schema.json](file:///home/hlp0609/Documents/do_an/schemas/profile.schema.json):
+- [profile.schema.json](../schemas/profile.schema.json):
   - Validates profile metadata, inheritance lists, explicit rule inclusions/exclusions, and profile overrides.
-- [evidence.schema.json](file:///home/hlp0609/Documents/do_an/schemas/evidence.schema.json):
+- [evidence.schema.json](../schemas/evidence.schema.json):
   - Validates simulated evidence fixtures, multi-layer state snapshots, collection error records, and `expected_assessment.assessment_result`.
 
 ## 3. Tier 2: Semantic & Cross-File Validation Rules
@@ -55,7 +55,8 @@ The Python validator (`cis-catalog validate`) checks invariants that single-docu
 | **Invalid / Circular Dependencies** | `dependencies` or `conflicts` point to non-existent `rule_uid`s, or `dependencies` / `inherits_from` form a cycle. |
 | **Invalid Alternative Groups** | An `alternative_group` has inconsistent or dangling member references. |
 | **Inconsistent Benchmark Metadata** | A rule's `benchmark_id`, `benchmark_version`, `os_distribution`, or `os_version` disagrees with its parent `metadata.yaml`. |
-| **Manifest Drift** | `manifest.yaml` rule entries, file paths, or counts do not match the actual files on disk. |
+| **Manifest Drift** | `manifest.yaml` schema errors, SHA-256 mismatches, `catalog_total_rules` / section count mismatches, or file/UID/CIS ID/profile/status parity drift (strict two-way parity for `COMPLETE`; indexed subset parity for `PARTIAL`). |
+| **Unverified Approved Rule** | Any rule marked `implementation_status: APPROVED` without `verification_status: OFFICIALLY_VERIFIED` and `review_status: APPROVED` (`--allow-reference-approved` is available only for legacy compatibility). |
 | **Missing Source References / Restricted Content** | Missing `references`, empty `source_license`, or unpermitted verbatim content flags. |
 | **Error-Handling Safety** | Automated rules whose `error_handling` defaults missing/inaccessible evidence to `PASS` are rejected. |
 

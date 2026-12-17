@@ -53,7 +53,7 @@ erDiagram
 
 - **`rule_uid`** is the mandatory global primary key across the entire catalog:
   - Format: `cis.<os_distribution>.<os_version>.v<major>_<minor>_<patch>.<cis_id_underscored>`
-  - Regex: `^cis\.[a-z0-9_-]+\.[a-z0-9_.-]+\.v\d+_\d+_\d+\.[0-9]+(?:_[0-9]+)*$` (see [rule.schema.json](file:///home/hlp0609/Documents/do_an/schemas/rule.schema.json))
+  - Regex: `^cis\.[a-z0-9_-]+\.[a-z0-9_.-]+\.v\d+_\d+_\d+\.[0-9]+(?:_[0-9]+)*$` (see [rule.schema.json](../schemas/rule.schema.json))
   - Example: `cis.ubuntu.24.04.v2_0_0.1_1_1_1`
 - **`cis_id`** is unique *within* a single `(benchmark_id, benchmark_version)` pair and preserves the official CIS numbering (e.g., `1.1.1.1`).
 

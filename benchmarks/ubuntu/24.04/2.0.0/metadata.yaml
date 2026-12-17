@@ -4,7 +4,8 @@ benchmark_id: cis-ubuntu-24.04-lts
 benchmark_version: 2.0.0
 title: CIS Ubuntu Linux 24.04 LTS Benchmark
 description: Master Rule Catalog metadata for CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 (published 2026-05-28T14:03:11Z).
-  Covers 333 reference-verified controls across 7 sections and 4 profiles (Level 1/2 Server and Workstation).
+  Covers 333 reference-checked controls (286 REFERENCE_VERIFIED, 47 SOURCE_CONFLICT, 0 OFFICIALLY_VERIFIED) across 7 sections
+  and 4 profiles (Level 1/2 Server and Workstation).
 os_family: linux
 os_distribution: ubuntu
 os_version: '24.04'
@@ -37,8 +38,9 @@ source_verification:
   notes: Official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF (CIS_Ubuntu_Linux_24.04_LTS_Benchmark_v2.0.0.pdf) and Build
     Kit (v2.0.1) require CIS WorkBench authentication/registration. All 333 rule identifiers, titles, profile mappings, and
     assessment types are cross-verified across ansible-lockdown/UBUNTU24-CIS and ansible-lockdown/UBUNTU24-CIS-Audit (both
-    MIT licensed, targeting v2.0.0). Status remains REFERENCE_VERIFIED until an authorized official CIS v2.0.0 PDF/XML is
-    supplied.
+    MIT licensed, targeting v2.0.0), yielding 286 REFERENCE_VERIFIED and 47 SOURCE_CONFLICT rules (secondary NIST 800-53 Rev 5
+    tag differences). Benchmark-level verification_status remains REFERENCE_VERIFIED (0 rules OFFICIALLY_VERIFIED) until an
+    authorized official CIS v2.0.0 PDF/XML is supplied.
 profiles:
 - level1-server
 - level2-server

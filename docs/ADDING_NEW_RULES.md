@@ -4,9 +4,9 @@
 
 Before authoring a new rule YAML file:
 
-1. **Verify the Control Exists**: Confirm the CIS ID, title, section, and profile applicability against an authoritative or pinned MIT/BSD reference source (see [VERIFICATION_PROCESS.md](file:///home/hlp0609/Documents/do_an/docs/VERIFICATION_PROCESS.md)). Never invent CIS IDs or thresholds.
-2. **Respect Licensing Boundaries**: Never paste verbatim proprietary CIS Benchmark prose. Set `content_origin` accurately (`official_metadata_only`, `paraphrased_from_reference`, or `project_authored`) and record `source_license`. See [LICENSING.md](file:///home/hlp0609/Documents/do_an/docs/LICENSING.md).
-3. **Use Declarative Audit Specs**: Express checks using the supported `audit_method` and `evaluation_operator` vocabulary defined in [rule.schema.json](file:///home/hlp0609/Documents/do_an/schemas/rule.schema.json).
+1. **Verify the Control Exists**: Confirm the CIS ID, title, section, and profile applicability against an authoritative or pinned MIT/BSD reference source (see [VERIFICATION_PROCESS.md](VERIFICATION_PROCESS.md)). Never invent CIS IDs or thresholds.
+2. **Respect Licensing Boundaries**: Never paste verbatim proprietary CIS Benchmark prose. Set `content_origin` accurately (`official_metadata_only`, `paraphrased_from_reference`, or `project_authored`) and record `source_license`. See [LICENSING.md](LICENSING.md).
+3. **Use Declarative Audit Specs**: Express checks using the supported `audit_method` and `evaluation_operator` vocabulary defined in [rule.schema.json](../schemas/rule.schema.json).
 
 ## 2. File Naming and Placement
 

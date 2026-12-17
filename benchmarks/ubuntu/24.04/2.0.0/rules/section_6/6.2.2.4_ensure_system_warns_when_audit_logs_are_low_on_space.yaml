@@ -39,6 +39,9 @@ references:
   version: v2.0.0 (devel)
   commit_sha: 2653bd66423fac301af4e79824c21a4193977e28
   section: section_6/cis_6.2.2/cis_6.2.2.4.yml
+  notes: 'MIT-licensed Syver audit metadata for CIS 6.2.2.4. Source conflict flagged (nist_mismatch): UBUNTU24-CIS (adabadb6,
+    tasks/section_6/cis_6.2.2.x.yml) tags NIST [''AU-12'', ''AU-2'', ''AU-3'', ''SI-5'']; UBUNTU24-CIS-Audit (2653bd6, section_6/cis_6.2.2/cis_6.2.2.4.yml)
+    meta.NIST800-53R5 lists [''AU-2'', ''AU-8'', ''AU-12'', ''SI-5''].'
 - source_id: ubuntu24-cis
   title: ansible-lockdown/UBUNTU24-CIS
   type: reference
@@ -46,6 +49,8 @@ references:
   version: v2.0.0 (devel)
   commit_sha: adabadb62e57fdeba26ba97f6a6eb32f621ce22e
   section: tasks/section_6/cis_6.2.2.x.yml#L63
+  notes: MIT-licensed Ansible remediation task metadata for CIS 6.2.2.4. UBUNTU24-CIS (adabadb6, tasks/section_6/cis_6.2.2.x.yml)
+    tags NIST ['AU-12', 'AU-2', 'AU-3', 'SI-5'].
 source_location: 'UBUNTU24-CIS-Audit: section_6/cis_6.2.2/cis_6.2.2.4.yml; UBUNTU24-CIS: tasks/section_6/cis_6.2.2.x.yml#L63'
 source_version: 2.0.0 (UBUNTU24-CIS adabadb6 / UBUNTU24-CIS-Audit 2653bd6)
 source_checksum: null
@@ -215,7 +220,7 @@ regression_cases: []
 test_status: NOT_TESTED
 last_tested_at: null
 created_at: '2026-12-17T18:30:00Z'
-updated_at: '2026-12-17T18:30:00Z'
+updated_at: '2026-12-18T03:05:00Z'
 introduced_in: 2.0.0
 modified_in: null
 deprecated_in: null
@@ -229,3 +234,8 @@ change_history:
   author: CIS Benchmark Master Rule Catalog Team
   change_type: created
   summary: Initial rule specification for 6.2.2.4 derived from UBUNTU24-CIS and UBUNTU24-CIS-Audit reference metadata.
+- version: 2.0.0
+  date: '2026-12-18'
+  author: CIS Benchmark Master Rule Catalog Team
+  change_type: updated
+  summary: Recorded complete UBUNTU24-CIS and UBUNTU24-CIS-Audit NIST 800-53 Rev 5 tag conflict details for 6.2.2.4 in references[].notes.

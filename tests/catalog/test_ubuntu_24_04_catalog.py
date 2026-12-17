@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from tests.conftest import REPO_ROOT, SCHEMAS_DIR
 
 from cis_catalog.loaders import CatalogLoader
@@ -274,3 +277,84 @@ def test_simulated_evidence_fixtures_across_all_seven_sections(loaded_ubuntu_24_
     }
     bad_issues = schema_validator.validate_data(invalid_payload, schema_kind="evidence")
     assert len(bad_issues) >= 2
+
+
+def test_ubuntu_24_04_source_conflicts_trace_both_repos(loaded_ubuntu_24_04) -> None:
+    conflicts = [
+        r
+        for r in loaded_ubuntu_24_04.rules
+        if r.verification_status == VerificationStatus.SOURCE_CONFLICT
+    ]
+    assert len(conflicts) == 47
+    for rule in conflicts:
+        notes_blob = " ".join(
+            ref.get("notes", "") if isinstance(ref, dict) else str(ref)
+            for ref in rule.references
+        )
+        assert "UBUNTU24-CIS" in notes_blob, f"Missing UBUNTU24-CIS note in {rule.cis_id}"
+        assert "UBUNTU24-CIS-Audit" in notes_blob, (
+            f"Missing UBUNTU24-CIS-Audit note in {rule.cis_id}"
+        )
+        assert "NIST" in notes_blob, f"Missing NIST conflict detail in {rule.cis_id}"
+
+    # Verify reported conflict IDs match docs/SOURCE_CONFLICTS.md
+    doc_text = (REPO_ROOT / "docs" / "SOURCE_CONFLICTS.md").read_text(encoding="utf-8")
+    for rule in conflicts:
+        assert f"`{rule.cis_id}`" in doc_text, (
+            f"Conflict rule {rule.cis_id} missing from docs/SOURCE_CONFLICTS.md"
+        )
+
+
+def test_ubuntu_24_04_manifest_mutations_caught_without_modifying_files(tmp_path: Path) -> None:
+    validator = CatalogValidator(schemas_dir=SCHEMAS_DIR)
+
+    def _copy_catalog(name: str) -> Path:
+        dst = tmp_path / name / "ubuntu" / "24.04" / "2.0.0"
+        shutil.copytree(UBUNTU_24_04_DIR, dst)
+        return dst
+
+    # 1. Corrupt first SHA-256 to 64 'a's -> checksum error naming path and UID, file unchanged
+    dst_sha = _copy_catalog("bad_sha")
+    m_sha_path = dst_sha / "manifest.yaml"
+    m_sha = yaml.safe_load(m_sha_path.read_text(encoding="utf-8"))
+    first_entry = m_sha["rules"][0]
+    first_file = first_entry["file_path"]
+    first_uid = first_entry["rule_uid"]
+    first_entry["sha256"] = "a" * 64
+    m_sha_path.write_text(yaml.safe_dump(m_sha, sort_keys=False), encoding="utf-8")
+    before_bytes = m_sha_path.read_bytes()
+
+    rep_sha = validator.validate_path(dst_sha)
+    assert not rep_sha.valid
+    assert "MANIFEST_CHECKSUM_MISMATCH" in rep_sha.error_codes
+    sha_err = next(e for e in rep_sha.errors if e.code == "MANIFEST_CHECKSUM_MISMATCH")
+    assert first_file in sha_err.file_path or first_file in sha_err.message
+    assert sha_err.rule_uid == first_uid
+    assert m_sha_path.read_bytes() == before_bytes
+
+    # 2. Change catalog_total_rules from 333 to 332 -> count error naming 332 and 333
+    dst_cnt = _copy_catalog("bad_count")
+    m_cnt_path = dst_cnt / "manifest.yaml"
+    m_cnt = yaml.safe_load(m_cnt_path.read_text(encoding="utf-8"))
+    m_cnt["catalog_total_rules"] = 332
+    m_cnt_path.write_text(yaml.safe_dump(m_cnt, sort_keys=False), encoding="utf-8")
+
+    rep_cnt = validator.validate_path(dst_cnt)
+    assert not rep_cnt.valid
+    assert "MANIFEST_DRIFT" in rep_cnt.error_codes
+    cnt_msgs = " ".join(e.message for e in rep_cnt.errors if e.code == "MANIFEST_DRIFT")
+    assert "332" in cnt_msgs and "333" in cnt_msgs
+
+    # 3. Change manifest_status to BAD_STATUS -> schema error naming manifest_status
+    dst_stat = _copy_catalog("bad_status")
+    m_stat_path = dst_stat / "manifest.yaml"
+    m_stat = yaml.safe_load(m_stat_path.read_text(encoding="utf-8"))
+    m_stat["manifest_status"] = "BAD_STATUS"
+    m_stat_path.write_text(yaml.safe_dump(m_stat, sort_keys=False), encoding="utf-8")
+
+    rep_stat = validator.validate_path(dst_stat)
+    assert not rep_stat.valid
+    assert any(
+        "manifest_status" in e.field_path or "manifest_status" in e.message
+        for e in rep_stat.errors
+    )

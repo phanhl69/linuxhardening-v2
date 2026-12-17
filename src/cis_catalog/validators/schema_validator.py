@@ -140,15 +140,40 @@ class SchemaValidator:
         normalized = _to_json_compatible(data)
         issues: list[ValidationIssue] = []
         for err in sorted(validator.iter_errors(normalized), key=lambda e: list(e.absolute_path)):
-            issues.append(
-                ValidationIssue(
-                    code="SCHEMA_VALIDATION_ERROR",
-                    severity="error",
-                    message=err.message,
-                    file_path=file_path,
-                    field_path=_format_error_field_path(err),
-                    rule_uid=rule_uid,
-                    details={"schema": schema_kind, "validator": err.validator},
+            target_errors: list[jsonschema.ValidationError] = [err]
+            if err.validator == "oneOf" and err.context and isinstance(normalized, dict):
+                branch_idx: int | None = None
+                if schema_kind == "benchmark":
+                    if (
+                        normalized.get("document_type") == "benchmark_manifest"
+                        or "rules" in normalized
+                        or "manifest_status" in normalized
+                    ):
+                        branch_idx = 1
+                    elif (
+                        normalized.get("document_type") == "benchmark_metadata"
+                        or "source_verification" in normalized
+                    ):
+                        branch_idx = 0
+                if branch_idx is not None:
+                    branch_errs = [
+                        sub
+                        for sub in err.context
+                        if sub.schema_path and sub.schema_path[0] == branch_idx
+                    ]
+                    if branch_errs:
+                        target_errors = sorted(branch_errs, key=lambda e: list(e.absolute_path))
+
+            for sub_err in target_errors:
+                issues.append(
+                    ValidationIssue(
+                        code="SCHEMA_VALIDATION_ERROR",
+                        severity="error",
+                        message=sub_err.message,
+                        file_path=file_path,
+                        field_path=_format_error_field_path(sub_err),
+                        rule_uid=rule_uid,
+                        details={"schema": schema_kind, "validator": sub_err.validator},
+                    )
                 )
-            )
         return issues

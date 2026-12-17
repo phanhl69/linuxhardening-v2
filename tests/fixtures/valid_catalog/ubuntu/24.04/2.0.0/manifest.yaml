@@ -30,9 +30,9 @@ rules:
     subsection_id: "1.1.1"
     file_path: "rules/section_1/1_1_1_1.yaml"
     assessment_type: "Automated"
-    profiles: ["level-1-server", "level-2-server"]
+    profiles: ["level-1-server"]
     verification_status: "REFERENCE_VERIFIED"
-    implementation_status: "APPROVED"
+    implementation_status: "VALIDATED"
   - rule_uid: "cis.ubuntu.24.04.v2_0_0.1_1_1_2"
     cis_id: "1.1.1.2"
     title: "Ensure freevxfs kernel module is not available"
@@ -50,6 +50,6 @@ rules:
     subsection_id: "2.1"
     file_path: "rules/section_2/2_1_1.yaml"
     assessment_type: "Manual"
-    profiles: ["level-1-server", "level-2-server"]
+    profiles: ["level-1-server"]
     verification_status: "OFFICIALLY_VERIFIED"
     implementation_status: "APPROVED"

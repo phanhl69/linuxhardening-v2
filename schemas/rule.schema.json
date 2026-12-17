@@ -774,10 +774,10 @@
         "required": ["implementation_status"]
       },
       "then": {
+        "required": ["verification_status", "review_status"],
         "properties": {
-          "verification_status": {
-            "not": { "const": "UNVERIFIED" }
-          }
+          "verification_status": { "const": "OFFICIALLY_VERIFIED" },
+          "review_status": { "const": "APPROVED" }
         }
       }
     },

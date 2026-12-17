@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+import hashlib
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from cis_catalog.loaders.catalog_loader import (
     LoadedCatalog,
     RawRuleRecord,
 )
+from cis_catalog.loaders.yaml_loader import PathTraversalError, resolve_safe_path
 from cis_catalog.models.benchmark import BenchmarkMetadata
 from cis_catalog.models.enums import (
     AssessmentType,
@@ -154,7 +156,7 @@ class CatalogValidator:
         self,
         *,
         schemas_dir: str | Path | None = None,
-        require_official_verification_for_approved: bool = False,
+        require_official_verification_for_approved: bool = True,
     ) -> None:
         self.schema_validator = SchemaValidator(schemas_dir)
         self.require_official_verification_for_approved = (
@@ -533,10 +535,44 @@ class CatalogValidator:
                     )
                 )
 
-        # 14. Unverified rule marked APPROVED
+        # 14. Unverified or unreviewed rule marked APPROVED
         verif_status = flat.get("verification_status")
+        review_status = flat.get("review_status")
         if impl_status == ImplementationStatus.APPROVED.value:
-            if verif_status in _UNVERIFIED_STATUSES:
+            if self.require_official_verification_for_approved:
+                if verif_status != VerificationStatus.OFFICIALLY_VERIFIED.value:
+                    issues.append(
+                        ValidationIssue(
+                            code="UNVERIFIED_APPROVED_RULE",
+                            severity="error",
+                            message=(
+                                "Rule cannot have implementation_status='APPROVED' without "
+                                "verification_status='OFFICIALLY_VERIFIED' "
+                                f"(found {verif_status!r})"
+                            ),
+                            file_path=file_path,
+                            field_path=fpath("implementation_status"),
+                            rule_uid=rule_uid,
+                        )
+                    )
+                if review_status not in {
+                    ReviewStatus.APPROVED_UPPER.value,
+                    ReviewStatus.APPROVED.value,
+                }:
+                    issues.append(
+                        ValidationIssue(
+                            code="UNVERIFIED_APPROVED_RULE",
+                            severity="error",
+                            message=(
+                                "Rule cannot have implementation_status='APPROVED' without "
+                                f"review_status='APPROVED' (found {review_status!r})"
+                            ),
+                            file_path=file_path,
+                            field_path=fpath("review_status"),
+                            rule_uid=rule_uid,
+                        )
+                    )
+            elif verif_status in _UNVERIFIED_STATUSES:
                 issues.append(
                     ValidationIssue(
                         code="UNVERIFIED_APPROVED_RULE",
@@ -544,23 +580,6 @@ class CatalogValidator:
                         message=(
                             f"Rule cannot have implementation_status='APPROVED' while "
                             f"verification_status={verif_status!r}"
-                        ),
-                        file_path=file_path,
-                        field_path=fpath("implementation_status"),
-                        rule_uid=rule_uid,
-                    )
-                )
-            elif (
-                self.require_official_verification_for_approved
-                and verif_status != VerificationStatus.OFFICIALLY_VERIFIED.value
-            ):
-                issues.append(
-                    ValidationIssue(
-                        code="UNVERIFIED_APPROVED_RULE",
-                        severity="error",
-                        message=(
-                            "Strict mode requires verification_status='OFFICIALLY_VERIFIED' "
-                            "for APPROVED rules"
                         ),
                         file_path=file_path,
                         field_path=fpath("implementation_status"),
@@ -866,25 +885,36 @@ class CatalogValidator:
 
         if benchmark.manifest_raw is not None and benchmark.manifest_path is not None:
             report.checked_files += 1
+            if self.schema_validator.has_schema("benchmark"):
+                report.extend(
+                    self.schema_validator.validate_data(
+                        benchmark.manifest_raw,
+                        schema_kind="benchmark",
+                        file_path=str(benchmark.manifest_path),
+                    )
+                )
             if (
                 benchmark.metadata is not None
                 and benchmark.manifest is not None
                 and (
                     benchmark.manifest.benchmark_id != benchmark.metadata.benchmark_id
                     or benchmark.manifest.benchmark_version != benchmark.metadata.benchmark_version
+                    or benchmark.manifest.os_distribution != benchmark.metadata.os_distribution
+                    or benchmark.manifest.os_version != benchmark.metadata.os_version
                 )
             ):
-                    report.add_issue(
-                        ValidationIssue(
-                            code="INCONSISTENT_BENCHMARK_VERSION",
-                            severity="error",
-                            message=(
-                                "Manifest benchmark_id/version does not match metadata.yaml"
-                            ),
-                            file_path=str(benchmark.manifest_path),
-                            field_path="benchmark_version",
-                        )
+                report.add_issue(
+                    ValidationIssue(
+                        code="INCONSISTENT_BENCHMARK_VERSION",
+                        severity="error",
+                        message=(
+                            "Manifest benchmark_id/version/os does not match metadata.yaml"
+                        ),
+                        file_path=str(benchmark.manifest_path),
+                        field_path="benchmark_version",
                     )
+                )
+            report.extend(self._validate_manifest_consistency(benchmark))
 
         # Gather known profiles from metadata, manifest, and profile files
         known_profiles: set[str] = set()
@@ -1180,6 +1210,313 @@ class CatalogValidator:
                         )
 
         return report
+
+    def _validate_manifest_consistency(
+        self, benchmark: LoadedBenchmark
+    ) -> list[ValidationIssue]:
+        """Verify manifest status, rule counts, section counts, two-way parity, and SHA-256."""
+        issues: list[ValidationIssue] = []
+        manifest = benchmark.manifest
+        manifest_raw = benchmark.manifest_raw
+        manifest_path = benchmark.manifest_path
+        if manifest is None or manifest_raw is None or manifest_path is None:
+            return issues
+
+        is_structured = (
+            isinstance(manifest_raw, dict)
+            and (
+                "rules" in manifest_raw
+                or manifest.manifest_status is not None
+                or manifest.catalog_total_rules is not None
+            )
+        )
+        if not is_structured:
+            return issues
+
+        manifest_file_str = str(manifest_path)
+        allowed_statuses = {"COMPLETE", "PARTIAL", "DRAFT", "UNVERIFIED"}
+        if (
+            manifest.manifest_status is not None
+            and manifest.manifest_status not in allowed_statuses
+        ):
+            issues.append(
+                ValidationIssue(
+                    code="INVALID_ENUM",
+                    severity="error",
+                    message=(
+                        f"Invalid manifest_status {manifest.manifest_status!r}; "
+                        f"allowed: {sorted(allowed_statuses)}"
+                    ),
+                    file_path=manifest_file_str,
+                    field_path="manifest_status",
+                )
+            )
+
+        is_complete = manifest.manifest_status == "COMPLETE"
+        disk_count = len(benchmark.rule_records)
+        manifest_count = len(manifest.rules)
+
+        if (
+            manifest.catalog_total_rules is not None
+            and manifest.catalog_total_rules != manifest_count
+        ):
+            issues.append(
+                ValidationIssue(
+                    code="MANIFEST_DRIFT",
+                    severity="error",
+                    message=(
+                        f"Manifest declares catalog_total_rules={manifest.catalog_total_rules}, "
+                        f"but manifest.rules contains {manifest_count} entries"
+                    ),
+                    file_path=manifest_file_str,
+                    field_path="catalog_total_rules",
+                )
+            )
+        if (
+            is_complete
+            and manifest.catalog_total_rules is not None
+            and manifest.catalog_total_rules != disk_count
+        ):
+            issues.append(
+                ValidationIssue(
+                    code="MANIFEST_DRIFT",
+                    severity="error",
+                    message=(
+                        f"Manifest declares catalog_total_rules={manifest.catalog_total_rules}, "
+                        f"but actual rule files on disk={disk_count}"
+                    ),
+                    file_path=manifest_file_str,
+                    field_path="catalog_total_rules",
+                )
+            )
+
+        disk_by_path: dict[Path, RawRuleRecord] = {
+            rec.file_path.resolve(strict=False): rec for rec in benchmark.rule_records
+        }
+        seen_uids: dict[str, int] = {}
+        seen_cis: dict[str, int] = {}
+        seen_paths: dict[Path, int] = {}
+        manifest_resolved_paths: set[Path] = set()
+
+        for idx, m_entry in enumerate(manifest.rules):
+            if m_entry.rule_uid in seen_uids:
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            f"Duplicate rule_uid {m_entry.rule_uid!r} in manifest.rules "
+                            f"(first at index {seen_uids[m_entry.rule_uid]})"
+                        ),
+                        file_path=manifest_file_str,
+                        field_path=f"rules[{idx}].rule_uid",
+                        rule_uid=m_entry.rule_uid,
+                    )
+                )
+            else:
+                seen_uids[m_entry.rule_uid] = idx
+
+            if m_entry.cis_id in seen_cis:
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            f"Duplicate cis_id {m_entry.cis_id!r} in manifest.rules "
+                            f"(first at index {seen_cis[m_entry.cis_id]})"
+                        ),
+                        file_path=manifest_file_str,
+                        field_path=f"rules[{idx}].cis_id",
+                        rule_uid=m_entry.rule_uid,
+                    )
+                )
+            else:
+                seen_cis[m_entry.cis_id] = idx
+
+            try:
+                resolved_path = resolve_safe_path(benchmark.root_dir, m_entry.file_path)
+            except PathTraversalError as exc:
+                issues.append(
+                    ValidationIssue(
+                        code="YAML_LOAD_ERROR",
+                        severity="error",
+                        message=f"Unsafe manifest rule file_path {m_entry.file_path!r}: {exc}",
+                        file_path=manifest_file_str,
+                        field_path=f"rules[{idx}].file_path",
+                        rule_uid=m_entry.rule_uid,
+                    )
+                )
+                continue
+
+            if resolved_path in seen_paths:
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            f"Duplicate file_path {m_entry.file_path!r} in manifest.rules "
+                            f"(first at index {seen_paths[resolved_path]})"
+                        ),
+                        file_path=manifest_file_str,
+                        field_path=f"rules[{idx}].file_path",
+                        rule_uid=m_entry.rule_uid,
+                    )
+                )
+            else:
+                seen_paths[resolved_path] = idx
+
+            manifest_resolved_paths.add(resolved_path)
+
+            if not resolved_path.is_file():
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            f"Manifest rule {m_entry.rule_uid!r} points to missing file "
+                            f"{m_entry.file_path!r}"
+                        ),
+                        file_path=m_entry.file_path,
+                        field_path=f"rules[{idx}].file_path",
+                        rule_uid=m_entry.rule_uid,
+                    )
+                )
+                continue
+
+            if m_entry.sha256 is not None:
+                actual_sha = hashlib.sha256(resolved_path.read_bytes()).hexdigest()
+                if actual_sha != m_entry.sha256:
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_CHECKSUM_MISMATCH",
+                            severity="error",
+                            message=(
+                                f"SHA-256 checksum mismatch for {m_entry.file_path} "
+                                f"(rule_uid={m_entry.rule_uid}): "
+                                f"manifest={m_entry.sha256}, actual={actual_sha}"
+                            ),
+                            file_path=m_entry.file_path,
+                            field_path=f"rules[{idx}].sha256",
+                            rule_uid=m_entry.rule_uid,
+                        )
+                    )
+
+            disk_rec = disk_by_path.get(resolved_path)
+            if disk_rec is not None and disk_rec.rule is not None:
+                rule = disk_rec.rule
+                parity_checks: list[tuple[str, Any, Any]] = [
+                    ("rule_uid", m_entry.rule_uid, rule.rule_uid),
+                    ("cis_id", m_entry.cis_id, rule.cis_id),
+                    ("section_id", m_entry.section_id, rule.section_id),
+                ]
+                if m_entry.subsection_id is not None:
+                    parity_checks.append(
+                        ("subsection_id", m_entry.subsection_id, rule.subsection_id)
+                    )
+                if m_entry.title is not None:
+                    parity_checks.append(("title", m_entry.title, rule.title))
+                if m_entry.profiles:
+                    parity_checks.append(
+                        ("profiles", sorted(m_entry.profiles), sorted(rule.profiles))
+                    )
+                if m_entry.assessment_type is not None:
+                    parity_checks.append(
+                        ("assessment_type", m_entry.assessment_type, rule.assessment_type)
+                    )
+                if m_entry.verification_status is not None:
+                    parity_checks.append(
+                        (
+                            "verification_status",
+                            m_entry.verification_status,
+                            rule.verification_status,
+                        )
+                    )
+                if m_entry.implementation_status is not None:
+                    parity_checks.append(
+                        (
+                            "implementation_status",
+                            m_entry.implementation_status,
+                            rule.implementation_status,
+                        )
+                    )
+                for field_name, m_val, r_val in parity_checks:
+                    if m_val != r_val:
+                        issues.append(
+                            ValidationIssue(
+                                code="MANIFEST_DRIFT",
+                                severity="error",
+                                message=(
+                                    f"Manifest {field_name}={m_val!r} does not match rule "
+                                    f"{field_name}={r_val!r} for {m_entry.file_path}"
+                                ),
+                                file_path=m_entry.file_path,
+                                field_path=f"rules[{idx}].{field_name}",
+                                rule_uid=rule.rule_uid,
+                            )
+                        )
+
+        manifest_sec_counts = Counter(m.section_id for m in manifest.rules)
+        disk_sec_counts = Counter(
+            r.rule.section_id for r in benchmark.rule_records if r.rule is not None
+        )
+        for s_idx, sec_item in enumerate(manifest.sections):
+            if (
+                isinstance(sec_item, dict)
+                and "section_id" in sec_item
+                and "catalog_rule_count" in sec_item
+            ):
+                sec_id = str(sec_item["section_id"])
+                declared_sec_count = sec_item["catalog_rule_count"]
+                actual_manifest_sec = manifest_sec_counts.get(sec_id, 0)
+                if declared_sec_count != actual_manifest_sec:
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Manifest section {sec_id!r} declares "
+                                f"catalog_rule_count={declared_sec_count}, "
+                                f"but manifest.rules has {actual_manifest_sec}"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path=f"sections[{s_idx}].catalog_rule_count",
+                        )
+                    )
+                if is_complete and declared_sec_count != disk_sec_counts.get(sec_id, 0):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Manifest section {sec_id!r} declares "
+                                f"catalog_rule_count={declared_sec_count}, "
+                                f"but actual disk rules={disk_sec_counts.get(sec_id, 0)}"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path=f"sections[{s_idx}].catalog_rule_count",
+                        )
+                    )
+
+        if is_complete:
+            for rec in benchmark.rule_records:
+                resolved_disk = rec.file_path.resolve(strict=False)
+                if resolved_disk not in manifest_resolved_paths:
+                    rel_or_abs = str(rec.file_path)
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Rule file {rel_or_abs!r} exists on disk but is missing "
+                                "from COMPLETE manifest.rules"
+                            ),
+                            file_path=rel_or_abs,
+                            field_path="rules",
+                            rule_uid=rec.rule.rule_uid if rec.rule else None,
+                        )
+                    )
+
+        return issues
 
     def _detect_dependency_cycles(
         self,

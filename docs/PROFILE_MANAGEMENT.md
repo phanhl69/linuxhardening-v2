@@ -9,7 +9,7 @@ CIS Benchmarks define hardening **Profiles** tailored to system roles and operat
 - `level1-workstation` (**Level 1 - Workstation**)
 - `level2-workstation` (**Level 2 - Workstation**)
 
-Profiles are stored as YAML documents under `benchmarks/<distro>/<os_version>/<benchmark_version>/profiles/<profile_id>.yaml` and validated against [profile.schema.json](file:///home/hlp0609/Documents/do_an/schemas/profile.schema.json).
+Profiles are stored as YAML documents under `benchmarks/<distro>/<os_version>/<benchmark_version>/profiles/<profile_id>.yaml` and validated against [profile.schema.json](../schemas/profile.schema.json).
 
 ## 2. Profile Inheritance and Resolution Flow
 
