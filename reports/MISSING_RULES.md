@@ -1,8 +1,9 @@
 # Missing Rules & Gap Report: cis-ubuntu-24.04-lts v2.0.0
 
-- **Generated At**: `2026-12-17T20:31:30Z`
+- **Generated At**: `2026-12-18T05:29:45Z`
 - **Official Total Recommendations**: `null` (unavailable)
 - **Official Benchmark Coverage**: N/A (official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication (CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted.)
+- **Official ID Diff (Match / Missing / Extra)**: N/A / N/A / N/A
 - **Manifest Total Rules**: 333
 - **Catalog Total Rules**: 333
 - **Missing From Catalog vs Manifest**: 0
@@ -14,6 +15,7 @@
 official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication (CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted.
 
 - Official Benchmark Coverage Percentage: **N/A (official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication (CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted.)**.
+- Official ID Diff (Matched / Missing / Extra): **N/A / N/A / N/A**.
 - Rules awaiting official CIS v2.0.0 verification (`verification_status != OFFICIALLY_VERIFIED`): **333**.
 - Rules blocked by licensing / non-distributable content restrictions: **0**.
 

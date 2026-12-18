@@ -225,7 +225,7 @@ cis-catalog coverage [OPTIONS]
 - `--os TEXT` — Filter by OS distribution.
 - `--os-version TEXT` — Filter by OS version.
 - `--benchmark-version TEXT` — Filter by Benchmark version.
-- `--official-baseline PATH` — Optional path to a local YAML/JSON file with user-supplied official baseline metadata (`source`, `benchmark_version`, `complete_benchmark_coverage`, `official_cis_ids`). When omitted or incomplete, official benchmark coverage remains `null` / `N/A`.
+- `--official-baseline PATH` — Optional path to a local YAML/JSON file with user-supplied official baseline metadata (`source`, non-empty matching `benchmark_id`, matching `benchmark_version`, `complete_benchmark_coverage: true`, non-empty duplicate-free `official_cis_ids`, and optional consistent `official_total_recommendations`). When omitted or rejected (missing/mismatched `benchmark_id`, version mismatch, missing `source`, incomplete confirmation, duplicate IDs, or total conflict), official benchmark coverage remains `N/A`, official totals preserve only verified catalog/manifest values (or `null`), and rejected external totals are never adopted into official metrics.
 - `--format [table|markdown|json]` — Output format (default: `table`).
 - `--catalog-root DIRECTORY`, `--schemas-dir DIRECTORY`, `-h, --help`
 
@@ -233,7 +233,23 @@ cis-catalog coverage [OPTIONS]
 
 ```bash
 cis-catalog coverage
-cis-catalog coverage --os ubuntu --os-version 24.04 --format json
+cis-catalog coverage --os ubuntu --os-version 24.04 --benchmark-version 2.0.0 --format json
+cis-catalog coverage --os ubuntu --os-version 24.04 --benchmark-version 2.0.0 \
+  --official-baseline /tmp/official_baseline.yaml --format markdown
+```
+
+Example local `--official-baseline` YAML structure (keep authorized CIS baseline files local and out of Git):
+
+```yaml
+source: "Authorized CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0"
+benchmark_id: "cis-ubuntu-24.04-lts"
+benchmark_version: "2.0.0"
+complete_benchmark_coverage: true
+official_total_recommendations: 3
+official_cis_ids:
+  - "1.1.1.1"
+  - "1.1.1.2"
+  - "9.9.9.9"
 ```
 
 ---

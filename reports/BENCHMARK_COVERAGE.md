@@ -1,7 +1,7 @@
 # Benchmark Coverage Report: cis-ubuntu-24.04-lts v2.0.0
 
 - **Operating System**: `ubuntu 24.04`
-- **Generated At**: `2026-12-17T20:31:30Z`
+- **Generated At**: `2026-12-18T05:29:45Z`
 - **Total Official Recommendations**: `null` (unavailable)
 - **Official Benchmark Coverage**: N/A
 
@@ -33,6 +33,9 @@
 - **Status**: `unavailable`
 - **Official Total**: `null` (unavailable)
 - **Catalog Rules**: 333
+- **Matched Official IDs**: N/A
+- **Missing Official IDs**: N/A
+- **Extra Catalog IDs**: N/A
 - **Coverage Percentage**: N/A
 - **Notes**: Official Benchmark coverage percentage is unavailable because official_total_recommendations is null (CIS WorkBench PDF requires authentication).
 

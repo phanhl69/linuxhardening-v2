@@ -1,11 +1,11 @@
 # Test & Quality Assurance Report: CIS Benchmark Master Rule Catalog
 
 - **Benchmark**: `cis-ubuntu-24.04-lts` `v2.0.0` (`ubuntu 24.04`)
-- **Test Environment**: Clean isolated venv, Linux, Python `3.12.14`, `pytest 9.2.0`, `pluggy 1.7.0`, `pytest-cov 7.1.0`, `mypy 2.5.0`, `PyYAML 6.0.5`, `types-PyYAML 6.0.12.20261217`
-- **Overall Pytest Status**: **PASSED** (`91 passed`, `0 failed`, `0 skipped`, duration `287.24s`)
-- **Overall Code Coverage**: **97%** (`3250` statements, `104` missed)
-- **Catalog Validation Status**: **PASSED** (`--strict-official` & `--release --strict-official`: `339` checked files, `333` checked rules, `0` errors, `0` warnings)
-- **Ruff & Mypy Status**: **PASSED** (`ruff check src tests`: `All checks passed!`; `mypy --warn-unused-ignores src/cis_catalog`: `Success: no issues found in 28 source files`)
+- **Test Environment**: Local workspace `.venv`, Linux, Python `3.14.10`, `pytest 9.2.0`, `ruff 0.17.8`, `mypy 2.5.0`
+- **Overall Pytest Status**: **PASSED** (`92 passed`, `0 failed`, `0 skipped`, duration `99.98s`)
+- **Overall Code Coverage**: **97%** (`3273` statements, `102` missed)
+- **Catalog Validation Status**: **PASSED** (`--release --strict-official`: `339` checked files, `333` checked rules, `0` errors, `0` warnings)
+- **Ruff & Mypy Status**: `ruff check src tests`: `All checks passed!`; `mypy src/cis_catalog/reporting/coverage.py src/cis_catalog/cli/main.py`: `Success: no issues found in 2 source files` (Note: running `mypy src/cis_catalog` in workspace `.venv` encounters 1 pre-existing stub error on `src/cis_catalog/loaders/yaml_loader.py:216` due to inherited system `types-PyYAML 6.0`; GitHub Actions uses PyPI `types-PyYAML`)
 
 ---
 
@@ -19,16 +19,16 @@ python -m pytest --cov=cis_catalog --cov-report=term-missing -q
 
 | Metric | Observed Result |
 | --- | --- |
-| Total Collected Tests | `91` |
-| Passed | `91` |
+| Total Collected Tests | `92` |
+| Passed | `92` |
 | Failed | `0` |
 | Skipped | `0` |
-| Duration | `287.24s` |
-| Total Source Statements (`cis_catalog`) | `3250` |
-| Missed Statements | `104` |
+| Duration | `99.98s` |
+| Total Source Statements (`cis_catalog`) | `3273` |
+| Missed Statements | `102` |
 | Total Coverage | `97%` |
 
-> **Environment Note**: Verified in a clean Python `3.12.14` venv installing strictly from `pyproject.toml` (`PyYAML 6.0.5`, `types-PyYAML 6.0.12.20261217`, `mypy 2.5.0`, matching GitHub Actions). The pre-existing workspace `.venv` sets `include-system-site-packages = true` and falls back to older system `types-PyYAML 6.0` (where `Parser.dispose` lacked return annotations). GitHub Actions CI for these local changes has not yet executed because changes are uncommitted.
+> **Environment Note**: Pytest, Ruff, catalog validation, and CLI checks ran locally in workspace `.venv` (Python `3.14.10`). In `.venv`, `include-system-site-packages = true` inherits system `types-PyYAML 6.0`, so `mypy src/cis_catalog` reports a `no-untyped-call` error on pre-existing `src/cis_catalog/loaders/yaml_loader.py:216` (`dispose`), while modified files (`coverage.py`, `cli/main.py`) pass `mypy` with 0 errors. GitHub Actions CI for post-`54d8dfb` changes has not run yet (local changes uncommitted).
 
 ---
 
@@ -43,7 +43,7 @@ python -m pytest --cov=cis_catalog --cov-report=term-missing -q
 | `tests/unit/` | `test_models.py` | 6 | 6 passed | Shared contract enums, `build_rule_uid`/`parse_rule_uid`, flat & grouped `Rule` models, extra-field rejection |
 | `tests/unit/` | `test_profile_resolver.py` | 3 | 3 passed | Profile inheritance, exclusions, dependency inclusion, unknown/cyclic profile detection |
 | `tests/unit/` | `test_registry.py` | 3 | 3 passed | `BenchmarkRegistry` multi-version indexing, filtering, search, non-numeric sort fallbacks |
-| `tests/unit/` | `test_reporting.py` | 7 | 7 passed | `CoverageAnalyzer`, `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter` & real `v1.0.0_to_v2.0.0.yaml` summary |
+| `tests/unit/` | `test_reporting.py` | 8 | 8 passed | `CoverageAnalyzer` (including strict `benchmark_id` & rejected total isolation), `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter` & real `v1.0.0_to_v2.0.0.yaml` summary |
 | `tests/unit/` | `test_security.py` | 6 | 6 passed | Security boundaries: YAML tags/bombs, path traversal, AST scan of `src/cis_catalog`, secret scan, zero-network guard |
 | `tests/unit/` | `test_validators.py` | 21 | 21 passed | All 15 Section 8 validation rules, strict `APPROVED` policy, `PARTIAL` vs `COMPLETE` manifest parity, YAML load errors, grouped rules |
 | `tests/unit/` | `test_version_manager.py` | 1 | 1 passed | `VersionManager` diff detection across added, removed, renumbered, modified, and unchanged rules |
@@ -51,7 +51,7 @@ python -m pytest --cov=cis_catalog --cov-report=term-missing -q
 | `tests/regression/` | `test_catalog_invariants.py` | 4 | 4 passed | AST no-exec/no-subprocess check, fixture secret scan, deterministic loading/resolution, full 333-rule regression invariants |
 | `tests/integration/` | `test_end_to_end.py` | 2 | 2 passed | Multi-version registry + `VersionManager` diff against real catalog + synthetic `v2.1.0`; cross-benchmark `DUPLICATE_RULE_UID` detection |
 | `tests/schema/` | `test_schemas.py` | 2 | 2 passed | `SchemaValidator` sample schema negative checks, Draft 2020-12 fixture catalog validation, and `rule.schema.json` `APPROVED` policy enforcement |
-| **Total** | **13 test files** | **91** | **91 passed** | **100% pass rate** |
+| **Total** | **13 test files** | **92** | **92 passed** | **100% pass rate** |
 
 ### 2.2 Breakdown by Registered Pytest Marker (`--strict-markers`)
 
@@ -59,14 +59,14 @@ Markers registered in [pyproject.toml](../pyproject.toml) (`unit`, `schema`, `se
 
 | Marker | Collected Count | Files / Scope |
 | --- | ---: | --- |
-| `unit` | `75` | All 9 files under `tests/unit/` |
+| `unit` | `76` | All 9 files under `tests/unit/` |
 | `security` | `22` | `tests/unit/test_loaders.py` (10), `tests/unit/test_security.py` (6), `tests/regression/test_catalog_invariants.py` (4), `tests/unit/test_cli_and_exporters.py` (2) |
 | `regression` | `14` | `tests/catalog/test_ubuntu_24_04_catalog.py` (8), `tests/regression/test_catalog_invariants.py` (4), `tests/integration/test_end_to_end.py` (2) |
 | `schema` | `10` | `tests/catalog/test_ubuntu_24_04_catalog.py` (8), `tests/schema/test_schemas.py` (2) |
 
 ### 2.3 Coverage Across Required Test Categories (Section 13)
 
-- **Unit Tests (`75`)**: Full coverage of models, hardened YAML/catalog loaders, semantic/schema validators, registry, profile resolver, version manager, exporters, importers, reporters, and all 10 CLI commands.
+- **Unit Tests (`76`)**: Full coverage of models, hardened YAML/catalog loaders, semantic/schema validators, registry, profile resolver, version manager, exporters, importers, reporters, and all 10 CLI commands.
 - **Integration Tests (`2`)**: End-to-end real-catalog + synthetic `v2.1.0` multi-version filtering, `ProfileResolver`, `VersionManager` diffing, and cross-benchmark `DUPLICATE_RULE_UID` detection.
 - **Regression Tests (`14`)**: Locks in `333` total rules, `>= 286` `REFERENCE_VERIFIED` rules, `0` `UNVERIFIED` rules, `0` `APPROVED` unverified/conflicted rules, exact section/profile counts, SHA-256 manifest parity, release missing-data rejection, 47-conflict dual-repo traceability, and `content_origin`/`distributable` invariants.
 - **Negative Tests**: Covered across `test_validators.py` (all 15 error codes plus strict `APPROVED` and `COMPLETE`/`PARTIAL` manifest checks), `test_models.py`, `test_loaders.py`, `test_profile_resolver.py`, `test_cli_and_exporters.py`, `test_reporting.py` (official ID-set invalid guards & subset-only separation), `test_schemas.py`, and `test_ubuntu_24_04_catalog.py`.
@@ -81,7 +81,7 @@ Markers registered in [pyproject.toml](../pyproject.toml) (`unit`, `schema`, `se
 | --- | ---: | ---: | ---: | --- |
 | `src/cis_catalog/__init__.py` | 7 | 0 | 100% | — |
 | `src/cis_catalog/cli/__init__.py` | 3 | 0 | 100% | — |
-| `src/cis_catalog/cli/main.py` | 537 | 12 | 98% | 100-101, 156-157, 820, 822-823, 1260, 1264-1266, 1270 |
+| `src/cis_catalog/cli/main.py` | 546 | 12 | 98% | 100-101, 156-157, 820, 822-823, 1284, 1288-1290, 1294 |
 | `src/cis_catalog/exporters/__init__.py` | 3 | 0 | 100% | — |
 | `src/cis_catalog/exporters/exporter.py` | 198 | 3 | 98% | 124, 126, 274 |
 | `src/cis_catalog/importers/__init__.py` | 3 | 0 | 100% | — |
@@ -100,14 +100,14 @@ Markers registered in [pyproject.toml](../pyproject.toml) (`unit`, `schema`, `se
 | `src/cis_catalog/registry/profile_resolver.py` | 85 | 6 | 93% | 87-90, 97, 111-112, 145 |
 | `src/cis_catalog/registry/version_manager.py` | 160 | 11 | 93% | 131-132, 161, 242, 285-302 |
 | `src/cis_catalog/reporting/__init__.py` | 5 | 0 | 100% | — |
-| `src/cis_catalog/reporting/coverage.py` | 359 | 19 | 95% | 52, 390-394, 465-467, 563, 578-584, 614, 666-670, 732, 742-747 |
+| `src/cis_catalog/reporting/coverage.py` | 373 | 18 | 95% | 52, 403-407, 503-505, 601, 648, 739-743, 802, 816-821, 826-831 |
 | `src/cis_catalog/reporting/diff_report.py` | 72 | 6 | 92% | 67, 73-74, 80, 116-117 |
 | `src/cis_catalog/reporting/statistics.py` | 77 | 1 | 99% | 85 |
 | `src/cis_catalog/reporting/validation_report.py` | 28 | 0 | 100% | — |
 | `src/cis_catalog/validators/__init__.py` | 3 | 0 | 100% | — |
 | `src/cis_catalog/validators/catalog_validator.py` | 505 | 23 | 95% | 529, 578, 888, 1265, 1345, 1362, 1380-1391, 1394, 1413-1426, 1500, 1524-1525, 1529, 1554, 1604, 1641, 1660, 1679, 1705, 1732 |
-| `src/cis_catalog/validators/schema_validator.py` | 107 | 4 | 96% | 71, 73, 138, 157 |
-| **TOTAL** | **3250** | **104** | **97%** | — |
+| `src/cis_catalog/validators/schema_validator.py` | 107 | 3 | 97% | 71, 73, 138 |
+| **TOTAL** | **3273** | **102** | **97%** | — |
 
 ---
 
@@ -157,5 +157,5 @@ Executed command:
 
 ## 6. Additional Static Check Observations (Outside Pytest)
 
-- **Ruff (`.venv/bin/python -m ruff check src tests`)**: Exited with code `0` (`All checks passed!`).
-- **Mypy (`.venv/bin/python -m mypy src/cis_catalog`)**: Exited with code `0` (`Success: no issues found in 28 source files`; `pyproject.toml` configures `[[tool.mypy.overrides]]` to skip transitive `IPython.*` / `PIL.*` imports so strict checking runs cleanly without hitting broken system `/usr/lib/python3/dist-packages/PyQt6/QtGui.pyi` stubs).
+- **Ruff (`.venv/bin/ruff check src tests`)**: Exited with code `0` (`All checks passed!`).
+- **Mypy (`.venv/bin/mypy`)**: Targeted check on modified modules (`src/cis_catalog/reporting/coverage.py`, `src/cis_catalog/cli/main.py`) exited with code `0` (`Success: no issues found in 2 source files`). Running `.venv/bin/mypy src/cis_catalog` in the local `.venv` reports 1 pre-existing `no-untyped-call` error on `src/cis_catalog/loaders/yaml_loader.py:216` because `.venv` inherits older system `types-PyYAML 6.0` (while CI uses PyPI `types-PyYAML`).

@@ -842,11 +842,29 @@ def coverage_cmd(
 
     console = _make_console()
     for rep in reports:
+        d1 = rep.dimensions["official_benchmark_coverage"]
+        details = rep.missing_rules_details
         official_str = (
             str(rep.total_official_recommendations)
             if rep.total_official_recommendations is not None
-            else "null (gated)"
+            else ("null (unavailable)" if baseline_obj is not None else "null (gated)")
         )
+        official_cov_str = (
+            f"{d1['percentage']}%"
+            if d1["available"] and d1["percentage"] is not None
+            else "N/A"
+        )
+        matched_str = (
+            str(details.official_matched_count)
+            if d1["available"] and details.official_matched_count is not None
+            else "N/A"
+        )
+        missing_off_str = (
+            str(details.missing_count_vs_official)
+            if d1["available"] and details.missing_count_vs_official is not None
+            else "N/A"
+        )
+        extra_off_str = str(len(details.official_extra_ids)) if d1["available"] else "N/A"
         summary_table = Table(
             title=(
                 f"Coverage: {rep.benchmark_id} v{rep.benchmark_version} "
@@ -856,6 +874,12 @@ def coverage_cmd(
         summary_table.add_column("Metric", style="bold cyan")
         summary_table.add_column("Value", justify="right")
         summary_table.add_row("Official Recommendations", official_str)
+        summary_table.add_row("Official Benchmark Coverage", official_cov_str)
+        summary_table.add_row(
+            "Official ID Diff (Match / Miss / Extra)",
+            f"{matched_str} / {missing_off_str} / {extra_off_str}",
+        )
+        summary_table.add_row("Official Coverage Reason", str(d1["notes"]))
         summary_table.add_row("Catalog Rules", str(rep.total_catalog_rules))
         summary_table.add_row("Officially Verified", str(rep.verified_rules))
         summary_table.add_row("Reference Verified", str(rep.reference_verified_rules))

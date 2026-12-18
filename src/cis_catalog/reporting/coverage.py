@@ -179,7 +179,17 @@ class BenchmarkCoverageReport(BaseModel):
 
         official_missing_cnt = (
             str(self.missing_rules_details.missing_count_vs_official)
-            if self.missing_rules_details.missing_count_vs_official is not None
+            if d1["available"] and self.missing_rules_details.missing_count_vs_official is not None
+            else "N/A"
+        )
+        official_matched_str = (
+            str(d1["matched_rules"])
+            if d1["available"] and d1["matched_rules"] is not None
+            else "N/A"
+        )
+        official_extra_str = (
+            str(d1["extra_catalog_ids_count"])
+            if d1["available"] and d1["extra_catalog_ids_count"] is not None
             else "N/A"
         )
 
@@ -256,6 +266,9 @@ class BenchmarkCoverageReport(BaseModel):
             f"- **Status**: `{d1['status']}`",
             f"- **Official Total**: {official_total_str}",
             f"- **Catalog Rules**: {d1['catalog_rules']}",
+            f"- **Matched Official IDs**: {official_matched_str}",
+            f"- **Missing Official IDs**: {official_missing_cnt}",
+            f"- **Extra Catalog IDs**: {official_extra_str}",
             f"- **Coverage Percentage**: {official_str}",
             f"- **Notes**: {d1['notes']}",
             "",
@@ -412,12 +425,33 @@ class BenchmarkCoverageReport(BaseModel):
             and details.official_coverage_percentage is not None
             else f"N/A ({details.official_verification_blocker})"
         )
+        official_matched_str = (
+            str(details.official_matched_count)
+            if details.official_coverage_status == "available"
+            and details.official_matched_count is not None
+            else "N/A"
+        )
+        official_missing_str = (
+            str(details.missing_count_vs_official)
+            if details.official_coverage_status == "available"
+            and details.missing_count_vs_official is not None
+            else "N/A"
+        )
+        official_extra_str = (
+            str(len(details.official_extra_ids))
+            if details.official_coverage_status == "available"
+            else "N/A"
+        )
         lines = [
             f"# Missing Rules & Gap Report: {self.benchmark_id} v{self.benchmark_version}",
             "",
             f"- **Generated At**: `{self.generated_at}`",
             f"- **Official Total Recommendations**: {official_str}",
             f"- **Official Benchmark Coverage**: {official_cov_str}",
+            (
+                "- **Official ID Diff (Match / Missing / Extra)**: "
+                f"{official_matched_str} / {official_missing_str} / {official_extra_str}"
+            ),
             f"- **Manifest Total Rules**: {details.manifest_total_rules}",
             f"- **Catalog Total Rules**: {details.catalog_total_rules}",
             f"- **Missing From Catalog vs Manifest**: {len(details.missing_from_catalog)}",
@@ -429,6 +463,10 @@ class BenchmarkCoverageReport(BaseModel):
             f"{details.official_verification_blocker}",
             "",
             f"- Official Benchmark Coverage Percentage: **{official_cov_str}**.",
+            (
+                "- Official ID Diff (Matched / Missing / Extra): "
+                f"**{official_matched_str} / {official_missing_str} / {official_extra_str}**."
+            ),
             (
                 "- Rules awaiting official CIS v2.0.0 verification "
                 "(`verification_status != OFFICIALLY_VERIFIED`): "
@@ -556,13 +594,13 @@ class CoverageAnalyzer:
                     )
 
         # 1. Official benchmark coverage & manifest diff
-        official_total: int | None = None
+        catalog_official_total: int | None = None
         if entry.metadata and entry.metadata.official_total_recommendations is not None:
-            official_total = entry.metadata.official_total_recommendations
+            catalog_official_total = entry.metadata.official_total_recommendations
         elif entry.manifest and entry.manifest.official_total_rules is not None:
-            official_total = entry.manifest.official_total_rules
+            catalog_official_total = entry.manifest.official_total_rules
 
-        baseline_total_conflict = False
+        supplied_official_total: int | None = None
         if official_baseline is not None:
             parsed_baseline = (
                 official_baseline
@@ -574,14 +612,10 @@ class CoverageAnalyzer:
             official_benchmark_version = parsed_baseline.benchmark_version
             official_benchmark_id = parsed_baseline.benchmark_id
             official_baseline_complete = parsed_baseline.complete_benchmark_coverage
-            if parsed_baseline.official_total_recommendations is not None:
-                if (
-                    official_total is not None
-                    and official_total != parsed_baseline.official_total_recommendations
-                ):
-                    baseline_total_conflict = True
-                else:
-                    official_total = parsed_baseline.official_total_recommendations
+            supplied_official_total = parsed_baseline.official_total_recommendations
+
+        # Keep trusted catalog/manifest total unless external baseline passes all acceptance checks
+        official_total: int | None = catalog_official_total
 
         manifest_uids = (
             [m.rule_uid for m in entry.manifest.rules] if entry.manifest else []
@@ -658,14 +692,53 @@ class CoverageAnalyzer:
             dup_official_ids = sorted(
                 cid for cid, cnt in official_id_counts.items() if cnt > 1
             )
+            blank_official_ids = [
+                idx
+                for idx, cid in enumerate(official_cis_ids)
+                if not isinstance(cid, str) or not cid.strip()
+            ]
+            has_benchmark_id = isinstance(official_benchmark_id, str) and bool(
+                official_benchmark_id.strip()
+            )
             has_source = isinstance(official_source, str) and bool(official_source.strip())
             has_version = isinstance(official_benchmark_version, str) and bool(
                 official_benchmark_version.strip()
             )
-            if baseline_total_conflict:
+            rejected_total_note = (
+                f" (Rejected baseline declared total={supplied_official_total}; "
+                "ignored for official metrics.)"
+                if supplied_official_total is not None
+                else ""
+            )
+
+            if has_benchmark_id and official_benchmark_id != entry.benchmark_id:
                 official_notes = (
-                    "Official Benchmark coverage percentage is unavailable: baseline "
-                    "official_total_recommendations conflicts with catalog metadata/manifest."
+                    "Official Benchmark coverage percentage is unavailable: official benchmark_id "
+                    f"{official_benchmark_id!r} does not match catalog {entry.benchmark_id!r}."
+                    f"{rejected_total_note}"
+                )
+                blocker_note = official_notes
+            elif has_version and official_benchmark_version != entry.benchmark_version:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: official version "
+                    f"{official_benchmark_version!r} does not match catalog benchmark version "
+                    f"{entry.benchmark_version!r}.{rejected_total_note}"
+                )
+                blocker_note = official_notes
+            elif (
+                len(official_cis_ids) == 0
+                or catalog_official_total == 0
+                or supplied_official_total == 0
+            ):
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: official CIS ID "
+                    f"baseline is empty (0 recommendations).{rejected_total_note}"
+                )
+                blocker_note = official_notes
+            elif blank_official_ids:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: blank CIS ID entries "
+                    f"detected in official_cis_ids.{rejected_total_note}"
                 )
                 blocker_note = official_notes
             elif dup_official_ids:
@@ -675,47 +748,42 @@ class CoverageAnalyzer:
                         duplicate_ids.append(marker)
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: duplicate IDs "
-                    f"detected in official_cis_ids ({dup_official_ids})."
-                )
-                blocker_note = official_notes
-            elif (
-                official_benchmark_id is not None
-                and official_benchmark_id.strip()
-                and official_benchmark_id != entry.benchmark_id
-            ):
-                official_notes = (
-                    "Official Benchmark coverage percentage is unavailable: official benchmark_id "
-                    f"{official_benchmark_id!r} does not match catalog {entry.benchmark_id!r}."
-                )
-                blocker_note = official_notes
-            elif has_version and official_benchmark_version != entry.benchmark_version:
-                official_notes = (
-                    "Official Benchmark coverage percentage is unavailable: official version "
-                    f"{official_benchmark_version!r} does not match catalog benchmark version "
-                    f"{entry.benchmark_version!r}."
-                )
-                blocker_note = official_notes
-            elif len(official_cis_ids) == 0 or official_total == 0:
-                official_notes = (
-                    "Official Benchmark coverage percentage is unavailable: official CIS ID "
-                    "baseline is empty (0 recommendations)."
+                    f"detected in official_cis_ids ({dup_official_ids}).{rejected_total_note}"
                 )
                 blocker_note = official_notes
             elif dup_catalog_cis:
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: duplicate CIS IDs "
-                    "detected in catalog before ID-set matching."
+                    f"detected in catalog before ID-set matching.{rejected_total_note}"
                 )
                 blocker_note = official_notes
-            elif not has_source or not official_baseline_complete or not has_version:
-                # Subset or unverified ID list: record as research subset only, NOT official %
+            elif (
+                not has_benchmark_id
+                or not has_source
+                or not official_baseline_complete
+                or not has_version
+            ):
+                # Missing identity, provenance, or completeness: record as research subset only
                 subset_set = set(official_cis_ids)
                 catalog_set = {r.cis_id for r in rules}
                 subset_matched = catalog_set & subset_set
                 research_subset_comparison = {
                     "is_official_coverage": False,
-                    "source": official_source or None,
-                    "benchmark_version": official_benchmark_version or None,
+                    "benchmark_id": (
+                        official_benchmark_id.strip()
+                        if has_benchmark_id and official_benchmark_id is not None
+                        else None
+                    ),
+                    "source": (
+                        official_source.strip()
+                        if has_source and official_source is not None
+                        else None
+                    ),
+                    "benchmark_version": (
+                        official_benchmark_version.strip()
+                        if has_version and official_benchmark_version is not None
+                        else None
+                    ),
                     "complete_benchmark_coverage": official_baseline_complete,
                     "subset_ids_count": len(subset_set),
                     "matched_rules": len(subset_matched),
@@ -726,6 +794,8 @@ class CoverageAnalyzer:
                     "catalog_only_rules_count": len(catalog_set - subset_set),
                 }
                 missing_reqs: list[str] = []
+                if not has_benchmark_id:
+                    missing_reqs.append("benchmark_id")
                 if not has_source:
                     missing_reqs.append("verified source attribution")
                 if not has_version:
@@ -735,14 +805,39 @@ class CoverageAnalyzer:
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: supplied ID set "
                     f"lacks {', '.join(missing_reqs)} (recorded under research_subset_comparison "
-                    "only)."
+                    f"only).{rejected_total_note}"
                 )
                 blocker_note = official_notes
-            elif official_total is not None and official_total != len(official_cis_ids):
+            elif (
+                catalog_official_total is not None
+                and supplied_official_total is not None
+                and catalog_official_total != supplied_official_total
+            ):
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: baseline "
+                    f"declared total={supplied_official_total} conflicts with catalog "
+                    f"metadata/manifest official_total_recommendations={catalog_official_total}."
+                )
+                blocker_note = official_notes
+            elif (
+                catalog_official_total is not None
+                and catalog_official_total != len(official_cis_ids)
+            ):
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: "
-                    f"official_total_recommendations={official_total} conflicts with "
-                    f"len(official_cis_ids)={len(official_cis_ids)}."
+                    f"catalog official_total_recommendations={catalog_official_total} conflicts "
+                    f"with len(official_cis_ids)={len(official_cis_ids)}.{rejected_total_note}"
+                )
+                blocker_note = official_notes
+            elif (
+                supplied_official_total is not None
+                and supplied_official_total != len(official_cis_ids)
+            ):
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: "
+                    f"supplied official_total_recommendations={supplied_official_total} conflicts "
+                    f"with len(official_cis_ids)={len(official_cis_ids)} "
+                    "(ignored for official metrics)."
                 )
                 blocker_note = official_notes
             else:

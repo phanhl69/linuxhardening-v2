@@ -1041,6 +1041,7 @@ def test_cli_table_outputs_and_error_branches(
         yaml.safe_dump(
             {
                 "source": "Synthetic Official Baseline v2.0.0",
+                "benchmark_id": "cis-ubuntu-24.04-lts",
                 "benchmark_version": "2.0.0",
                 "complete_benchmark_coverage": True,
                 "official_cis_ids": [],
@@ -1061,10 +1062,297 @@ def test_cli_table_outputs_and_error_branches(
         ],
     )
     assert res_cov_empty.exit_code == 0
+    cov_empty_json = json.loads(res_cov_empty.output)
+    assert cov_empty_json["dimensions"]["official_benchmark_coverage"]["available"] is False
+    assert "empty" in cov_empty_json["dimensions"]["official_benchmark_coverage"]["notes"]
+
+    # Missing/whitespace benchmark_id MUST be rejected across JSON, Markdown, and CLI table
+    for bad_id_payload in (
+        {
+            "source": "Synthetic fixture only",
+            "benchmark_version": "2.0.0",
+            "complete_benchmark_coverage": True,
+            "official_total_recommendations": 1,
+            "official_cis_ids": ["1.1.1.1"],
+        },
+        {
+            "source": "Synthetic fixture only",
+            "benchmark_id": "   ",
+            "benchmark_version": "2.0.0",
+            "complete_benchmark_coverage": True,
+            "official_total_recommendations": 1,
+            "official_cis_ids": ["1.1.1.1"],
+        },
+    ):
+        bad_id_file = tmp_path / "official_bad_id.yaml"
+        bad_id_file.write_text(yaml.safe_dump(bad_id_payload), encoding="utf-8")
+        res_bad_id_json = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(bad_id_file),
+                "--format",
+                "json",
+            ],
+        )
+        assert res_bad_id_json.exit_code == 0
+        bad_id_data = json.loads(res_bad_id_json.output)
+        assert bad_id_data["total_official_recommendations"] is None
+        assert (
+            bad_id_data["dimensions"]["official_benchmark_coverage"][
+                "official_total_recommendations"
+            ]
+            is None
+        )
+        assert bad_id_data["missing_rules_details"]["official_total_recommendations"] is None
+        assert bad_id_data["dimensions"]["official_benchmark_coverage"]["available"] is False
+        assert bad_id_data["dimensions"]["official_benchmark_coverage"]["percentage"] is None
+        assert bad_id_data["missing_rules_details"]["official_extra_ids"] == []
+
+        res_bad_id_md = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(bad_id_file),
+                "--format",
+                "markdown",
+            ],
+        )
+        assert res_bad_id_md.exit_code == 0
+        assert "**Total Official Recommendations**: `null` (unavailable)" in res_bad_id_md.output
+        assert "**Official Benchmark Coverage**: N/A" in res_bad_id_md.output
+
+        res_bad_id_tbl = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(bad_id_file),
+                "--format",
+                "table",
+            ],
+        )
+        assert res_bad_id_tbl.exit_code == 0
+        assert "N/A" in res_bad_id_tbl.output
+        assert "benchmark_id" in res_bad_id_tbl.output
+
+    # Rejected wrong-version baseline declaring 3 MUST NOT leak 3 in JSON, Markdown, or CLI table
+    base_wrong_ver = tmp_path / "official_wrong_ver.yaml"
+    base_wrong_ver.write_text(
+        yaml.safe_dump(
+            {
+                "source": "Synthetic fixture only",
+                "benchmark_id": "cis-ubuntu-24.04-lts",
+                "benchmark_version": "1.0.0",
+                "complete_benchmark_coverage": True,
+                "official_total_recommendations": 3,
+                "official_cis_ids": ["1.1.1.1", "1.1.1.2", "9.9.9.9"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_wv_json = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(valid_catalog_dir),
+            "--official-baseline",
+            str(base_wrong_ver),
+            "--format",
+            "json",
+        ],
+    )
+    assert res_wv_json.exit_code == 0
+    wv_data = json.loads(res_wv_json.output)
+    assert wv_data["total_official_recommendations"] is None
     assert (
-        json.loads(res_cov_empty.output)["dimensions"]["official_benchmark_coverage"]["available"]
+        wv_data["dimensions"]["official_benchmark_coverage"]["official_total_recommendations"]
+        is None
+    )
+    assert wv_data["missing_rules_details"]["official_total_recommendations"] is None
+    assert wv_data["dimensions"]["official_benchmark_coverage"]["percentage"] is None
+
+    res_wv_md = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(valid_catalog_dir),
+            "--official-baseline",
+            str(base_wrong_ver),
+            "--format",
+            "markdown",
+        ],
+    )
+    assert res_wv_md.exit_code == 0
+    assert "**Total Official Recommendations**: `null` (unavailable)" in res_wv_md.output
+    assert "**Official Benchmark Coverage**: N/A" in res_wv_md.output
+
+    # Multi-benchmark catalog with same version and different IDs: only matching ID adopts file
+    multi_cat = tmp_path / "multi_id_cat"
+    shutil.copytree(
+        valid_catalog_dir / "ubuntu" / "24.04" / "2.0.0",
+        multi_cat / "ubuntu" / "24.04" / "2.0.0",
+    )
+    deb_dir = multi_cat / "debian" / "12" / "2.0.0"
+    _write_yaml(
+        deb_dir / "metadata.yaml",
+        {
+            "schema_version": "1.0.0",
+            "benchmark_id": "cis-debian-12",
+            "title": "CIS Debian 12 Benchmark",
+            "os_family": "linux",
+            "os_distribution": "debian",
+            "os_version": "12",
+            "benchmark_version": "2.0.0",
+            "profiles": ["level-1-server"],
+            "sections": [{"section_id": "1", "title": "Initial Setup", "subsections": ["1.1.1"]}],
+        },
+    )
+    _write_yaml(
+        deb_dir / "rules" / "section_1" / "1_1_1_1.yaml",
+        make_valid_rule_dict(
+            cis_id="1.1.1.1",
+            benchmark_id="cis-debian-12",
+            os_distribution="debian",
+            os_version="12",
+            profiles=["level-1-server"],
+        ),
+    )
+    res_multi_base = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(multi_cat),
+            "--official-baseline",
+            str(base_ok),
+            "--format",
+            "json",
+        ],
+    )
+    assert res_multi_base.exit_code == 0, res_multi_base.output
+    multi_by_id = {r["benchmark_id"]: r for r in json.loads(res_multi_base.output)}
+    assert multi_by_id["cis-ubuntu-24.04-lts"]["total_official_recommendations"] == 3
+    assert (
+        multi_by_id["cis-ubuntu-24.04-lts"]["dimensions"]["official_benchmark_coverage"][
+            "percentage"
+        ]
+        == 100.0
+    )
+    assert multi_by_id["cis-debian-12"]["total_official_recommendations"] is None
+    assert (
+        multi_by_id["cis-debian-12"]["dimensions"]["official_benchmark_coverage"]["available"]
         is False
     )
+
+    # Valid 66.67% baseline reflected cleanly across CLI table and Markdown
+    base_partial = tmp_path / "official_partial.yaml"
+    base_partial.write_text(
+        yaml.safe_dump(
+            {
+                "source": "Synthetic fixture only",
+                "benchmark_id": "cis-ubuntu-24.04-lts",
+                "benchmark_version": "2.0.0",
+                "complete_benchmark_coverage": True,
+                "official_total_recommendations": 3,
+                "official_cis_ids": ["1.1.1.1", "1.1.1.2", "9.9.9.9"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_part_tbl = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(valid_catalog_dir),
+            "--official-baseline",
+            str(base_partial),
+            "--format",
+            "table",
+        ],
+    )
+    assert res_part_tbl.exit_code == 0, res_part_tbl.output
+    assert "66.67%" in res_part_tbl.output
+    assert "2 / 1 / 1" in res_part_tbl.output
+
+    # Metadata fixture with official_total=5 keeps 5 in JSON, Markdown, and CLI table
+    # when baseline file for wrong benchmark declares 3
+    cat_total5 = tmp_path / "cat_total5"
+    shutil.copytree(valid_catalog_dir, cat_total5)
+    meta5_path = cat_total5 / "ubuntu" / "24.04" / "2.0.0" / "metadata.yaml"
+    meta5_data = yaml.safe_load(meta5_path.read_text(encoding="utf-8"))
+    meta5_data["official_total_recommendations"] = 5
+    meta5_path.write_text(yaml.safe_dump(meta5_data, sort_keys=False), encoding="utf-8")
+    man5_path = cat_total5 / "ubuntu" / "24.04" / "2.0.0" / "manifest.yaml"
+    man5_data = yaml.safe_load(man5_path.read_text(encoding="utf-8"))
+    man5_data["official_total_rules"] = 5
+    man5_path.write_text(yaml.safe_dump(man5_data, sort_keys=False), encoding="utf-8")
+    base_wrong_bm = tmp_path / "official_wrong_bm.yaml"
+    base_wrong_bm.write_text(
+        yaml.safe_dump(
+            {
+                "source": "Synthetic fixture only",
+                "benchmark_id": "other_benchmark",
+                "benchmark_version": "2.0.0",
+                "complete_benchmark_coverage": True,
+                "official_total_recommendations": 3,
+                "official_cis_ids": ["1.1.1.1", "1.1.1.2", "9.9.9.9"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_keep5_json = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(cat_total5),
+            "--official-baseline",
+            str(base_wrong_bm),
+            "--format",
+            "json",
+        ],
+    )
+    assert res_keep5_json.exit_code == 0
+    keep5_data = json.loads(res_keep5_json.output)
+    assert keep5_data["total_official_recommendations"] == 5
+    assert (
+        keep5_data["dimensions"]["official_benchmark_coverage"][
+            "official_total_recommendations"
+        ]
+        == 5
+    )
+    assert keep5_data["missing_rules_details"]["official_total_recommendations"] == 5
+    assert keep5_data["dimensions"]["official_benchmark_coverage"]["available"] is False
+    assert keep5_data["dimensions"]["official_benchmark_coverage"]["percentage"] is None
+
+    res_keep5_tbl = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(cat_total5),
+            "--official-baseline",
+            str(base_wrong_bm),
+            "--format",
+            "table",
+        ],
+    )
+    assert res_keep5_tbl.exit_code == 0
+    assert "N/A / N/A / N/A" in res_keep5_tbl.output
+    assert "other_benchmark" in res_keep5_tbl.output
+
     assert (
         runner.invoke(
             cli,

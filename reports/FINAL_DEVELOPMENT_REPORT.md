@@ -3,7 +3,7 @@
 - **Project:** CIS Benchmark Master Rule Catalog (`cis-catalog`)
 - **Initial Benchmark Target:** CIS Ubuntu Linux 24.04 LTS Benchmark (`cis-ubuntu-24.04-lts`, `v2.0.0`)
 - **Report Date:** 2026-12-18
-- **Status:** Reference inventory complete. Official CIS reconciliation pending. (`91 passed in 287.24s`, `97%` coverage across `3250` statements in clean Python `3.12.14` venv, `ruff`: `0` errors, `mypy --warn-unused-ignores`: `0` issues in `28` source files; GitHub Actions CI pending push; Official CIS PDF cross-check remains gated on `CIS-WORKBENCH-AUTH-GATE`)
+- **Status:** Reference inventory complete. Official CIS reconciliation pending. (`92 passed in 99.98s`, `97%` coverage across `3273` statements in local `.venv`, `ruff`: `0` errors; targeted `mypy` clean on modified files while full `.venv` `mypy src/cis_catalog` hits pre-existing system `types-PyYAML` stub mismatch on `yaml_loader.py:216`; GitHub Actions CI pending push; Official CIS PDF cross-check remains gated on `CIS-WORKBENCH-AUTH-GATE`)
 
 ---
 
@@ -27,7 +27,7 @@ The **CIS Benchmark Master Rule Catalog** provides a layered, data-driven, frame
 | **Phase 3** | Core Catalog Infrastructure | **Complete** | Implemented `cis_catalog` core: Pydantic v2 `models/`, hardened YAML `loaders/` (`StrictSafeLoader`, `resolve_safe_path`, `CatalogLoader`), two-tier `validators/` (`SchemaValidator`, `CatalogValidator`), and `registry/` (`BenchmarkRegistry`, `ProfileResolver`, `VersionManager`). |
 | **Phase 4** | Rule Catalog Population | **Complete** | Populated all **333** rule YAML files (`rules/section_1/`–`section_7/`), 4 profile YAML files, `v1.0.0_to_v2.0.0.yaml`, and synchronized `manifest.yaml` (`manifest_status: COMPLETE`, SHA-256 checksums). |
 | **Phase 5** | CLI, Importers, Exporters & Reporting | **Complete** | Implemented `exporters/` (JSON, YAML, CSV, Markdown), `importers/`, `reporting/` (`CoverageAnalyzer`, `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter`), 10-command `cis-catalog` CLI, and generated `reports/`. |
-| **Phase 6** | Testing & Quality Assurance | **Complete** | Built and verified offline test suites under `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, and `tests/regression/` (`91 passed in 287.24s`, `97%` coverage across `3250` statements, `ruff` & `mypy` passing in clean Python `3.12.14` venv; see `reports/TEST_REPORT.md`). |
+| **Phase 6** | Testing & Quality Assurance | **Complete** | Built and verified offline test suites under `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, and `tests/regression/` (`92 passed in 99.98s`, `97%` coverage across `3273` statements, `ruff`: `0` errors; see `reports/TEST_REPORT.md`). |
 | **Phase 7** | Documentation & Final Review | **Complete** | Audited and updated `README.md`, `docs/`, `docs/vi/`, `CHANGELOG.md`, `PROJECT_STATUS.md`, and generated `reports/TEST_REPORT.md` and `reports/FINAL_DEVELOPMENT_REPORT.md`. |
 
 ---
@@ -172,7 +172,7 @@ All 4 profiles resolved cleanly with `0` dependency or conflict warnings.
 | 11 | Automated rules have appropriate evaluation specifications | **Passed** | `318 / 318` (`100.0%`) automated rules have complete declarative specs and `error_handling`. |
 | 12 | Manual rules have clear verification requirements | **Passed** | `15 / 15` (`100.0%`) manual rules have `manual_review_requirements`. |
 | 13 | Source traceability present | **Passed** | Every rule records `references`, `source_location`, `source_version`, `source_license`, and `content_origin`. |
-| 14 | Test suite present | **Passed** | `91 passed in 287.24s` (`97%` coverage across `3250` statements) verified offline in clean Python `3.12.14` venv across `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, `tests/regression/` (`ruff` & `mypy` passing; GitHub Actions CI pending push). |
+| 14 | Test suite present | **Passed** | `92 passed in 99.98s` (`97%` coverage across `3273` statements) verified offline in local `.venv` across `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, `tests/regression/` (`ruff` passing; GitHub Actions CI pending push). |
 | 15 | Working CLI present | **Passed** | `cis-catalog` provides all 10 read-only commands (all 10 verified end-to-end with exit code `0`). |
 | 16 | Coverage reports present | **Passed** | `reports/BENCHMARK_COVERAGE.md`, `BENCHMARK_COVERAGE.json`, `PROFILE_COVERAGE.md`, `MISSING_RULES.md`. |
 | 17 | Complete documentation present | **Passed** | All 19 Section 15 English docs + 3 Vietnamese docs (`docs/vi/`) + `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`. |
