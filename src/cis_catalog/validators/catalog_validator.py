@@ -157,11 +157,13 @@ class CatalogValidator:
         *,
         schemas_dir: str | Path | None = None,
         require_official_verification_for_approved: bool = True,
+        require_complete_manifest: bool = False,
     ) -> None:
         self.schema_validator = SchemaValidator(schemas_dir)
         self.require_official_verification_for_approved = (
             require_official_verification_for_approved
         )
+        self.require_complete_manifest = require_complete_manifest
 
     def _validate_single_rule_data(
         self,
@@ -882,6 +884,16 @@ class CatalogValidator:
                         file_path=str(benchmark.metadata_path),
                     )
                 )
+        elif self.require_complete_manifest:
+            report.add_issue(
+                ValidationIssue(
+                    code="MISSING_REQUIRED_METADATA",
+                    severity="error",
+                    message="Release acceptance requires metadata.yaml (or metadata.yml)",
+                    file_path=str(benchmark.root_dir / "metadata.yaml"),
+                    field_path="<metadata>",
+                )
+            )
 
         if benchmark.manifest_raw is not None and benchmark.manifest_path is not None:
             report.checked_files += 1
@@ -891,6 +903,23 @@ class CatalogValidator:
                         benchmark.manifest_raw,
                         schema_kind="benchmark",
                         file_path=str(benchmark.manifest_path),
+                    )
+                )
+            if (
+                self.require_complete_manifest
+                and benchmark.manifest is not None
+                and benchmark.manifest.manifest_status != "COMPLETE"
+            ):
+                report.add_issue(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            "Release acceptance requires manifest_status='COMPLETE' "
+                            f"(found {benchmark.manifest.manifest_status!r})"
+                        ),
+                        file_path=str(benchmark.manifest_path),
+                        field_path="manifest_status",
                     )
                 )
             if (
@@ -915,6 +944,19 @@ class CatalogValidator:
                     )
                 )
             report.extend(self._validate_manifest_consistency(benchmark))
+        elif self.require_complete_manifest:
+            report.add_issue(
+                ValidationIssue(
+                    code="MISSING_MANIFEST",
+                    severity="error",
+                    message=(
+                        "Release acceptance requires manifest.yaml (or manifest.yml) "
+                        "in benchmark directory"
+                    ),
+                    file_path=str(benchmark.root_dir / "manifest.yaml"),
+                    field_path="<manifest>",
+                )
+            )
 
         # Gather known profiles from metadata, manifest, and profile files
         known_profiles: set[str] = set()
@@ -1400,6 +1442,20 @@ class CatalogValidator:
                             rule_uid=m_entry.rule_uid,
                         )
                     )
+            elif is_complete or self.require_complete_manifest:
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_MISSING_CHECKSUM",
+                        severity="error",
+                        message=(
+                            f"Missing required sha256 checksum for {m_entry.file_path} "
+                            f"(rule_uid={m_entry.rule_uid}) in COMPLETE manifest"
+                        ),
+                        file_path=m_entry.file_path,
+                        field_path=f"rules[{idx}].sha256",
+                        rule_uid=m_entry.rule_uid,
+                    )
+                )
 
             disk_rec = disk_by_path.get(resolved_path)
             if disk_rec is not None and disk_rec.rule is not None:
@@ -1459,7 +1515,33 @@ class CatalogValidator:
         disk_sec_counts = Counter(
             r.rule.section_id for r in benchmark.rule_records if r.rule is not None
         )
+        manifest_sec_ids: set[str] = set()
+        seen_manifest_secs: dict[str, int] = {}
         for s_idx, sec_item in enumerate(manifest.sections):
+            sec_id_val: str | None = None
+            if isinstance(sec_item, dict) and "section_id" in sec_item:
+                sec_id_val = str(sec_item["section_id"])
+            elif isinstance(sec_item, str) and sec_item.strip():
+                sec_id_val = sec_item.strip()
+
+            if sec_id_val is not None:
+                if sec_id_val in seen_manifest_secs:
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Duplicate section_id {sec_id_val!r} in manifest.sections "
+                                f"(first at index {seen_manifest_secs[sec_id_val]})"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path=f"sections[{s_idx}].section_id",
+                        )
+                    )
+                else:
+                    seen_manifest_secs[sec_id_val] = s_idx
+                    manifest_sec_ids.add(sec_id_val)
+
             if (
                 isinstance(sec_item, dict)
                 and "section_id" in sec_item
@@ -1494,6 +1576,169 @@ class CatalogValidator:
                             ),
                             file_path=manifest_file_str,
                             field_path=f"sections[{s_idx}].catalog_rule_count",
+                        )
+                    )
+
+        # Two-way section ID parity (manifest.sections vs manifest.rules / metadata / disk)
+        for sec in sorted(set(manifest_sec_counts.keys()) - manifest_sec_ids):
+            issues.append(
+                ValidationIssue(
+                    code="MANIFEST_DRIFT",
+                    severity="error",
+                    message=(
+                        f"Section {sec!r} is referenced in manifest.rules "
+                        "but missing from manifest.sections"
+                    ),
+                    file_path=manifest_file_str,
+                    field_path="sections",
+                )
+            )
+        if is_complete or self.require_complete_manifest:
+            meta_sec_ids = (
+                benchmark.metadata.section_ids() if benchmark.metadata is not None else set()
+            )
+            if benchmark.metadata is not None:
+                sec_counts = Counter(s.section_id for s in benchmark.metadata.sections)
+                dup_meta_secs = [sid for sid, cnt in sec_counts.items() if cnt > 1]
+                for dup_sid in sorted(dup_meta_secs):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=f"Duplicate section_id {dup_sid!r} in metadata.yaml",
+                            file_path=str(benchmark.metadata_path or ""),
+                            field_path="sections",
+                        )
+                    )
+            for sec in sorted(meta_sec_ids - manifest_sec_ids):
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            f"Section {sec!r} declared in metadata.yaml is missing from "
+                            "manifest.sections"
+                        ),
+                        file_path=manifest_file_str,
+                        field_path="sections",
+                    )
+                )
+            for sec in sorted(set(disk_sec_counts.keys()) - manifest_sec_ids):
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=(
+                            f"Section {sec!r} has rules on disk but is missing from "
+                            "manifest.sections"
+                        ),
+                        file_path=manifest_file_str,
+                        field_path="sections",
+                    )
+                )
+            if meta_sec_ids:
+                for sec in sorted(manifest_sec_ids - meta_sec_ids):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Section {sec!r} in manifest.sections is absent from "
+                                "metadata.yaml"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path="sections",
+                        )
+                    )
+
+        # Two-way profile parity (manifest.profiles vs metadata.profiles & profile files)
+        if is_complete or self.require_complete_manifest or "profiles" in manifest_raw:
+            dup_man_profs = sorted(
+                pid for pid, cnt in Counter(manifest.profiles).items() if cnt > 1
+            )
+            for dup_pid in dup_man_profs:
+                issues.append(
+                    ValidationIssue(
+                        code="MANIFEST_DRIFT",
+                        severity="error",
+                        message=f"Duplicate profile {dup_pid!r} in manifest.profiles",
+                        file_path=manifest_file_str,
+                        field_path="profiles",
+                    )
+                )
+            manifest_prof_set = set(manifest.profiles)
+            meta_prof_set = (
+                set(benchmark.metadata.profiles) if benchmark.metadata is not None else set()
+            )
+            file_prof_counts = Counter(
+                p.profile.profile_id
+                for p in benchmark.profile_records
+                if p.profile is not None
+            )
+            for dup_fpid in sorted(pid for pid, cnt in file_prof_counts.items() if cnt > 1):
+                issues.append(
+                    ValidationIssue(
+                        code="INVALID_PROFILE",
+                        severity="error",
+                        message=f"Duplicate profile_id {dup_fpid!r} across profiles/*.yaml",
+                        file_path=manifest_file_str,
+                        field_path="profiles",
+                    )
+                )
+            file_prof_set = set(file_prof_counts.keys())
+
+            if meta_prof_set:
+                for pid in sorted(meta_prof_set - manifest_prof_set):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Profile {pid!r} in metadata.yaml is missing from "
+                                "manifest.profiles"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path="profiles",
+                        )
+                    )
+                for pid in sorted(manifest_prof_set - meta_prof_set):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Profile {pid!r} in manifest.profiles is absent from "
+                                "metadata.yaml"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path="profiles",
+                        )
+                    )
+            if file_prof_set:
+                for pid in sorted(file_prof_set - manifest_prof_set):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Profile {pid!r} in profiles/ is missing from "
+                                "manifest.profiles"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path="profiles",
+                        )
+                    )
+                for pid in sorted(manifest_prof_set - file_prof_set):
+                    issues.append(
+                        ValidationIssue(
+                            code="MANIFEST_DRIFT",
+                            severity="error",
+                            message=(
+                                f"Profile {pid!r} in manifest.profiles has no matching "
+                                "definition file in profiles/"
+                            ),
+                            file_path=manifest_file_str,
+                            field_path="profiles",
                         )
                     )
 

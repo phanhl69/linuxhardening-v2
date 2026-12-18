@@ -55,7 +55,7 @@ The Python validator (`cis-catalog validate`) checks invariants that single-docu
 | **Invalid / Circular Dependencies** | `dependencies` or `conflicts` point to non-existent `rule_uid`s, or `dependencies` / `inherits_from` form a cycle. |
 | **Invalid Alternative Groups** | An `alternative_group` has inconsistent or dangling member references. |
 | **Inconsistent Benchmark Metadata** | A rule's `benchmark_id`, `benchmark_version`, `os_distribution`, or `os_version` disagrees with its parent `metadata.yaml`. |
-| **Manifest Drift** | `manifest.yaml` schema errors, SHA-256 mismatches, `catalog_total_rules` / section count mismatches, or file/UID/CIS ID/profile/status parity drift (strict two-way parity for `COMPLETE`; indexed subset parity for `PARTIAL`). |
+| **Manifest Drift / Missing Manifest** | Missing `manifest.yaml`/`manifest.yml` (under `--release` release acceptance), `manifest.yaml` schema errors, missing or mismatched `sha256` checksums (`MANIFEST_MISSING_CHECKSUM`, `MANIFEST_CHECKSUM_MISMATCH`), `catalog_total_rules` / section count mismatches, or two-way section/profile/file/UID/CIS ID/status parity drift (`COMPLETE` enforces full two-way parity; `PARTIAL` validates indexed subset parity). |
 | **Unverified Approved Rule** | Any rule marked `implementation_status: APPROVED` without `verification_status: OFFICIALLY_VERIFIED` and `review_status: APPROVED` (`--allow-reference-approved` is available only for legacy compatibility). |
 | **Missing Source References / Restricted Content** | Missing `references`, empty `source_license`, or unpermitted verbatim content flags. |
 | **Error-Handling Safety** | Automated rules whose `error_handling` defaults missing/inaccessible evidence to `PASS` are rejected. |

@@ -978,6 +978,107 @@ def test_cli_table_outputs_and_error_branches(
     # programmatic main() catching click.exceptions.Exit from validate failure
     assert main(["validate", "--path", str(reg_file), "--strict-official"]) == 1
 
+    # --release rejects PARTIAL valid_catalog_dir (exit 1) and conflicts with legacy flag (exit 2)
+    res_rel_partial = runner.invoke(
+        cli,
+        [
+            "validate",
+            "--path",
+            str(valid_catalog_dir),
+            "--schemas-dir",
+            str(SCHEMAS_DIR),
+            "--release",
+        ],
+    )
+    assert res_rel_partial.exit_code == 1
+    assert (
+        runner.invoke(
+            cli,
+            [
+                "validate",
+                "--path",
+                str(valid_catalog_dir),
+                "--release",
+                "--allow-reference-approved",
+            ],
+        ).exit_code
+        == 2
+    )
+
+    # coverage --official-baseline with valid, empty, missing, and malformed files
+    base_ok = tmp_path / "official_ok.yaml"
+    base_ok.write_text(
+        yaml.safe_dump(
+            {
+                "source": "Synthetic Official Baseline v2.0.0",
+                "benchmark_id": "cis-ubuntu-24.04-lts",
+                "benchmark_version": "2.0.0",
+                "complete_benchmark_coverage": True,
+                "official_cis_ids": ["1.1.1.1", "1.1.1.2", "2.1.1"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_cov_ok = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(valid_catalog_dir),
+            "--official-baseline",
+            str(base_ok),
+            "--format",
+            "json",
+        ],
+    )
+    assert res_cov_ok.exit_code == 0, res_cov_ok.output
+    cov_ok_json = json.loads(res_cov_ok.output)
+    assert cov_ok_json["dimensions"]["official_benchmark_coverage"]["available"] is True
+    assert cov_ok_json["dimensions"]["official_benchmark_coverage"]["percentage"] == 100.0
+
+    base_empty = tmp_path / "official_empty.yaml"
+    base_empty.write_text(
+        yaml.safe_dump(
+            {
+                "source": "Synthetic Official Baseline v2.0.0",
+                "benchmark_version": "2.0.0",
+                "complete_benchmark_coverage": True,
+                "official_cis_ids": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_cov_empty = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(valid_catalog_dir),
+            "--official-baseline",
+            str(base_empty),
+            "--format",
+            "json",
+        ],
+    )
+    assert res_cov_empty.exit_code == 0
+    assert (
+        json.loads(res_cov_empty.output)["dimensions"]["official_benchmark_coverage"]["available"]
+        is False
+    )
+    assert (
+        runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(tmp_path / "missing_baseline.yaml"),
+            ],
+        ).exit_code
+        == 2
+    )
+
 
 def test_cli_compare_versions_formats_and_error_cases(tmp_path: Path) -> None:
     runner = CliRunner()

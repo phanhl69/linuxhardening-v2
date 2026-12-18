@@ -71,6 +71,19 @@ class ProfileCoverageEntry(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+class OfficialBaselineInput(BaseModel):
+    """User-supplied local official CIS ID baseline metadata for coverage comparison."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: str = ""
+    benchmark_id: str | None = None
+    benchmark_version: str = ""
+    complete_benchmark_coverage: bool = False
+    official_total_recommendations: int | None = Field(default=None, ge=0)
+    official_cis_ids: list[str] = Field(default_factory=list)
+
+
 class MissingRulesDetails(BaseModel):
     """Honest gap accounting comparing official baseline, manifest, and catalog rules."""
 
@@ -126,6 +139,7 @@ class BenchmarkCoverageReport(BaseModel):
     licensing_blocker_notes: str = ""
 
     # All 7 dimensions + section summary
+    research_subset_comparison: dict[str, Any] | None = None
     dimensions: dict[str, Any] = Field(default_factory=dict)
     profile_coverage: list[ProfileCoverageEntry] = Field(default_factory=list)
     section_breakdown: list[dict[str, Any]] = Field(default_factory=list)
@@ -150,12 +164,17 @@ class BenchmarkCoverageReport(BaseModel):
         official_str = (
             f"{d1['percentage']}%"
             if d1["available"] and d1["percentage"] is not None
-            else "N/A (`official_total_recommendations = null`)"
+            else "N/A"
         )
         official_total_str = (
             str(self.total_official_recommendations)
             if self.total_official_recommendations is not None
-            else "`null` (blocked on CIS WorkBench PDF)"
+            else "`null` (unavailable)"
+        )
+        official_summary_note = (
+            d1["notes"]
+            if d1["available"]
+            else f"Official coverage unavailable: {d1['notes']}"
         )
 
         official_missing_cnt = (
@@ -181,7 +200,7 @@ class BenchmarkCoverageReport(BaseModel):
             "|---|---:|---|",
             (
                 f"| Total Official Recommendations | {official_total_str} "
-                "| Authoritative CIS v2.0.0 PDF required |"
+                f"| {official_summary_note} |"
             ),
             f"| Total Catalog Rules | {self.total_catalog_rules} | Unique rules in catalog |",
             (
@@ -384,14 +403,14 @@ class BenchmarkCoverageReport(BaseModel):
         official_str = (
             str(details.official_total_recommendations)
             if details.official_total_recommendations is not None
-            else "`null` (unavailable due to gated CIS WorkBench PDF)"
+            else "`null` (unavailable)"
         )
         official_cov_str = (
             f"{details.official_coverage_percentage}% "
             f"({details.official_matched_count}/{details.official_total_recommendations})"
             if details.official_coverage_status == "available"
             and details.official_coverage_percentage is not None
-            else "N/A (official CIS ID set unavailable or invalidated)"
+            else f"N/A ({details.official_verification_blocker})"
         )
         lines = [
             f"# Missing Rules & Gap Report: {self.benchmark_id} v{self.benchmark_version}",
@@ -496,6 +515,10 @@ class CoverageAnalyzer:
         schemas_dir: str | Path | None = None,
         official_cis_ids: Sequence[str] | None = None,
         official_benchmark_version: str | None = None,
+        official_benchmark_id: str | None = None,
+        official_source: str | None = None,
+        official_baseline_complete: bool = False,
+        official_baseline: OfficialBaselineInput | dict[str, Any] | None = None,
     ) -> BenchmarkCoverageReport:
         """Compute all 7 coverage dimensions and required summary metrics."""
         loaded_bm: LoadedBenchmark | None = None
@@ -539,6 +562,27 @@ class CoverageAnalyzer:
         elif entry.manifest and entry.manifest.official_total_rules is not None:
             official_total = entry.manifest.official_total_rules
 
+        baseline_total_conflict = False
+        if official_baseline is not None:
+            parsed_baseline = (
+                official_baseline
+                if isinstance(official_baseline, OfficialBaselineInput)
+                else OfficialBaselineInput.model_validate(official_baseline)
+            )
+            official_cis_ids = parsed_baseline.official_cis_ids
+            official_source = parsed_baseline.source
+            official_benchmark_version = parsed_baseline.benchmark_version
+            official_benchmark_id = parsed_baseline.benchmark_id
+            official_baseline_complete = parsed_baseline.complete_benchmark_coverage
+            if parsed_baseline.official_total_recommendations is not None:
+                if (
+                    official_total is not None
+                    and official_total != parsed_baseline.official_total_recommendations
+                ):
+                    baseline_total_conflict = True
+                else:
+                    official_total = parsed_baseline.official_total_recommendations
+
         manifest_uids = (
             [m.rule_uid for m in entry.manifest.rules] if entry.manifest else []
         )
@@ -580,6 +624,7 @@ class CoverageAnalyzer:
         official_pct: float | None = None
         missing_vs_official: int | None = None
         official_status = "unavailable"
+        research_subset_comparison: dict[str, Any] | None = None
 
         dup_catalog_cis = [
             d for d in duplicate_ids if d.startswith(("cis_id:", "DUPLICATE_CIS_ID:"))
@@ -590,7 +635,7 @@ class CoverageAnalyzer:
                 official_notes = (
                     f"Official Benchmark coverage percentage is unavailable: "
                     f"official_total_recommendations={official_total} is recorded without "
-                    "a complete official CIS ID set (file-count division is omitted)."
+                    "a verified official CIS ID set (file-count division is omitted)."
                 )
                 blocker_note = (
                     f"official_total_recommendations ({official_total}) is present without "
@@ -613,7 +658,17 @@ class CoverageAnalyzer:
             dup_official_ids = sorted(
                 cid for cid, cnt in official_id_counts.items() if cnt > 1
             )
-            if dup_official_ids:
+            has_source = isinstance(official_source, str) and bool(official_source.strip())
+            has_version = isinstance(official_benchmark_version, str) and bool(
+                official_benchmark_version.strip()
+            )
+            if baseline_total_conflict:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: baseline "
+                    "official_total_recommendations conflicts with catalog metadata/manifest."
+                )
+                blocker_note = official_notes
+            elif dup_official_ids:
                 for cid in dup_official_ids:
                     marker = f"official_cis_id:{cid} (x{official_id_counts[cid]})"
                     if marker not in duplicate_ids:
@@ -624,9 +679,16 @@ class CoverageAnalyzer:
                 )
                 blocker_note = official_notes
             elif (
-                official_benchmark_version is not None
-                and official_benchmark_version != entry.benchmark_version
+                official_benchmark_id is not None
+                and official_benchmark_id.strip()
+                and official_benchmark_id != entry.benchmark_id
             ):
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: official benchmark_id "
+                    f"{official_benchmark_id!r} does not match catalog {entry.benchmark_id!r}."
+                )
+                blocker_note = official_notes
+            elif has_version and official_benchmark_version != entry.benchmark_version:
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: official version "
                     f"{official_benchmark_version!r} does not match catalog benchmark version "
@@ -639,17 +701,48 @@ class CoverageAnalyzer:
                     "baseline is empty (0 recommendations)."
                 )
                 blocker_note = official_notes
+            elif dup_catalog_cis:
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: duplicate CIS IDs "
+                    "detected in catalog before ID-set matching."
+                )
+                blocker_note = official_notes
+            elif not has_source or not official_baseline_complete or not has_version:
+                # Subset or unverified ID list: record as research subset only, NOT official %
+                subset_set = set(official_cis_ids)
+                catalog_set = {r.cis_id for r in rules}
+                subset_matched = catalog_set & subset_set
+                research_subset_comparison = {
+                    "is_official_coverage": False,
+                    "source": official_source or None,
+                    "benchmark_version": official_benchmark_version or None,
+                    "complete_benchmark_coverage": official_baseline_complete,
+                    "subset_ids_count": len(subset_set),
+                    "matched_rules": len(subset_matched),
+                    "subset_match_percentage": _pct(len(subset_matched), len(subset_set)),
+                    "missing_from_catalog": sorted(
+                        subset_set - catalog_set, key=cis_id_sort_key
+                    ),
+                    "catalog_only_rules_count": len(catalog_set - subset_set),
+                }
+                missing_reqs: list[str] = []
+                if not has_source:
+                    missing_reqs.append("verified source attribution")
+                if not has_version:
+                    missing_reqs.append("benchmark_version")
+                if not official_baseline_complete:
+                    missing_reqs.append("complete-benchmark confirmation")
+                official_notes = (
+                    "Official Benchmark coverage percentage is unavailable: supplied ID set "
+                    f"lacks {', '.join(missing_reqs)} (recorded under research_subset_comparison "
+                    "only)."
+                )
+                blocker_note = official_notes
             elif official_total is not None and official_total != len(official_cis_ids):
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: "
                     f"official_total_recommendations={official_total} conflicts with "
                     f"len(official_cis_ids)={len(official_cis_ids)}."
-                )
-                blocker_note = official_notes
-            elif dup_catalog_cis:
-                official_notes = (
-                    "Official Benchmark coverage percentage is unavailable: duplicate CIS IDs "
-                    "detected in catalog before ID-set matching."
                 )
                 blocker_note = official_notes
             else:
@@ -669,8 +762,8 @@ class CoverageAnalyzer:
                 official_status = "available"
                 official_notes = (
                     f"Catalog matches {official_matched_count} of {official_total} official "
-                    f"CIS recommendation IDs ({official_pct}%); missing={missing_vs_official}, "
-                    f"extra={len(official_extra_ids)}."
+                    f"CIS recommendation IDs ({official_pct}%; source={official_source!r}); "
+                    f"missing={missing_vs_official}, extra={len(official_extra_ids)}."
                 )
                 blocker_note = official_notes
 
@@ -919,6 +1012,7 @@ class CoverageAnalyzer:
             rules_blocked_by_licensing=restricted_verbatim,
             restricted_verbatim_content_rules=restricted_verbatim,
             licensing_blocker_notes=licensing_notes,
+            research_subset_comparison=research_subset_comparison,
             dimensions=dimensions,
             profile_coverage=profile_entries,
             section_breakdown=section_breakdown,

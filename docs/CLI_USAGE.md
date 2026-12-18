@@ -198,8 +198,9 @@ cis-catalog validate [OPTIONS]
 
 **Options**:
 - `--path PATH` — Path to a specific benchmark directory or catalog root (defaults to `--catalog-root`).
+- `--release` — Flag; enforce full release acceptance (`manifest.yaml`/`manifest.yml` required with `manifest_status: COMPLETE`, 64-hex `sha256` per rule, two-way section/profile parity, and official approval policy).
 - `--strict-official` — Flag; explicitly assert `OFFICIALLY_VERIFIED` and `review_status: APPROVED` for any rule marked `APPROVED` (enforced by default per catalog policy).
-- `--allow-reference-approved` — Flag; legacy compatibility mode permitting `REFERENCE_VERIFIED` rules to carry `APPROVED` when schemas are omitted (cannot be combined with `--strict-official`).
+- `--allow-reference-approved` — Flag; legacy compatibility mode permitting `REFERENCE_VERIFIED` rules to carry `APPROVED` when schemas are omitted (cannot be combined with `--strict-official` or `--release`).
 - `--format [table|json|markdown]` — Output format (default: `table`). *Note: `table` prints up to 50 issue rows in the summary table; `json` and `markdown` emit the full report.*
 - `--catalog-root DIRECTORY`, `--schemas-dir DIRECTORY`, `-h, --help`
 
@@ -224,6 +225,7 @@ cis-catalog coverage [OPTIONS]
 - `--os TEXT` — Filter by OS distribution.
 - `--os-version TEXT` — Filter by OS version.
 - `--benchmark-version TEXT` — Filter by Benchmark version.
+- `--official-baseline PATH` — Optional path to a local YAML/JSON file with user-supplied official baseline metadata (`source`, `benchmark_version`, `complete_benchmark_coverage`, `official_cis_ids`). When omitted or incomplete, official benchmark coverage remains `null` / `N/A`.
 - `--format [table|markdown|json]` — Output format (default: `table`).
 - `--catalog-root DIRECTORY`, `--schemas-dir DIRECTORY`, `-h, --help`
 

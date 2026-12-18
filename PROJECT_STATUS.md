@@ -45,14 +45,14 @@
 | Source-Conflict Rules (`SOURCE_CONFLICT`) | `47` | Secondary NIST 800-53 R5 tag mismatches (`14.11%`); documented in `docs/SOURCE_CONFLICTS.md` |
 | Unverified / Needs Review Rules | `0` | `UNVERIFIED` + `NEEDS_REVIEW` |
 | Implemented Rules (YAML files on disk) | `333` | All rules at `implementation_status: VALIDATED` (`0` marked `APPROVED`) |
-| Validated Rules (`cis-catalog validate`) | `333` | `Validation: PASSED \| Files: 339 \| Rules: 333 \| Errors: 0 \| Warnings: 0` |
+| Validated Rules (`cis-catalog validate --release --strict-official`) | `333` | `Validation: PASSED \| Files: 339 \| Rules: 333 \| Errors: 0 \| Warnings: 0` |
 | Profile Resolution (`ProfileResolver`) | `4/4` | `level1-server` (`259`), `level1-workstation` (`249`), `level2-server` (`333`), `level2-workstation` (`331`), `0` warnings |
 | Rules With Authored `test_cases` | `330` | `99.1%` (`3` Manual rules lack `test_cases`: `1.1.1.11`, `1.2.1.1`, `1.2.2.1`) |
 | Tested Rules (Runtime `test_status == PASSING`) | `0` | All `333` rules remain `test_status: NOT_TESTED` pending downstream runtime engine execution |
 | Remaining Rules to Populate | `0` | All 7 sections populated |
 | Rules Awaiting Official Verification | `333` | Missing `OFFICIALLY_VERIFIED` status (`official_total_recommendations` is `null`) |
 | Rules Blocked by Licensing / Distribution | `0` | All `333` rules have `distributable: true`; `0` restricted verbatim rules |
-| Offline Test Suite (`pytest`) | `90 passed` | `.venv/bin/python -m pytest -v --cov=cis_catalog --cov-report=term-missing` (`43.87s`, `97%` coverage across `3134` stmts; `ruff` & `mypy` passing) |
+| Offline Test Suite (`pytest`) | `91 passed` | Clean Python `3.12.14` venv (`287.24s`, `97%` coverage across `3250` stmts; `ruff` & `mypy` passing with `types-PyYAML 6.0.12.20261217`; GitHub Actions pending push) |
 
 ---
 
@@ -63,9 +63,9 @@
 - **Phase 3 – Core Catalog Infrastructure:** Implemented `src/cis_catalog/` core (`models`, `loaders` with `StrictSafeLoader` and `resolve_safe_path`, `validators` with `SchemaValidator` and `CatalogValidator`, `registry` with `BenchmarkRegistry`, `ProfileResolver`, and `VersionManager`).
 - **Phase 4 – Rule Catalog Population:** Populated all **333** YAML rule files (`rules/section_1/`–`section_7/`), 4 profile YAML files, and synchronized `manifest.yaml` (`manifest_status: COMPLETE`, SHA-256 checksums, `0` errors, `0` warnings).
 - **Phase 5 – CLI and Reporting:** Implemented `exporters` (JSON/YAML/CSV/Markdown), `importers`, `reporting` (`CoverageAnalyzer`, `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter`), the 10-command `cis-catalog` CLI, and generated `reports/BENCHMARK_COVERAGE.md`, `reports/BENCHMARK_COVERAGE.json`, `reports/PROFILE_COVERAGE.md`, `reports/VALIDATION_REPORT.md`, and `reports/MISSING_RULES.md`.
-- **Phase 6 – Testing and Quality Assurance:** Implemented unit, schema, catalog, integration, regression, and security test suites across `tests/` (`90 passed in 43.87s`, `97%` coverage; `ruff check src tests` and `mypy --warn-unused-ignores src/cis_catalog` passed with `0` errors; documented in `reports/TEST_REPORT.md`).
+- **Phase 6 – Testing and Quality Assurance:** Implemented unit, schema, catalog, integration, regression, and security test suites across `tests/` (`91 passed in 287.24s`, `97%` coverage in clean Python `3.12.14` venv; `ruff check src tests` and `mypy --warn-unused-ignores src/cis_catalog` passed with `0` errors; documented in `reports/TEST_REPORT.md`).
 - **Phase 7 – Final Review (Documentation & Final Report):** Updated `README.md`, `docs/CLI_USAGE.md`, `docs/`, `docs/vi/`, `CHANGELOG.md`, `PROJECT_STATUS.md`, regenerated `reports/*.md` & `reports/BENCHMARK_COVERAGE.json`, and updated `reports/TEST_REPORT.md` and `reports/FINAL_DEVELOPMENT_REPORT.md`.
-- **Phase 1 & Cross-Phase Audit Remediation (Groups A, B, C):** Resolved wording contradictions (`286 REFERENCE_VERIFIED` + `47 SOURCE_CONFLICT`), completed NIST conflict notes on all 21 remaining conflict rules + manifest SHA-256 sync, enforced full manifest schema/parity/SHA-256 validation, fixed official ID-set coverage math & separated licensing vs verification counts, unified `APPROVED` policy across schema/validator/CLI/CI/docs/fixtures, removed 3 `unused-ignore` annotations in `yaml_loader.py`, and converted 94 `file:///` Markdown links to relative paths.
+- **Phase 1 & Cross-Phase Audit Remediation (Groups A–C & Post-`c12b102` Fixes):** Resolved wording contradictions (`286 REFERENCE_VERIFIED` + `47 SOURCE_CONFLICT`), completed NIST conflict notes on all 21 remaining conflict rules with genuine UTC timestamps (`2026-12-17T20:05:00Z`) + manifest SHA-256 sync, removed redundant `cast` on `loader.dispose()` in `yaml_loader.py` for `types-PyYAML 6.0.12.20261217`, enforced release acceptance (`--release` requiring `manifest.yaml`/`yml`, `COMPLETE` status, `sha256` checksums, two-way section/profile parity), required source/version/completeness confirmation for official coverage (separating `research_subset_comparison` and adding `--official-baseline`), unified `APPROVED` policy, and converted 94 `file:///` Markdown links to relative paths.
 
 ---
 

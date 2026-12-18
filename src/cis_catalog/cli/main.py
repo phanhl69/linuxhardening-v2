@@ -14,7 +14,7 @@ from rich.table import Table
 
 from cis_catalog.exporters import SUPPORTED_EXPORT_FORMATS, export_payload, export_rules
 from cis_catalog.loaders.catalog_loader import CatalogLoader
-from cis_catalog.loaders.yaml_loader import PathTraversalError, YAMLLoadError
+from cis_catalog.loaders.yaml_loader import PathTraversalError, YAMLLoadError, load_yaml_file
 from cis_catalog.models.enums import (
     AssessmentType,
     ImplementationStatus,
@@ -28,6 +28,7 @@ from cis_catalog.registry.version_manager import BenchmarkDiffReport
 from cis_catalog.reporting import (
     CoverageAnalyzer,
     DiffReporter,
+    OfficialBaselineInput,
     StatisticsAnalyzer,
     ValidationReporter,
 )
@@ -654,6 +655,15 @@ def search_cmd(
     help="Path to benchmark directory or catalog root (defaults to --catalog-root).",
 )
 @click.option(
+    "--release",
+    is_flag=True,
+    default=False,
+    help=(
+        "Enforce full release acceptance: require manifest.yaml/yml with COMPLETE status, "
+        "SHA-256 checksums, two-way section/profile parity, and official approval rules."
+    ),
+)
+@click.option(
     "--strict-official",
     is_flag=True,
     default=False,
@@ -684,6 +694,7 @@ def search_cmd(
 def validate_cmd(
     ctx: click.Context,
     target_path: str | None,
+    release: bool,
     strict_official: bool,
     allow_reference_approved: bool,
     fmt: str,
@@ -691,9 +702,9 @@ def validate_cmd(
     schemas_dir: str | None,
 ) -> None:
     """Validate JSON schemas, metadata, profiles, dependencies, and catalog invariants."""
-    if strict_official and allow_reference_approved:
+    if (strict_official or release) and allow_reference_approved:
         raise _ExitCodeError(
-            "Cannot combine --strict-official with --allow-reference-approved.",
+            "Cannot combine --strict-official/--release with --allow-reference-approved.",
             exit_code=2,
         )
     cat_root, schemas_path = _resolve_paths(ctx, catalog_root, schemas_dir)
@@ -701,10 +712,11 @@ def validate_cmd(
     if not target.exists():
         raise _ExitCodeError(f"Validation target path not found: {target}", exit_code=2)
 
-    require_official = True if strict_official else not allow_reference_approved
+    require_official = True if (strict_official or release) else not allow_reference_approved
     validator = CatalogValidator(
         schemas_dir=schemas_path,
         require_official_verification_for_approved=require_official,
+        require_complete_manifest=release,
     )
     try:
         report: ValidationReport = validator.validate_path(target)
@@ -754,6 +766,16 @@ def validate_cmd(
 @click.option("--os-version", default=None, help="Filter by OS version.")
 @click.option("--benchmark-version", default=None, help="Filter by Benchmark version.")
 @click.option(
+    "--official-baseline",
+    "official_baseline_path",
+    type=click.Path(exists=False, resolve_path=False),
+    default=None,
+    help=(
+        "Optional local YAML/JSON file containing user-supplied official CIS baseline "
+        "metadata and ID list."
+    ),
+)
+@click.option(
     "--format",
     "fmt",
     type=click.Choice(["table", "markdown", "json"], case_sensitive=False),
@@ -768,6 +790,7 @@ def coverage_cmd(
     os_distribution: str | None,
     os_version: str | None,
     benchmark_version: str | None,
+    official_baseline_path: str | None,
     fmt: str,
     catalog_root: str | None,
     schemas_dir: str | None,
@@ -784,8 +807,26 @@ def coverage_cmd(
     if not entries:
         raise _ExitCodeError("No matching benchmarks found for coverage analysis.", exit_code=2)
 
+    baseline_obj: OfficialBaselineInput | None = None
+    if official_baseline_path is not None:
+        base_p = Path(official_baseline_path).resolve(strict=False)
+        if not base_p.exists() or not base_p.is_file():
+            raise _ExitCodeError(
+                f"Official baseline file not found: {official_baseline_path}", exit_code=2
+            )
+        try:
+            raw_baseline = load_yaml_file(base_p)
+            if not isinstance(raw_baseline, dict):
+                raise ValueError("Official baseline file must contain a YAML/JSON mapping")
+            baseline_obj = OfficialBaselineInput.model_validate(raw_baseline)
+        except (YAMLLoadError, ValueError, OSError) as exc:
+            raise _ExitCodeError(f"Failed to load official baseline: {exc}", exit_code=1) from exc
+
     analyzer = CoverageAnalyzer()
-    reports = [analyzer.analyze(entry, schemas_dir=schemas_path) for entry in entries]
+    reports = [
+        analyzer.analyze(entry, schemas_dir=schemas_path, official_baseline=baseline_obj)
+        for entry in entries
+    ]
 
     fmt_lower = fmt.lower()
     if fmt_lower == "json":

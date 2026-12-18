@@ -213,7 +213,7 @@ def load_yaml_string(
             column=mark.column + 1 if mark else None,
         ) from exc
     finally:
-        cast(Callable[[], None], loader.dispose)()
+        loader.dispose()
 
     _check_yaml_complexity(
         data,

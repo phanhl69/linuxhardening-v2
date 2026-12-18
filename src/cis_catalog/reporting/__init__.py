@@ -4,6 +4,7 @@ from cis_catalog.reporting.coverage import (
     BenchmarkCoverageReport,
     CoverageAnalyzer,
     MissingRulesDetails,
+    OfficialBaselineInput,
     ProfileCoverageEntry,
 )
 from cis_catalog.reporting.diff_report import DiffReporter
@@ -16,6 +17,7 @@ __all__ = [
     "CoverageAnalyzer",
     "DiffReporter",
     "MissingRulesDetails",
+    "OfficialBaselineInput",
     "ProfileCoverageEntry",
     "StatisticsAnalyzer",
     "ValidationReporter",

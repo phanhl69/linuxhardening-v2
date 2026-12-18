@@ -173,7 +173,8 @@ def test_coverage_analyzer_unverified_official_total_never_fabricates_percentage
     assert parsed_json["dimensions"]["official_benchmark_coverage"]["percentage"] is None
 
     md = report.to_markdown()
-    assert "N/A (`official_total_recommendations = null`)" in md
+    assert "**Official Benchmark Coverage**: N/A" in md
+    assert "official_total_recommendations is null" in md
     assert "1.1.1.2" not in md or "SOURCE_CONFLICT" in md
 
     prof_md = report.profile_coverage_markdown()
@@ -211,6 +212,7 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
     )
 
     # Without official_cis_ids, count-only official_total_recommendations must NOT fabricate %
+    # and Markdown must NOT print contradictory "official_total_recommendations = null"
     report_no_ids = CoverageAnalyzer().analyze(loaded)
     assert report_no_ids.total_official_recommendations == 4
     assert report_no_ids.total_catalog_rules == 2
@@ -220,8 +222,12 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
     assert report_no_ids.dimensions["official_benchmark_coverage"]["percentage"] is None
     assert report_no_ids.rules_awaiting_official_verification == 0
     assert report_no_ids.rules_blocked_by_licensing == 0
+    no_ids_md = report_no_ids.to_markdown()
+    assert "**Total Official Recommendations**: 4" in no_ids_md
+    assert "**Official Benchmark Coverage**: N/A" in no_ids_md
+    assert "official_total_recommendations = null" not in no_ids_md
 
-    # With complete official ID set (and no duplicates in catalog):
+    # Build clean 3-rule catalog without duplicate IDs
     clean_loaded = LoadedBenchmark(
         root_dir=tmp_path,
         metadata=BenchmarkMetadata(
@@ -242,11 +248,29 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
     clean_loaded.rule_records.append(
         RawRuleRecord(file_path=tmp_path / "r9.yaml", raw_data=r9_dict, rule=r9)
     )
+
+    # Subset-only ID list (no source or completeness confirmation) MUST NOT report 100% official
+    rep_subset = CoverageAnalyzer().analyze(
+        clean_loaded,
+        official_cis_ids=["1.1.1.1"],
+        official_benchmark_version="2.0.0",
+    )
+    assert rep_subset.dimensions["official_benchmark_coverage"]["available"] is False
+    assert rep_subset.dimensions["official_benchmark_coverage"]["percentage"] is None
+    assert rep_subset.research_subset_comparison is not None
+    assert rep_subset.research_subset_comparison["is_official_coverage"] is False
+    assert rep_subset.research_subset_comparison["subset_ids_count"] == 1
+    assert rep_subset.research_subset_comparison["subset_match_percentage"] == 100.0
+    assert "**Official Benchmark Coverage**: N/A" in rep_subset.to_markdown()
+
+    # Complete official ID set with source, version, and completeness confirmation:
     # Official {1.1.1.1, 1.1.1.2, 1.1.1.3} vs catalog {1.1.1.1, 1.1.1.2, 1.1.1.9} => 66.67%
     rep_set = CoverageAnalyzer().analyze(
         clean_loaded,
         official_cis_ids=["1.1.1.1", "1.1.1.2", "1.1.1.3"],
         official_benchmark_version="2.0.0",
+        official_source="CIS Official Mock PDF v2.0.0",
+        official_baseline_complete=True,
     )
     d1 = rep_set.dimensions["official_benchmark_coverage"]
     assert d1["available"] is True
@@ -260,16 +284,28 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
     assert "1.1.1.3" in missing_md
     assert "1.1.1.9" in missing_md
 
-    # Negative official ID-set guards: empty, zero, duplicates, total conflict, version mismatch
+    # Negative official ID-set guards: empty, duplicates, wrong version/benchmark, total conflict
     assert (
         CoverageAnalyzer()
-        .analyze(clean_loaded, official_cis_ids=[])
+        .analyze(
+            clean_loaded,
+            official_cis_ids=[],
+            official_benchmark_version="2.0.0",
+            official_source="CIS Official Mock PDF v2.0.0",
+            official_baseline_complete=True,
+        )
         .dimensions["official_benchmark_coverage"]["available"]
         is False
     )
     assert (
         CoverageAnalyzer()
-        .analyze(clean_loaded, official_cis_ids=["1.1.1.1", "1.1.1.1"])
+        .analyze(
+            clean_loaded,
+            official_cis_ids=["1.1.1.1", "1.1.1.1"],
+            official_benchmark_version="2.0.0",
+            official_source="CIS Official Mock PDF v2.0.0",
+            official_baseline_complete=True,
+        )
         .dimensions["official_benchmark_coverage"]["available"]
         is False
     )
@@ -279,13 +315,34 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
             clean_loaded,
             official_cis_ids=["1.1.1.1", "1.1.1.2"],
             official_benchmark_version="1.0.0",
+            official_source="CIS Official Mock PDF v1.0.0",
+            official_baseline_complete=True,
         )
         .dimensions["official_benchmark_coverage"]["available"]
         is False
     )
     assert (
         CoverageAnalyzer()
-        .analyze(loaded, official_cis_ids=["1.1.1.1", "1.1.1.2", "1.1.1.3", "1.1.1.4"])
+        .analyze(
+            clean_loaded,
+            official_cis_ids=["1.1.1.1", "1.1.1.2"],
+            official_benchmark_id="other_benchmark",
+            official_benchmark_version="2.0.0",
+            official_source="CIS Official Mock PDF v2.0.0",
+            official_baseline_complete=True,
+        )
+        .dimensions["official_benchmark_coverage"]["available"]
+        is False
+    )
+    assert (
+        CoverageAnalyzer()
+        .analyze(
+            loaded,
+            official_cis_ids=["1.1.1.1", "1.1.1.2", "1.1.1.3", "1.1.1.4"],
+            official_benchmark_version="2.0.0",
+            official_source="CIS Official Mock PDF v2.0.0",
+            official_baseline_complete=True,
+        )
         .dimensions["official_benchmark_coverage"]["available"]
         is False
     )
@@ -302,7 +359,11 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
         official_total=2,
     )
     rep_id_only = CoverageAnalyzer().analyze(
-        ref_entry, official_cis_ids=["1.1.1.1", "1.1.1.2"]
+        ref_entry,
+        official_cis_ids=["1.1.1.1", "1.1.1.2"],
+        official_benchmark_version="2.0.0",
+        official_source="CIS Official Mock PDF v2.0.0",
+        official_baseline_complete=True,
     )
     assert rep_id_only.dimensions["official_benchmark_coverage"]["percentage"] == 100.0
     assert rep_id_only.verified_rules == 0

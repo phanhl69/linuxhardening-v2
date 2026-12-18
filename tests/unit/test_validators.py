@@ -478,3 +478,86 @@ def test_validator_partial_vs_complete_manifest_parity(tmp_path: Path) -> None:
     rep_complete = CatalogValidator().validate_path(bm_dir)
     assert not rep_complete.valid
     assert "MANIFEST_DRIFT" in rep_complete.error_codes
+
+    # Inheritance-only profile (0 direct rules) is valid when declared consistently
+    inh_dir = _make_benchmark_dir(
+        tmp_path / "inh",
+        [("section_1/1_1_1_1.yaml", r1)],
+        metadata_overrides={
+            "sections": [{"section_id": "1", "title": "Initial Setup", "subsections": ["1.1.1"]}],
+            "profiles": ["level-1-server", "level-2-server"],
+        },
+    )
+    _write_yaml(
+        inh_dir / "profiles" / "level1_server.yaml",
+        {
+            "profile_id": "level-1-server",
+            "name": "Level 1 - Server",
+            "level": 1,
+            "target_environment": "server",
+        },
+    )
+    _write_yaml(
+        inh_dir / "profiles" / "level2_server.yaml",
+        {
+            "profile_id": "level-2-server",
+            "name": "Level 2 - Server",
+            "level": 2,
+            "target_environment": "server",
+            "inherits_from": ["level-1-server"],
+        },
+    )
+    import hashlib
+
+    r1_sha = hashlib.sha256(
+        (inh_dir / "rules" / "section_1" / "1_1_1_1.yaml").read_bytes()
+    ).hexdigest()
+    _write_yaml(
+        inh_dir / "manifest.yaml",
+        {
+            "schema_version": "1.0.0",
+            "document_type": "benchmark_manifest",
+            "benchmark_id": "cis_ubuntu_24_04_lts",
+            "benchmark_version": "2.0.0",
+            "os_family": "linux",
+            "os_distribution": "ubuntu",
+            "os_version": "24.04",
+            "manifest_status": "COMPLETE",
+            "verification_status": "REFERENCE_VERIFIED",
+            "official_total_rules": None,
+            "catalog_total_rules": 1,
+            "profiles": ["level-1-server", "level-2-server"],
+            "sections": [
+                {
+                    "section_id": "1",
+                    "title": "Initial Setup",
+                    "official_rule_count": None,
+                    "catalog_rule_count": 1,
+                }
+            ],
+            "rules": [
+                {
+                    "rule_uid": r1["rule_uid"],
+                    "cis_id": "1.1.1.1",
+                    "title": r1["title"],
+                    "section_id": "1",
+                    "subsection_id": "1.1.1",
+                    "file_path": "rules/section_1/1_1_1_1.yaml",
+                    "profiles": ["level-1-server", "level-2-server"],
+                    "assessment_type": "Automated",
+                    "verification_status": "REFERENCE_VERIFIED",
+                    "implementation_status": "VALIDATED",
+                    "sha256": r1_sha,
+                }
+            ],
+            "generated_at": "2026-12-18T00:00:00Z",
+        },
+    )
+    rep_inh = CatalogValidator(require_complete_manifest=True).validate_path(inh_dir)
+    assert rep_inh.valid, rep_inh.errors
+
+    # Release mode requires manifest.yaml/yml when absent
+    (inh_dir / "manifest.yaml").unlink()
+    rep_no_man = CatalogValidator(require_complete_manifest=True).validate_path(inh_dir)
+    assert not rep_no_man.valid
+    assert "MISSING_MANIFEST" in rep_no_man.error_codes

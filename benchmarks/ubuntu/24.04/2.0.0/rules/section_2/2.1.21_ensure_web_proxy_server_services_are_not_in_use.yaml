@@ -218,7 +218,7 @@ regression_cases: []
 test_status: NOT_TESTED
 last_tested_at: null
 created_at: '2026-12-17T18:30:00Z'
-updated_at: '2026-12-18T03:05:00Z'
+updated_at: '2026-12-17T20:05:00Z'
 introduced_in: 2.0.0
 modified_in: null
 deprecated_in: null
@@ -234,7 +234,7 @@ change_history:
   summary: 'Authored validated CIS Ubuntu 24.04 LTS v2.0.0 rule specification from reference implementations (SOURCE_CONFLICT
     flagged due to NIST 800-53 R5 mismatch: CIS=[''CM-7''] vs Audit=[''CM-6'', ''CM-7'']).'
 - version: 2.0.0
-  date: '2026-12-18'
+  date: '2026-12-17'
   author: CIS Benchmark Master Rule Catalog Team
   change_type: updated
   summary: Recorded complete UBUNTU24-CIS and UBUNTU24-CIS-Audit NIST 800-53 Rev 5 tag conflict details for 2.1.21 in references[].notes.

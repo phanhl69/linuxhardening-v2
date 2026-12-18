@@ -394,7 +394,28 @@
           "type": "string",
           "format": "date-time"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "manifest_status": { "const": "COMPLETE" }
+            },
+            "required": ["manifest_status"]
+          },
+          "then": {
+            "required": ["profiles"],
+            "properties": {
+              "profiles": { "minItems": 1 },
+              "rules": {
+                "items": {
+                  "required": ["sha256"]
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

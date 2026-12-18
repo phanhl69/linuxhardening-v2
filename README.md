@@ -250,7 +250,7 @@ pytest -m security
 pytest -m regression
 ```
 
-Latest verified run: **`90 passed`** (`97%` coverage) across `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, and `tests/regression/` (`ruff` and `mypy --strict` are also configured in [pyproject.toml](pyproject.toml) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+Latest verified run: **`91 passed`** (`97%` coverage across `3250` statements in clean Python `3.12.14` venv) across `tests/unit/`, `tests/schema/`, `tests/catalog/`, `tests/integration/`, and `tests/regression/` (`ruff` and `mypy --strict` are also configured in [pyproject.toml](pyproject.toml) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ---
 

@@ -3,7 +3,7 @@
   "benchmark_version": "2.0.0",
   "os_distribution": "ubuntu",
   "os_version": "24.04",
-  "generated_at": "2026-12-17T20:12:01Z",
+  "generated_at": "2026-12-17T20:31:30Z",
   "total_official_recommendations": null,
   "total_catalog_rules": 333,
   "verified_rules": 0,
@@ -91,6 +91,7 @@
   "rules_blocked_by_licensing": 0,
   "restricted_verbatim_content_rules": 0,
   "licensing_blocker_notes": "333 rules awaiting official CIS v2.0.0 PDF verification; 0 rules blocked by licensing/distribution restrictions.",
+  "research_subset_comparison": null,
   "dimensions": {
     "official_benchmark_coverage": {
       "available": false,

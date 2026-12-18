@@ -10,8 +10,10 @@ from typing import Any
 
 import pytest
 import yaml
+from click.testing import CliRunner
 from tests.conftest import REPO_ROOT, SCHEMAS_DIR
 
+from cis_catalog.cli import cli
 from cis_catalog.loaders import CatalogLoader
 from cis_catalog.models import AssessmentType, ImplementationStatus, VerificationStatus
 from cis_catalog.registry import BenchmarkRegistry, ProfileResolver
@@ -357,4 +359,117 @@ def test_ubuntu_24_04_manifest_mutations_caught_without_modifying_files(tmp_path
     assert any(
         "manifest_status" in e.field_path or "manifest_status" in e.message
         for e in rep_stat.errors
+    )
+
+
+def test_ubuntu_24_04_release_missing_data_mutations_rejected(tmp_path: Path) -> None:
+    release_validator = CatalogValidator(
+        schemas_dir=SCHEMAS_DIR,
+        require_official_verification_for_approved=True,
+        require_complete_manifest=True,
+    )
+    runner = CliRunner()
+
+    # Original catalog passes release validation via API and CLI
+    assert release_validator.validate_path(UBUNTU_24_04_DIR).valid is True
+    res_orig = runner.invoke(
+        cli,
+        [
+            "validate",
+            "--path",
+            str(UBUNTU_24_04_DIR),
+            "--schemas-dir",
+            str(SCHEMAS_DIR),
+            "--release",
+            "--strict-official",
+        ],
+    )
+    assert res_orig.exit_code == 0, res_orig.output
+
+    def _copy_fresh(name: str) -> Path:
+        dst = tmp_path / name / "ubuntu" / "24.04" / "2.0.0"
+        shutil.copytree(UBUNTU_24_04_DIR, dst)
+        return dst
+
+    # 1. Remove manifest.yaml completely -> rejected in release mode
+    dst_nom = _copy_fresh("no_manifest")
+    (dst_nom / "manifest.yaml").unlink()
+    rep_nom = release_validator.validate_path(dst_nom)
+    assert not rep_nom.valid
+    assert "MISSING_MANIFEST" in rep_nom.error_codes
+    res_nom = runner.invoke(
+        cli,
+        [
+            "validate",
+            "--path",
+            str(dst_nom),
+            "--schemas-dir",
+            str(SCHEMAS_DIR),
+            "--release",
+            "--strict-official",
+        ],
+    )
+    assert res_nom.exit_code == 1
+
+    # Also verify manifest.yml is supported if manifest.yaml is renamed to manifest.yml
+    dst_yml = _copy_fresh("manifest_yml")
+    (dst_yml / "manifest.yaml").rename(dst_yml / "manifest.yml")
+    assert release_validator.validate_path(dst_yml).valid is True
+
+    # 2. Remove sha256 from first manifest entry -> missing checksum with UID and path
+    dst_nosha = _copy_fresh("no_sha256")
+    m_nosha_path = dst_nosha / "manifest.yaml"
+    m_nosha = yaml.safe_load(m_nosha_path.read_text(encoding="utf-8"))
+    removed_file = m_nosha["rules"][0]["file_path"]
+    removed_uid = m_nosha["rules"][0]["rule_uid"]
+    m_nosha["rules"][0].pop("sha256", None)
+    m_nosha_path.write_text(yaml.safe_dump(m_nosha, sort_keys=False), encoding="utf-8")
+
+    rep_nosha = release_validator.validate_path(dst_nosha)
+    assert not rep_nosha.valid
+    assert "MANIFEST_MISSING_CHECKSUM" in rep_nosha.error_codes
+    chk_err = next(e for e in rep_nosha.errors if e.code == "MANIFEST_MISSING_CHECKSUM")
+    assert removed_file in chk_err.file_path
+    assert chk_err.rule_uid == removed_uid
+    res_nosha = runner.invoke(
+        cli,
+        [
+            "validate",
+            "--path",
+            str(dst_nosha),
+            "--schemas-dir",
+            str(SCHEMAS_DIR),
+            "--release",
+        ],
+    )
+    assert res_nosha.exit_code == 1
+
+    # 3. Remove Section 7 from manifest.sections (keeping 23 rules) -> Section 7 missing
+    dst_nosec = _copy_fresh("no_sec7")
+    m_nosec_path = dst_nosec / "manifest.yaml"
+    m_nosec = yaml.safe_load(m_nosec_path.read_text(encoding="utf-8"))
+    m_nosec["sections"] = [s for s in m_nosec["sections"] if str(s["section_id"]) != "7"]
+    m_nosec_path.write_text(yaml.safe_dump(m_nosec, sort_keys=False), encoding="utf-8")
+
+    rep_nosec = release_validator.validate_path(dst_nosec)
+    assert not rep_nosec.valid
+    assert "MANIFEST_DRIFT" in rep_nosec.error_codes
+    assert any(
+        "Section '7'" in e.message and "manifest.sections" in e.message
+        for e in rep_nosec.errors
+    )
+
+    # 4. Remove level2-workstation from manifest.profiles -> missing profile reported
+    dst_noprof = _copy_fresh("no_prof")
+    m_noprof_path = dst_noprof / "manifest.yaml"
+    m_noprof = yaml.safe_load(m_noprof_path.read_text(encoding="utf-8"))
+    m_noprof["profiles"] = [p for p in m_noprof["profiles"] if p != "level2-workstation"]
+    m_noprof_path.write_text(yaml.safe_dump(m_noprof, sort_keys=False), encoding="utf-8")
+
+    rep_noprof = release_validator.validate_path(dst_noprof)
+    assert not rep_noprof.valid
+    assert "MANIFEST_DRIFT" in rep_noprof.error_codes
+    assert any(
+        "level2-workstation" in e.message and "manifest.profiles" in e.message
+        for e in rep_noprof.errors
     )

@@ -1,9 +1,9 @@
 # Benchmark Coverage Report: cis-ubuntu-24.04-lts v2.0.0
 
 - **Operating System**: `ubuntu 24.04`
-- **Generated At**: `2026-12-17T20:12:01Z`
-- **Total Official Recommendations**: `null` (blocked on CIS WorkBench PDF)
-- **Official Benchmark Coverage**: N/A (`official_total_recommendations = null`)
+- **Generated At**: `2026-12-17T20:31:30Z`
+- **Total Official Recommendations**: `null` (unavailable)
+- **Official Benchmark Coverage**: N/A
 
 > **Honesty & Licensing Note**: official_total_recommendations is null: official CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0 PDF/XML is gated behind CIS WorkBench authentication (CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted.
 
@@ -11,7 +11,7 @@
 
 | Metric | Value | Notes |
 |---|---:|---|
-| Total Official Recommendations | `null` (blocked on CIS WorkBench PDF) | Authoritative CIS v2.0.0 PDF required |
+| Total Official Recommendations | `null` (unavailable) | Official coverage unavailable: Official Benchmark coverage percentage is unavailable because official_total_recommendations is null (CIS WorkBench PDF requires authentication). |
 | Total Catalog Rules | 333 | Unique rules in catalog |
 | Officially Verified Rules (`OFFICIALLY_VERIFIED`) | 0 | Requires licensed CIS v2.0.0 PDF/XML |
 | Reference Verified Rules (`REFERENCE_VERIFIED`) | 286 | Cross-verified across MIT reference sources |
@@ -31,9 +31,9 @@
 
 ### 1. Official Benchmark Coverage
 - **Status**: `unavailable`
-- **Official Total**: `null` (blocked on CIS WorkBench PDF)
+- **Official Total**: `null` (unavailable)
 - **Catalog Rules**: 333
-- **Coverage Percentage**: N/A (`official_total_recommendations = null`)
+- **Coverage Percentage**: N/A
 - **Notes**: Official Benchmark coverage percentage is unavailable because official_total_recommendations is null (CIS WorkBench PDF requires authentication).
 
 ### 2. Verified Rule Coverage

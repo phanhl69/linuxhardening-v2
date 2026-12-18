@@ -42,6 +42,6 @@ jobs:
         run: |
           pytest --cov=cis_catalog --cov-report=term-missing
 
-      - name: Validate full rule catalog (strict official policy)
+      - name: Validate full rule catalog (release acceptance & strict official policy)
         run: |
-          cis-catalog validate --strict-official
+          cis-catalog validate --release --strict-official
