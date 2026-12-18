@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -71,6 +73,76 @@ class ProfileCoverageEntry(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
+CIS_ID_PATTERN = re.compile(r"^\d+(?:\.\d+)+$")
+
+
+@dataclass(frozen=True)
+class OfficialCisIdValidationResult:
+    """Validated and whitespace-normalized official CIS ID list check outcome."""
+
+    normalized_ids: list[str]
+    invalid_entries: list[str]
+    duplicate_entries: list[str]
+    whitespace_normalized: bool = False
+
+    @property
+    def is_valid(self) -> bool:
+        """Return True only when all elements are valid CIS IDs without duplicates."""
+        return not self.invalid_entries and not self.duplicate_entries
+
+
+def validate_official_cis_ids(
+    official_cis_ids: Sequence[Any],
+) -> OfficialCisIdValidationResult:
+    """Validate types, strip outer whitespace, enforce schema cis_id syntax, and check dupes."""
+    if isinstance(official_cis_ids, (str, bytes)) or not isinstance(official_cis_ids, Sequence):
+        return OfficialCisIdValidationResult(
+            normalized_ids=[],
+            invalid_entries=[
+                "official_cis_ids must be a list/sequence of CIS ID strings, "
+                f"got {type(official_cis_ids).__name__}"
+            ],
+            duplicate_entries=[],
+        )
+
+    normalized_ids: list[str] = []
+    invalid_entries: list[str] = []
+    positions_by_id: dict[str, list[int]] = {}
+    whitespace_normalized = False
+
+    for idx, raw_item in enumerate(official_cis_ids):
+        if not isinstance(raw_item, str):
+            invalid_entries.append(
+                f"index {idx}: {raw_item!r} (expected str, got {type(raw_item).__name__})"
+            )
+            continue
+        norm = raw_item.strip()
+        if norm != raw_item:
+            whitespace_normalized = True
+        if not norm:
+            invalid_entries.append(f"index {idx}: {raw_item!r} (empty/blank CIS ID)")
+            continue
+        if not CIS_ID_PATTERN.fullmatch(norm):
+            invalid_entries.append(
+                f"index {idx}: {raw_item!r} (does not match cis_id pattern ^\\d+(?:\\.\\d+)+$)"
+            )
+            continue
+        normalized_ids.append(norm)
+        positions_by_id.setdefault(norm, []).append(idx)
+
+    duplicate_entries = [
+        f"{cid!r} at indices {indices}"
+        for cid, indices in positions_by_id.items()
+        if len(indices) > 1
+    ]
+    return OfficialCisIdValidationResult(
+        normalized_ids=normalized_ids,
+        invalid_entries=invalid_entries,
+        duplicate_entries=duplicate_entries,
+        whitespace_normalized=whitespace_normalized,
+    )
+
+
 class OfficialBaselineInput(BaseModel):
     """User-supplied local official CIS ID baseline metadata for coverage comparison."""
 
@@ -81,7 +153,11 @@ class OfficialBaselineInput(BaseModel):
     benchmark_version: str = ""
     complete_benchmark_coverage: bool = False
     official_total_recommendations: int | None = Field(default=None, ge=0)
-    official_cis_ids: list[str] = Field(default_factory=list)
+    official_cis_ids: list[Any] = Field(default_factory=list)
+
+    def validate_cis_ids(self) -> OfficialCisIdValidationResult:
+        """Validate and normalize ``official_cis_ids`` using the shared helper."""
+        return validate_official_cis_ids(self.official_cis_ids)
 
 
 class MissingRulesDetails(BaseModel):
@@ -601,12 +677,14 @@ class CoverageAnalyzer:
             catalog_official_total = entry.manifest.official_total_rules
 
         supplied_official_total: int | None = None
+        id_check: OfficialCisIdValidationResult | None = None
         if official_baseline is not None:
             parsed_baseline = (
                 official_baseline
                 if isinstance(official_baseline, OfficialBaselineInput)
                 else OfficialBaselineInput.model_validate(official_baseline)
             )
+            id_check = parsed_baseline.validate_cis_ids()
             official_cis_ids = parsed_baseline.official_cis_ids
             official_source = parsed_baseline.source
             official_benchmark_version = parsed_baseline.benchmark_version
@@ -688,15 +766,9 @@ class CoverageAnalyzer:
                     "(CIS-WORKBENCH-AUTH-GATE). Percentage is intentionally omitted."
                 )
         else:
-            official_id_counts = Counter(official_cis_ids)
-            dup_official_ids = sorted(
-                cid for cid, cnt in official_id_counts.items() if cnt > 1
-            )
-            blank_official_ids = [
-                idx
-                for idx, cid in enumerate(official_cis_ids)
-                if not isinstance(cid, str) or not cid.strip()
-            ]
+            if id_check is None:
+                id_check = validate_official_cis_ids(official_cis_ids)
+            normalized_ids = id_check.normalized_ids
             has_benchmark_id = isinstance(official_benchmark_id, str) and bool(
                 official_benchmark_id.strip()
             )
@@ -735,20 +807,23 @@ class CoverageAnalyzer:
                     f"baseline is empty (0 recommendations).{rejected_total_note}"
                 )
                 blocker_note = official_notes
-            elif blank_official_ids:
+            elif id_check.invalid_entries:
                 official_notes = (
-                    "Official Benchmark coverage percentage is unavailable: blank CIS ID entries "
-                    f"detected in official_cis_ids.{rejected_total_note}"
+                    "Official Benchmark coverage percentage is unavailable: invalid CIS ID "
+                    f"entries in official_cis_ids ({'; '.join(id_check.invalid_entries)})."
+                    f"{rejected_total_note}"
                 )
                 blocker_note = official_notes
-            elif dup_official_ids:
-                for cid in dup_official_ids:
-                    marker = f"official_cis_id:{cid} (x{official_id_counts[cid]})"
-                    if marker not in duplicate_ids:
-                        duplicate_ids.append(marker)
+            elif id_check.duplicate_entries:
+                norm_hint = (
+                    " after trimming outer whitespace"
+                    if id_check.whitespace_normalized
+                    else ""
+                )
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: duplicate IDs "
-                    f"detected in official_cis_ids ({dup_official_ids}).{rejected_total_note}"
+                    f"detected in official_cis_ids{norm_hint} "
+                    f"({'; '.join(id_check.duplicate_entries)}).{rejected_total_note}"
                 )
                 blocker_note = official_notes
             elif dup_catalog_cis:
@@ -764,7 +839,7 @@ class CoverageAnalyzer:
                 or not has_version
             ):
                 # Missing identity, provenance, or completeness: record as research subset only
-                subset_set = set(official_cis_ids)
+                subset_set = set(normalized_ids)
                 catalog_set = {r.cis_id for r in rules}
                 subset_matched = catalog_set & subset_set
                 research_subset_comparison = {
@@ -821,27 +896,27 @@ class CoverageAnalyzer:
                 blocker_note = official_notes
             elif (
                 catalog_official_total is not None
-                and catalog_official_total != len(official_cis_ids)
+                and catalog_official_total != len(normalized_ids)
             ):
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: "
                     f"catalog official_total_recommendations={catalog_official_total} conflicts "
-                    f"with len(official_cis_ids)={len(official_cis_ids)}.{rejected_total_note}"
+                    f"with len(official_cis_ids)={len(normalized_ids)}.{rejected_total_note}"
                 )
                 blocker_note = official_notes
             elif (
                 supplied_official_total is not None
-                and supplied_official_total != len(official_cis_ids)
+                and supplied_official_total != len(normalized_ids)
             ):
                 official_notes = (
                     "Official Benchmark coverage percentage is unavailable: "
                     f"supplied official_total_recommendations={supplied_official_total} conflicts "
-                    f"with len(official_cis_ids)={len(official_cis_ids)} "
+                    f"with len(official_cis_ids)={len(normalized_ids)} "
                     "(ignored for official metrics)."
                 )
                 blocker_note = official_notes
             else:
-                official_set = set(official_cis_ids)
+                official_set = set(normalized_ids)
                 catalog_set = {r.cis_id for r in rules}
                 matched_ids = catalog_set & official_set
                 official_missing_ids = sorted(

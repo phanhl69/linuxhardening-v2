@@ -225,7 +225,7 @@ cis-catalog coverage [OPTIONS]
 - `--os TEXT` — Filter by OS distribution.
 - `--os-version TEXT` — Filter by OS version.
 - `--benchmark-version TEXT` — Filter by Benchmark version.
-- `--official-baseline PATH` — Optional path to a local YAML/JSON file with user-supplied official baseline metadata (`source`, non-empty matching `benchmark_id`, matching `benchmark_version`, `complete_benchmark_coverage: true`, non-empty duplicate-free `official_cis_ids`, and optional consistent `official_total_recommendations`). When omitted or rejected (missing/mismatched `benchmark_id`, version mismatch, missing `source`, incomplete confirmation, duplicate IDs, or total conflict), official benchmark coverage remains `N/A`, official totals preserve only verified catalog/manifest values (or `null`), and rejected external totals are never adopted into official metrics.
+- `--official-baseline PATH` — Optional path to a local YAML/JSON file with user-supplied official baseline metadata (`source`, non-empty matching `benchmark_id`, matching `benchmark_version`, `complete_benchmark_coverage: true`, non-empty duplicate-free `official_cis_ids`, and optional consistent `official_total_recommendations`). Every item in `official_cis_ids` must be a `str`; outer whitespace is stripped, and the normalized value must match the schema `cis_id` pattern `^\d+(?:\.\d+)+$` (no blank elements, invalid syntax, or duplicates after whitespace trimming). When omitted or rejected, official benchmark coverage remains `N/A`, official totals preserve only verified catalog/manifest values (or `null`), catalog `duplicate_rules` stays unaffected by external baseline mistakes, and rejected external totals are never adopted into official metrics.
 - `--format [table|markdown|json]` — Output format (default: `table`).
 - `--catalog-root DIRECTORY`, `--schemas-dir DIRECTORY`, `-h, --help`
 
@@ -238,10 +238,10 @@ cis-catalog coverage --os ubuntu --os-version 24.04 --benchmark-version 2.0.0 \
   --official-baseline /tmp/official_baseline.yaml --format markdown
 ```
 
-Example local `--official-baseline` YAML structure (keep authorized CIS baseline files local and out of Git):
+Example **synthetic** local `--official-baseline` YAML structure (synthetic sample IDs for format illustration only — **not** real official CIS benchmark data; keep any authorized CIS baseline files local and out of Git):
 
 ```yaml
-source: "Authorized CIS Ubuntu Linux 24.04 LTS Benchmark v2.0.0"
+source: "Synthetic example only (replace locally with authorized CIS source)"
 benchmark_id: "cis-ubuntu-24.04-lts"
 benchmark_version: "2.0.0"
 complete_benchmark_coverage: true

@@ -1353,6 +1353,142 @@ def test_cli_table_outputs_and_error_branches(
     assert "N/A / N/A / N/A" in res_keep5_tbl.output
     assert "other_benchmark" in res_keep5_tbl.output
 
+    # Invalid ID formats & whitespace-normalized duplicates in --official-baseline YAML/JSON
+    for bad_ids, note_token in (
+        (["1.1.1.1", "1..2"], "1..2"),
+        (["1.1.1.1", "not-a-cis-id"], "not-a-cis-id"),
+        ([123, "1.1.1.1"], "index 0"),
+        (["1.1.1.1", "1.1.1.1 "], "[0, 1]"),
+        (["1.1.1.1", "1.1.1.1"], "[0, 1]"),
+    ):
+        bad_ids_file = tmp_path / "bad_ids_baseline.yaml"
+        bad_ids_file.write_text(
+            yaml.safe_dump(
+                {
+                    "source": "Synthetic fixture only",
+                    "benchmark_id": "cis-ubuntu-24.04-lts",
+                    "benchmark_version": "2.0.0",
+                    "complete_benchmark_coverage": True,
+                    "official_total_recommendations": 2,
+                    "official_cis_ids": bad_ids,
+                }
+            ),
+            encoding="utf-8",
+        )
+        res_bad_json = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(bad_ids_file),
+                "--format",
+                "json",
+            ],
+        )
+        assert res_bad_json.exit_code == 0, res_bad_json.output
+        bad_j = json.loads(res_bad_json.output)
+        assert bad_j["duplicate_rules"] == 0
+        assert bad_j["duplicate_rule_ids"] == []
+        assert bad_j["total_official_recommendations"] is None
+        assert bad_j["dimensions"]["official_benchmark_coverage"]["available"] is False
+        assert bad_j["dimensions"]["official_benchmark_coverage"]["percentage"] is None
+        assert bad_j["dimensions"]["official_benchmark_coverage"]["matched_rules"] is None
+        assert (
+            bad_j["dimensions"]["official_benchmark_coverage"]["missing_official_ids_count"]
+            is None
+        )
+        assert (
+            bad_j["dimensions"]["official_benchmark_coverage"]["extra_catalog_ids_count"] is None
+        )
+        assert bad_j["missing_rules_details"]["official_missing_ids"] == []
+        assert bad_j["missing_rules_details"]["official_extra_ids"] == []
+        assert note_token in bad_j["dimensions"]["official_benchmark_coverage"]["notes"]
+
+        res_bad_md = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(bad_ids_file),
+                "--format",
+                "markdown",
+            ],
+        )
+        assert res_bad_md.exit_code == 0
+        assert "**Official Benchmark Coverage**: N/A" in res_bad_md.output
+
+        res_bad_tbl = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(valid_catalog_dir),
+                "--official-baseline",
+                str(bad_ids_file),
+                "--format",
+                "table",
+            ],
+        )
+        assert res_bad_tbl.exit_code == 0
+        assert "N/A / N/A / N/A" in res_bad_tbl.output
+
+        # Catalog with trusted total=5 keeps 5 when rejecting invalid ID baseline
+        res_bad_keep5 = runner.invoke(
+            cli,
+            [
+                "coverage",
+                "--catalog-root",
+                str(cat_total5),
+                "--official-baseline",
+                str(bad_ids_file),
+                "--format",
+                "json",
+            ],
+        )
+        assert res_bad_keep5.exit_code == 0
+        keep5_bad = json.loads(res_bad_keep5.output)
+        assert keep5_bad["total_official_recommendations"] == 5
+        assert keep5_bad["dimensions"]["official_benchmark_coverage"]["available"] is False
+        assert keep5_bad["dimensions"]["official_benchmark_coverage"]["percentage"] is None
+        assert keep5_bad["duplicate_rules"] == 0
+
+    # Valid ID not in catalog stays 50.0%
+    valid_half_file = tmp_path / "valid_half_baseline.json"
+    valid_half_file.write_text(
+        json.dumps(
+            {
+                "source": "Synthetic fixture only",
+                "benchmark_id": "cis-ubuntu-24.04-lts",
+                "benchmark_version": "2.0.0",
+                "complete_benchmark_coverage": True,
+                "official_total_recommendations": 2,
+                "official_cis_ids": ["1.1.1.1", "9.9.9.9"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_half_json = runner.invoke(
+        cli,
+        [
+            "coverage",
+            "--catalog-root",
+            str(valid_catalog_dir),
+            "--official-baseline",
+            str(valid_half_file),
+            "--format",
+            "json",
+        ],
+    )
+    assert res_half_json.exit_code == 0
+    half_j = json.loads(res_half_json.output)
+    assert half_j["dimensions"]["official_benchmark_coverage"]["percentage"] == 50.0
+    assert half_j["missing_rules_details"]["official_missing_ids"] == ["9.9.9.9"]
+    assert half_j["missing_rules_details"]["official_extra_ids"] == ["1.1.1.2", "2.1.1"]
+
     assert (
         runner.invoke(
             cli,

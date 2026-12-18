@@ -2,8 +2,8 @@
 
 - **Benchmark**: `cis-ubuntu-24.04-lts` `v2.0.0` (`ubuntu 24.04`)
 - **Test Environment**: Local workspace `.venv`, Linux, Python `3.14.10`, `pytest 9.2.0`, `ruff 0.17.8`, `mypy 2.5.0`
-- **Overall Pytest Status**: **PASSED** (`92 passed`, `0 failed`, `0 skipped`, duration `99.98s`)
-- **Overall Code Coverage**: **97%** (`3273` statements, `102` missed)
+- **Overall Pytest Status**: **PASSED** (`93 passed`, `0 failed`, `0 skipped`)
+- **Overall Code Coverage**: **97%** (`3310` statements, `102` missed)
 - **Catalog Validation Status**: **PASSED** (`--release --strict-official`: `339` checked files, `333` checked rules, `0` errors, `0` warnings)
 - **Ruff & Mypy Status**: `ruff check src tests`: `All checks passed!`; `mypy src/cis_catalog/reporting/coverage.py src/cis_catalog/cli/main.py`: `Success: no issues found in 2 source files` (Note: running `mypy src/cis_catalog` in workspace `.venv` encounters 1 pre-existing stub error on `src/cis_catalog/loaders/yaml_loader.py:216` due to inherited system `types-PyYAML 6.0`; GitHub Actions uses PyPI `types-PyYAML`)
 
@@ -19,12 +19,11 @@ python -m pytest --cov=cis_catalog --cov-report=term-missing -q
 
 | Metric | Observed Result |
 | --- | --- |
-| Total Collected Tests | `92` |
-| Passed | `92` |
+| Total Collected Tests | `93` |
+| Passed | `93` |
 | Failed | `0` |
 | Skipped | `0` |
-| Duration | `99.98s` |
-| Total Source Statements (`cis_catalog`) | `3273` |
+| Total Source Statements (`cis_catalog`) | `3310` |
 | Missed Statements | `102` |
 | Total Coverage | `97%` |
 
@@ -43,7 +42,7 @@ python -m pytest --cov=cis_catalog --cov-report=term-missing -q
 | `tests/unit/` | `test_models.py` | 6 | 6 passed | Shared contract enums, `build_rule_uid`/`parse_rule_uid`, flat & grouped `Rule` models, extra-field rejection |
 | `tests/unit/` | `test_profile_resolver.py` | 3 | 3 passed | Profile inheritance, exclusions, dependency inclusion, unknown/cyclic profile detection |
 | `tests/unit/` | `test_registry.py` | 3 | 3 passed | `BenchmarkRegistry` multi-version indexing, filtering, search, non-numeric sort fallbacks |
-| `tests/unit/` | `test_reporting.py` | 8 | 8 passed | `CoverageAnalyzer` (including strict `benchmark_id` & rejected total isolation), `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter` & real `v1.0.0_to_v2.0.0.yaml` summary |
+| `tests/unit/` | `test_reporting.py` | 9 | 9 passed | `CoverageAnalyzer` (including shared `official_cis_ids` syntax/normalization, strict `benchmark_id`, and rejected total/duplicate isolation), `StatisticsAnalyzer`, `ValidationReporter`, `DiffReporter` & real `v1.0.0_to_v2.0.0.yaml` summary |
 | `tests/unit/` | `test_security.py` | 6 | 6 passed | Security boundaries: YAML tags/bombs, path traversal, AST scan of `src/cis_catalog`, secret scan, zero-network guard |
 | `tests/unit/` | `test_validators.py` | 21 | 21 passed | All 15 Section 8 validation rules, strict `APPROVED` policy, `PARTIAL` vs `COMPLETE` manifest parity, YAML load errors, grouped rules |
 | `tests/unit/` | `test_version_manager.py` | 1 | 1 passed | `VersionManager` diff detection across added, removed, renumbered, modified, and unchanged rules |
@@ -51,7 +50,7 @@ python -m pytest --cov=cis_catalog --cov-report=term-missing -q
 | `tests/regression/` | `test_catalog_invariants.py` | 4 | 4 passed | AST no-exec/no-subprocess check, fixture secret scan, deterministic loading/resolution, full 333-rule regression invariants |
 | `tests/integration/` | `test_end_to_end.py` | 2 | 2 passed | Multi-version registry + `VersionManager` diff against real catalog + synthetic `v2.1.0`; cross-benchmark `DUPLICATE_RULE_UID` detection |
 | `tests/schema/` | `test_schemas.py` | 2 | 2 passed | `SchemaValidator` sample schema negative checks, Draft 2020-12 fixture catalog validation, and `rule.schema.json` `APPROVED` policy enforcement |
-| **Total** | **13 test files** | **92** | **92 passed** | **100% pass rate** |
+| **Total** | **13 test files** | **93** | **93 passed** | **100% pass rate** |
 
 ### 2.2 Breakdown by Registered Pytest Marker (`--strict-markers`)
 
@@ -59,14 +58,14 @@ Markers registered in [pyproject.toml](../pyproject.toml) (`unit`, `schema`, `se
 
 | Marker | Collected Count | Files / Scope |
 | --- | ---: | --- |
-| `unit` | `76` | All 9 files under `tests/unit/` |
+| `unit` | `77` | All 9 files under `tests/unit/` |
 | `security` | `22` | `tests/unit/test_loaders.py` (10), `tests/unit/test_security.py` (6), `tests/regression/test_catalog_invariants.py` (4), `tests/unit/test_cli_and_exporters.py` (2) |
 | `regression` | `14` | `tests/catalog/test_ubuntu_24_04_catalog.py` (8), `tests/regression/test_catalog_invariants.py` (4), `tests/integration/test_end_to_end.py` (2) |
 | `schema` | `10` | `tests/catalog/test_ubuntu_24_04_catalog.py` (8), `tests/schema/test_schemas.py` (2) |
 
 ### 2.3 Coverage Across Required Test Categories (Section 13)
 
-- **Unit Tests (`76`)**: Full coverage of models, hardened YAML/catalog loaders, semantic/schema validators, registry, profile resolver, version manager, exporters, importers, reporters, and all 10 CLI commands.
+- **Unit Tests (`77`)**: Full coverage of models, hardened YAML/catalog loaders, semantic/schema validators, registry, profile resolver, version manager, exporters, importers, reporters, and all 10 CLI commands.
 - **Integration Tests (`2`)**: End-to-end real-catalog + synthetic `v2.1.0` multi-version filtering, `ProfileResolver`, `VersionManager` diffing, and cross-benchmark `DUPLICATE_RULE_UID` detection.
 - **Regression Tests (`14`)**: Locks in `333` total rules, `>= 286` `REFERENCE_VERIFIED` rules, `0` `UNVERIFIED` rules, `0` `APPROVED` unverified/conflicted rules, exact section/profile counts, SHA-256 manifest parity, release missing-data rejection, 47-conflict dual-repo traceability, and `content_origin`/`distributable` invariants.
 - **Negative Tests**: Covered across `test_validators.py` (all 15 error codes plus strict `APPROVED` and `COMPLETE`/`PARTIAL` manifest checks), `test_models.py`, `test_loaders.py`, `test_profile_resolver.py`, `test_cli_and_exporters.py`, `test_reporting.py` (official ID-set invalid guards & subset-only separation), `test_schemas.py`, and `test_ubuntu_24_04_catalog.py`.
@@ -100,14 +99,14 @@ Markers registered in [pyproject.toml](../pyproject.toml) (`unit`, `schema`, `se
 | `src/cis_catalog/registry/profile_resolver.py` | 85 | 6 | 93% | 87-90, 97, 111-112, 145 |
 | `src/cis_catalog/registry/version_manager.py` | 160 | 11 | 93% | 131-132, 161, 242, 285-302 |
 | `src/cis_catalog/reporting/__init__.py` | 5 | 0 | 100% | — |
-| `src/cis_catalog/reporting/coverage.py` | 373 | 18 | 95% | 52, 403-407, 503-505, 601, 648, 739-743, 802, 816-821, 826-831 |
+| `src/cis_catalog/reporting/coverage.py` | 410 | 18 | 96% | 54, 91, 99, 479-483, 579-581, 677, 726, 877, 891-896, 901-906 |
 | `src/cis_catalog/reporting/diff_report.py` | 72 | 6 | 92% | 67, 73-74, 80, 116-117 |
 | `src/cis_catalog/reporting/statistics.py` | 77 | 1 | 99% | 85 |
 | `src/cis_catalog/reporting/validation_report.py` | 28 | 0 | 100% | — |
 | `src/cis_catalog/validators/__init__.py` | 3 | 0 | 100% | — |
 | `src/cis_catalog/validators/catalog_validator.py` | 505 | 23 | 95% | 529, 578, 888, 1265, 1345, 1362, 1380-1391, 1394, 1413-1426, 1500, 1524-1525, 1529, 1554, 1604, 1641, 1660, 1679, 1705, 1732 |
 | `src/cis_catalog/validators/schema_validator.py` | 107 | 3 | 97% | 71, 73, 138 |
-| **TOTAL** | **3273** | **102** | **97%** | — |
+| **TOTAL** | **3310** | **102** | **97%** | — |
 
 ---
 

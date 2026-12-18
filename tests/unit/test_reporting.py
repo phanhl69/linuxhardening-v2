@@ -306,19 +306,17 @@ def test_coverage_analyzer_with_confirmed_official_total_and_duplicates(tmp_path
         .dimensions["official_benchmark_coverage"]["available"]
         is False
     )
-    assert (
-        CoverageAnalyzer()
-        .analyze(
-            clean_loaded,
-            official_cis_ids=["1.1.1.1", "1.1.1.1"],
-            official_benchmark_id="cis_ubuntu_24_04_lts",
-            official_benchmark_version="2.0.0",
-            official_source="CIS Official Mock PDF v2.0.0",
-            official_baseline_complete=True,
-        )
-        .dimensions["official_benchmark_coverage"]["available"]
-        is False
+    rep_dup_ids = CoverageAnalyzer().analyze(
+        clean_loaded,
+        official_cis_ids=["1.1.1.1", "1.1.1.1"],
+        official_benchmark_id="cis_ubuntu_24_04_lts",
+        official_benchmark_version="2.0.0",
+        official_source="CIS Official Mock PDF v2.0.0",
+        official_baseline_complete=True,
     )
+    assert rep_dup_ids.dimensions["official_benchmark_coverage"]["available"] is False
+    assert rep_dup_ids.duplicate_rules == 0
+    assert rep_dup_ids.duplicate_rule_ids == []
     assert (
         CoverageAnalyzer()
         .analyze(
@@ -576,6 +574,140 @@ def test_coverage_analyzer_official_baseline_identity_and_rejected_total_isolati
     assert rep_debian.dimensions["official_benchmark_coverage"]["available"] is False
     assert rep_debian.dimensions["official_benchmark_coverage"]["percentage"] is None
     assert rep_debian.total_official_recommendations is None
+
+
+def test_coverage_analyzer_official_cis_id_format_and_duplicate_isolation(tmp_path: Path) -> None:
+    from cis_catalog.reporting import OfficialBaselineInput
+
+    r1_dict = make_valid_rule_dict(cis_id="1.1.1.1", verification_status="REFERENCE_VERIFIED")
+    r2_dict = make_valid_rule_dict(cis_id="1.1.1.2", verification_status="REFERENCE_VERIFIED")
+    r3_dict = make_valid_rule_dict(cis_id="1.1.1.3", verification_status="SOURCE_CONFLICT")
+    rules = [
+        Rule.model_validate(r1_dict),
+        Rule.model_validate(r2_dict),
+        Rule.model_validate(r3_dict),
+    ]
+    entry_no_total = _make_benchmark_entry(rules=rules, official_total=None)
+    entry_with_total_5 = _make_benchmark_entry(rules=rules, official_total=5)
+    loaded_with_catalog_dup = LoadedBenchmark(
+        root_dir=tmp_path,
+        metadata=BenchmarkMetadata(
+            benchmark_id="cis_ubuntu_24_04_lts",
+            title="Test",
+            os_distribution="ubuntu",
+            os_version="24.04",
+            benchmark_version="2.0.0",
+            profiles=["level-1-server"],
+        ),
+        rule_records=[
+            RawRuleRecord(file_path=tmp_path / "r1.yaml", raw_data=r1_dict, rule=rules[0]),
+            RawRuleRecord(file_path=tmp_path / "r1_dup.yaml", raw_data=r1_dict, rule=rules[0]),
+            RawRuleRecord(file_path=tmp_path / "r2.yaml", raw_data=r2_dict, rule=rules[1]),
+        ],
+    )
+    analyzer = CoverageAnalyzer()
+
+    # 1. Invalid format, non-string element, blank element, and whitespace-padded duplicate IDs
+    bad_id_cases = [
+        (["1.1.1.1", "1..2"], "index 1", "1..2"),
+        (["1.1.1.1", "not-a-cis-id"], "index 1", "not-a-cis-id"),
+        ([123, "1.1.1.1"], "index 0", "123"),
+        (["1.1.1.1", "   "], "index 1", "blank"),
+        (["1.1.1.1", "1.1.1.1 "], "1.1.1.1", "[0, 1]"),
+        (["1.1.1.1", "1.1.1.1"], "1.1.1.1", "[0, 1]"),
+    ]
+    for bad_ids, expected_tok_a, expected_tok_b in bad_id_cases:
+        baseline_obj = OfficialBaselineInput(
+            source="Synthetic fixture only",
+            benchmark_id="cis_ubuntu_24_04_lts",
+            benchmark_version="2.0.0",
+            complete_benchmark_coverage=True,
+            official_total_recommendations=len(bad_ids),
+            official_cis_ids=bad_ids,
+        )
+        baseline_dict = baseline_obj.model_dump()
+
+        for rep in (
+            analyzer.analyze(entry_no_total, official_baseline=baseline_obj),
+            analyzer.analyze(entry_no_total, official_baseline=baseline_dict),
+            analyzer.analyze(
+                entry_no_total,
+                official_cis_ids=bad_ids,
+                official_benchmark_id="cis_ubuntu_24_04_lts",
+                official_benchmark_version="2.0.0",
+                official_source="Synthetic fixture only",
+                official_baseline_complete=True,
+            ),
+        ):
+            dim = rep.dimensions["official_benchmark_coverage"]
+            assert dim["available"] is False
+            assert dim["percentage"] is None
+            assert dim["matched_rules"] is None
+            assert dim["missing_official_ids_count"] is None
+            assert dim["extra_catalog_ids_count"] is None
+            assert rep.total_official_recommendations is None
+            assert dim["official_total_recommendations"] is None
+            assert rep.missing_rules_details.official_total_recommendations is None
+            assert rep.missing_rules_details.official_matched_count is None
+            assert rep.missing_rules_details.missing_count_vs_official is None
+            assert rep.missing_rules_details.official_missing_ids == []
+            assert rep.missing_rules_details.official_extra_ids == []
+            assert rep.research_subset_comparison is None
+            assert rep.duplicate_rules == 0
+            assert rep.duplicate_rule_ids == []
+            assert expected_tok_a in dim["notes"]
+            assert expected_tok_b in dim["notes"]
+            assert "**Official Benchmark Coverage**: N/A" in rep.to_markdown()
+            assert "**Official Benchmark Coverage**: N/A" in rep.missing_rules_markdown()
+
+        # Preserve trusted catalog official_total_recommendations=5 when rejecting invalid IDs
+        rep_5 = analyzer.analyze(entry_with_total_5, official_baseline=baseline_obj)
+        assert rep_5.total_official_recommendations == 5
+        assert (
+            rep_5.dimensions["official_benchmark_coverage"]["official_total_recommendations"] == 5
+        )
+        assert rep_5.missing_rules_details.official_total_recommendations == 5
+        assert rep_5.dimensions["official_benchmark_coverage"]["available"] is False
+        assert rep_5.dimensions["official_benchmark_coverage"]["percentage"] is None
+        assert rep_5.duplicate_rules == 0
+        assert "**Total Official Recommendations**: 5" in rep_5.to_markdown()
+        assert "**Official Benchmark Coverage**: N/A" in rep_5.to_markdown()
+
+    # 2. Genuine catalog duplicate is NOT masked or polluted by external official_cis_id markers
+    rep_cat_dup = analyzer.analyze(
+        loaded_with_catalog_dup,
+        official_baseline=OfficialBaselineInput(
+            source="Synthetic fixture only",
+            benchmark_id="cis_ubuntu_24_04_lts",
+            benchmark_version="2.0.0",
+            complete_benchmark_coverage=True,
+            official_total_recommendations=2,
+            official_cis_ids=["1.1.1.1", "1.1.1.1"],
+        ),
+    )
+    assert rep_cat_dup.duplicate_rules >= 2
+    assert any(d.startswith("cis_id:1.1.1.1") for d in rep_cat_dup.duplicate_rule_ids)
+    assert all(not d.startswith("official_cis_id:") for d in rep_cat_dup.duplicate_rule_ids)
+    assert rep_cat_dup.dimensions["official_benchmark_coverage"]["available"] is False
+
+    # 3. Syntactically valid IDs (even trimmed whitespace or ID absent from catalog) -> 50.0%
+    rep_valid_half = analyzer.analyze(
+        entry_no_total,
+        official_baseline=OfficialBaselineInput(
+            source="Synthetic fixture only",
+            benchmark_id="cis_ubuntu_24_04_lts",
+            benchmark_version="2.0.0",
+            complete_benchmark_coverage=True,
+            official_total_recommendations=2,
+            official_cis_ids=[" 1.1.1.1 ", "9.9.9.9"],
+        ),
+    )
+    d1_half = rep_valid_half.dimensions["official_benchmark_coverage"]
+    assert d1_half["available"] is True
+    assert d1_half["percentage"] == 50.0
+    assert rep_valid_half.total_official_recommendations == 2
+    assert rep_valid_half.missing_rules_details.official_missing_ids == ["9.9.9.9"]
+    assert rep_valid_half.missing_rules_details.official_extra_ids == ["1.1.1.2", "1.1.1.3"]
 
 
 def test_coverage_analyzer_with_valid_catalog_fixture(valid_catalog_dir: Path) -> None:
